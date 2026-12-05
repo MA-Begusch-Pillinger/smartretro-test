@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Retro – Lohnt sich PV & Wärmepumpe für Ihr Haus?</title>
+  <meta name="description" content="Kostenlose Simulation für Ihr Gebäude: Photovoltaik, Batteriespeicher und Wärmepumpe – stundengenau für ein ganzes Jahr berechnet, ohne Fachwissen.">
+  <link rel="icon" type="image/png" href="pictures/favicon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://smartretro.pages.dev/">
+  <meta property="og:title" content="Smart Retro – Ihre Energiezukunft, einfach berechnet">
+  <meta property="og:description" content="Photovoltaik, Speicher und Wärmepumpe – individuell für Ihr Gebäude simuliert. Kostenlos und ohne Fachwissen.">
+  <meta property="og:image" content="https://smartretro.pages.dev/pictures/socialsharing.jpg">
+
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #003366;
+      --navy-dark: #021B33;
+      --blue: #00509E;
+      --orange: #FF6F00;
+      --orange-soft: #FFF3E8;
+      --bg: #F6F8FB;
+      --text: #1A1A1A;
+      --muted: #5B6573;
+      --line: #E3E8EF;
+      --white: #FFFFFF;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 35, 70, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ---------- Navigation ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 1rem; }
+    .nav-logo img { height: 40px; width: auto; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; font-weight: 500; font-size: .95rem; color: var(--muted); transition: color .2s; }
+    .nav-links a:hover { color: var(--navy); }
+    .nav-right { display: flex; align-items: center; gap: .75rem; }
+
+    .lang-switch {
+      display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg);
+    }
+    .lang-switch button {
+      border: 0; background: transparent; font: inherit; font-size: .8rem; font-weight: 700;
+      padding: .35rem .75rem; border-radius: 999px; cursor: pointer; color: var(--muted); letter-spacing: .5px;
+    }
+    .lang-switch button[aria-pressed="true"] { background: var(--navy); color: var(--white); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      background: var(--orange); color: var(--white); text-decoration: none;
+      font-weight: 700; font-size: 1.05rem; padding: 1rem 2rem; border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(255, 111, 0, 0.30);
+      transition: transform .2s, box-shadow .2s, background .2s;
+    }
+    .btn:hover { background: #E86400; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 111, 0, 0.35); }
+    .btn:focus-visible, .lang-switch button:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .btn-sm { font-size: .9rem; padding: .6rem 1.2rem; box-shadow: none; }
+    .btn-ghost {
+      background: transparent; color: var(--navy); box-shadow: none; border: 2px solid var(--line);
+    }
+    .btn-ghost:hover { background: var(--bg); border-color: var(--navy); box-shadow: none; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      background: linear-gradient(180deg, var(--bg) 0%, var(--white) 100%);
+      padding: 4.5rem 0 4rem;
+    }
+    .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3.5rem; align-items: center; }
+    .eyebrow {
+      display: inline-block; background: var(--orange-soft); color: #B34E00;
+      font-size: .8rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+      padding: .35rem .8rem; border-radius: 999px; margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.15; color: var(--navy);
+      font-weight: 700; letter-spacing: -0.5px; margin-bottom: 1.25rem;
+    }
+    .hero h1 .accent { color: var(--orange); }
+    .hero .lead { font-size: 1.15rem; color: var(--muted); margin-bottom: 1.75rem; max-width: 560px; }
+    .checks { list-style: none; display: grid; gap: .6rem; margin-bottom: 2rem; }
+    .checks li { display: flex; gap: .65rem; align-items: flex-start; font-weight: 500; }
+    .checks li::before {
+      content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%;
+      background: #E6F4EA; color: #1E7B34; font-size: .8rem; font-weight: 700;
+      display: grid; place-items: center; margin-top: 2px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .micro { font-size: .85rem; color: var(--muted); margin-top: .9rem; }
+    .hero-visual img { border-radius: 24px; box-shadow: 0 25px 60px rgba(0, 35, 70, 0.18); }
+
+    /* ---------- Trust bar ---------- */
+    .trust { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--white); }
+    .trust .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding-top: 1.6rem; padding-bottom: 1.6rem; }
+    .trust-item { display: flex; gap: .75rem; align-items: center; font-size: .88rem; color: var(--muted); line-height: 1.4; }
+    .trust-item .ico { flex: none; font-size: 1.4rem; }
+    .trust-item strong { color: var(--navy); display: block; font-size: .92rem; }
+
+    /* ---------- Sections ---------- */
+    section { padding: 5rem 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 3rem; }
+    .section-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--navy); line-height: 1.25; margin-bottom: .75rem; }
+    .section-head p { color: var(--muted); font-size: 1.05rem; }
+    .alt { background: var(--bg); }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; counter-reset: step; }
+    .step {
+      background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 2rem 1.75rem; position: relative;
+    }
+    .step-num {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--navy); color: var(--white);
+      display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; margin-bottom: 1.25rem;
+    }
+    .step h3 { font-size: 1.15rem; color: var(--navy); margin-bottom: .5rem; }
+    .step p { color: var(--muted); font-size: .97rem; }
+
+    /* Features */
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .feature {
+      background: var(--white); border-radius: var(--radius); padding: 1.75rem 1.5rem;
+      box-shadow: var(--shadow); border-top: 4px solid var(--orange);
+    }
+    .feature .ico { font-size: 2rem; margin-bottom: .75rem; }
+    .feature h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: .4rem; }
+    .feature p { font-size: .93rem; color: var(--muted); }
+
+    /* Prepare + Why */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .card {
+      background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 2.25rem;
+    }
+    .card h3 { color: var(--navy); font-size: 1.3rem; margin-bottom: 1.25rem; }
+    .list { list-style: none; display: grid; gap: 1.1rem; }
+    .list li { display: flex; gap: 1rem; align-items: flex-start; }
+    .list .ico {
+      flex: none; width: 42px; height: 42px; border-radius: 10px; background: var(--bg);
+      display: grid; place-items: center; font-size: 1.25rem;
+    }
+    .list strong { display: block; color: var(--text); }
+    .list span { color: var(--muted); font-size: .93rem; }
+    .tag { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--blue); background: #E8F0FA; padding: .1rem .5rem; border-radius: 6px; margin-left: .35rem; vertical-align: middle; }
+
+    /* FAQ */
+    .faq { max-width: 780px; margin: 0 auto; display: grid; gap: .75rem; }
+    details {
+      background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 0 1.5rem;
+      transition: box-shadow .2s;
+    }
+    details[open] { box-shadow: var(--shadow); }
+    summary {
+      cursor: pointer; list-style: none; padding: 1.2rem 0; font-weight: 600; color: var(--navy);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 1.5rem; font-weight: 400; color: var(--orange); transition: transform .2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { color: var(--muted); padding-bottom: 1.25rem; }
+
+    /* Team */
+    .team { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: center; }
+    .team h2 { color: var(--navy); font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 1rem; line-height: 1.25; }
+    .team p { color: var(--muted); margin-bottom: 1rem; }
+    .people { display: grid; gap: 1rem; }
+    .person { display: flex; gap: 1rem; align-items: center; background: var(--bg); border-radius: 14px; padding: 1.1rem 1.25rem; }
+    .avatar {
+      flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--white);
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .person strong { display: block; color: var(--navy); }
+    .person span { font-size: .88rem; color: var(--muted); }
+
+    /* Final CTA */
+    .final {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--white); text-align: center; border-radius: 24px; padding: 3.5rem 2rem;
+    }
+    .final h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: .75rem; }
+    .final p { opacity: .85; margin-bottom: 2rem; font-size: 1.05rem; }
+    .final .micro { color: rgba(255,255,255,.75); }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); padding: 2rem 0; font-size: .88rem; color: var(--muted); }
+    footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    footer ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    footer a { text-decoration: none; font-weight: 600; }
+    footer a:hover { color: var(--orange); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .trust .wrap { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .hero { padding: 2.5rem 0 3rem; }
+      .hero .wrap, .split, .team { grid-template-columns: 1fr; gap: 2rem; }
+      .hero-visual { order: -1; }
+      .steps { grid-template-columns: 1fr; }
+      section { padding: 3.5rem 0; }
+    }
+    @media (max-width: 520px) {
+      .features, .trust .wrap { grid-template-columns: 1fr; }
+      .nav-cta { display: none; }
+      .btn { width: 100%; }
+      .card { padding: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= NAVIGATION ================= -->
+  <header class="nav">
+    <div class="wrap">
+      <a href="index.html" class="nav-logo" aria-label="Smart Retro – Startseite">
+        <img src="logo.png" alt="Smart Retro">
+      </a>
+      <ul class="nav-links">
+        <li><a href="#how" data-i18n="nav.how">So funktioniert's</a></li>
+        <li><a href="#features" data-i18n="nav.features">Was wir berechnen</a></li>
+        <li><a href="#faq" data-i18n="nav.faq">Häufige Fragen</a></li>
+        <li><a href="#team" data-i18n="nav.team">Über uns</a></li>
+      </ul>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Sprache / Language">
+          <button type="button" data-lang="de" aria-pressed="true">DE</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a href="eingabe.html" class="btn btn-sm nav-cta js-start" data-i18n="nav.cta">Jetzt berechnen</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="eyebrow" data-i18n="hero.eyebrow">Kostenlose Gebäude-Simulation</span>
+          <h1 data-i18n-html="hero.title">Lohnen sich <span class="accent">PV, Speicher &amp; Wärmepumpe</span> für Ihr Haus?</h1>
+          <p class="lead" data-i18n="hero.lead">Smart Retro berechnet für Ihr Gebäude, wie viel Strom eine Photovoltaikanlage liefert, wie viel Sie davon selbst nutzen und was eine Wärmepumpe verbraucht – Stunde für Stunde, ein ganzes Jahr lang.</p>
+          <ul class="checks">
+            <li data-i18n="hero.c1">Ohne Fachwissen – wir führen Sie Schritt für Schritt</li>
+            <li data-i18n="hero.c2">Mit echten Wetterdaten für Ihren Standort</li>
+            <li data-i18n="hero.c3">Unabhängig und herstellerneutral</li>
+          </ul>
+          <div class="cta-row">
+            <a href="eingabe.html" class="btn js-start" data-i18n="hero.cta">Jetzt kostenlos berechnen →</a>
+            <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">So funktioniert's</a>
+          </div>
+          <p class="micro" data-i18n="hero.micro">Kostenlos · ohne Anmeldung · in wenigen Minuten</p>
+        </div>
+        <div class="hero-visual">
+          <img src="pictures/indexbild.png" alt="Einfamilienhaus mit Photovoltaikanlage, Wärmepumpe und Batteriespeicher" data-i18n-alt="hero.imgAlt">
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRUST ================= -->
+    <div class="trust">
+      <div class="wrap">
+        <div class="trust-item"><span class="ico" aria-hidden="true">🎓</span><div><strong data-i18n="trust.t1">FH JOANNEUM</strong><span data-i18n="trust.d1">Entwickelt im Rahmen einer Masterarbeit</span></div></div>
+        <div class="trust-item"><span class="ico" aria-hidden="true">✅</span><div><strong data-i18n="trust.t2">Wissenschaftlich validiert</strong><span data-i18n="trust.d2">Abgeglichen mit SAM (NREL), PV*SOL &amp; GeoT*SOL</span></div></div>
+        <div class="trust-item"><span class="ico" aria-hidden="true">🌱</span><div><strong data-i18n="trust.t3">Green Tech Summer 2025</strong><span data-i18n="trust.d3">Ausgewählt im Programm der Stadt Graz</span></div></div>
+        <div class="trust-item"><span class="ico" aria-hidden="true">🏆</span><div><strong data-i18n="trust.t4">„Ingenieurinnen gestalten“</strong><span data-i18n="trust.d4">Auszeichnung der TU Graz 2026</span></div></div>
+      </div>
+    </div>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="how.title">In 3 Schritten zu Ihrem Ergebnis</h2>
+          <p data-i18n="how.sub">Sie beantworten ein paar Fragen zu Ihrem Haus – den Rest übernimmt unsere Simulation.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h3 data-i18n="how.s1t">Standort wählen</h3>
+            <p data-i18n="how.s1d">Adresse eingeben oder auf Ihr Dach in der Karte klicken. So kennen wir Sonneneinstrahlung und Klima vor Ort.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h3 data-i18n="how.s2t">Gebäude &amp; Wünsche angeben</h3>
+            <p data-i18n="how.s2d">Ein paar Daten zu Gebäude, Stromverbrauch und Wunschtemperatur – zu jedem Feld gibt es eine kurze Hilfe.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h3 data-i18n="how.s3t">Ergebnis erhalten</h3>
+            <p data-i18n="how.s3d">Sie sehen, wie viel Sonnenstrom Sie selbst nutzen, wie unabhängig Sie vom Netz werden und wie sich die Energie übers Jahr verteilt.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section id="features" class="alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="feat.title">Alles im Zusammenspiel berechnet</h2>
+          <p data-i18n="feat.sub">Viele Rechner betrachten nur eine Technik. Smart Retro rechnet Gebäude, Photovoltaik, Speicher und Wärmepumpe gemeinsam – denn nur so sehen Sie, was wirklich zusammenpasst.</p>
+        </div>
+        <div class="features">
+          <div class="feature">
+            <div class="ico" aria-hidden="true">🏠</div>
+            <h3 data-i18n="feat.f1t">Ihr Gebäude</h3>
+            <p data-i18n="feat.f1d">Aus Gebäudehülle und Dämmstandard ermitteln wir, wie viel Wärme Ihr Haus wirklich braucht.</p>
+          </div>
+          <div class="feature">
+            <div class="ico" aria-hidden="true">☀️</div>
+            <h3 data-i18n="feat.f2t">Photovoltaik</h3>
+            <p data-i18n="feat.f2d">Stromertrag passend zu Dachneigung, Ausrichtung und Wetter an Ihrem Standort.</p>
+          </div>
+          <div class="feature">
+            <div class="ico" aria-hidden="true">🔋</div>
+            <h3 data-i18n="feat.f3t">Batteriespeicher</h3>
+            <p data-i18n="feat.f3d">Wie viel Sonnenstrom Sie zusätzlich am Abend und in der Nacht nutzen können.</p>
+          </div>
+          <div class="feature">
+            <div class="ico" aria-hidden="true">🌡️</div>
+            <h3 data-i18n="feat.f4t">Wärmepumpe</h3>
+            <p data-i18n="feat.f4d">Stromverbrauch für Heizung und Warmwasser – und wie viel davon die eigene PV-Anlage deckt.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PREPARE + WHY ================= -->
+    <section>
+      <div class="wrap split">
+        <div class="card">
+          <h3 data-i18n="prep.title">Das brauchen Sie</h3>
+          <ul class="list">
+            <li><span class="ico" aria-hidden="true">📍</span><div><strong data-i18n="prep.p1t">Ihre Adresse</strong><span data-i18n="prep.p1d">Für Sonneneinstrahlung und Wetterdaten.</span></div></li>
+            <li><span class="ico" aria-hidden="true">📄</span><div><strong><span data-i18n="prep.p2t">Energieausweis</span><span class="tag" data-i18n="prep.optional">falls vorhanden</span></strong><span data-i18n="prep.p2d">Darin stehen Gebäudehüllfläche und U-Wert. Ohne Ausweis können Sie mit Richtwerten rechnen.</span></div></li>
+            <li><span class="ico" aria-hidden="true">🧾</span><div><strong data-i18n="prep.p3t">Ihre letzte Stromrechnung</strong><span data-i18n="prep.p3d">Für den jährlichen Stromverbrauch in kWh.</span></div></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 data-i18n="why.title">Warum Smart Retro?</h3>
+          <ul class="list">
+            <li><span class="ico" aria-hidden="true">⏱️</span><div><strong data-i18n="why.w1t">Stundengenau statt Faustregel</strong><span data-i18n="why.w1d">Wir rechnen alle 8.760 Stunden eines Jahres – so wird sichtbar, wann Strom erzeugt und wann er gebraucht wird.</span></div></li>
+            <li><span class="ico" aria-hidden="true">⚖️</span><div><strong data-i18n="why.w2t">Unabhängig</strong><span data-i18n="why.w2d">Wir verkaufen keine Anlagen. Das Ergebnis richtet sich nach Ihrem Haus, nicht nach einem Produkt.</span></div></li>
+            <li><span class="ico" aria-hidden="true">🔒</span><div><strong data-i18n="why.w3t">Ohne Anmeldung</strong><span data-i18n="why.w3d">Kein Konto, keine E-Mail-Adresse nötig. Ihre Eingaben dienen nur der Berechnung.</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq" class="alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="faq.title">Häufige Fragen</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary data-i18n="faq.q1">Kostet die Simulation etwas?</summary>
+            <p data-i18n="faq.a1">Nein. Die Nutzung ist kostenlos und ohne Anmeldung möglich.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q2">Ich kenne mich mit Energietechnik nicht aus – kann ich das trotzdem nutzen?</summary>
+            <p data-i18n="faq.a2">Ja, genau dafür ist Smart Retro gemacht. Zu jedem Eingabefeld gibt es eine kurze Erklärung, und für technische Werte sind sinnvolle Standardwerte hinterlegt.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q3">Was ist, wenn ich keinen Energieausweis habe?</summary>
+            <p data-i18n="faq.a3">Dann können Sie mit Richtwerten rechnen. Das Ergebnis ist dann weniger genau, zeigt aber trotzdem gut, in welche Richtung es geht. An einer Eingabe ohne Energieausweis arbeiten wir gerade.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q4">Wie lange dauert die Berechnung?</summary>
+            <p data-i18n="faq.a4">Die Eingabe dauert wenige Minuten. Die Simulation selbst rechnet ein ganzes Jahr Stunde für Stunde – beim ersten Aufruf kann der Start bis zu einer Minute dauern.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q5">Wie genau sind die Ergebnisse?</summary>
+            <p data-i18n="faq.a5">Das Modell wurde mit etablierten Planungsprogrammen abgeglichen. Smart Retro befindet sich aber noch in der Testphase: Die Ergebnisse sind eine fundierte Orientierung und ersetzen keine Fachplanung oder Energieberatung vor Ort.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q6">Was passiert mit meinen Daten?</summary>
+            <p data-i18n="faq.a6">Ihre Eingaben werden nur für die Berechnung verwendet und nicht verkauft. Details finden Sie in unserer Datenschutzerklärung.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TEAM ================= -->
+    <section id="team">
+      <div class="wrap team">
+        <div>
+          <h2 data-i18n="team.title">Aus der Forschung – für Ihr Zuhause</h2>
+          <p data-i18n="team.p1">Smart Retro ist an der FH JOANNEUM in Graz entstanden. Unser Ziel: Hausbesitzerinnen und Hausbesitzern eine fundierte, unabhängige Grundlage für die Energiewende im eigenen Haus zu geben – verständlich und ohne Fachchinesisch.</p>
+          <p data-i18n="team.p2">Wir entwickeln das Tool laufend weiter und freuen uns über Ihr Feedback.</p>
+        </div>
+        <div class="people">
+          <div class="person">
+            <div class="avatar" aria-hidden="true">IB</div>
+            <div><strong>Irina Nadine Begusch, MSc</strong><span data-i18n="team.r1">Energiewirtschaft &amp; Markt</span></div>
+          </div>
+          <div class="person">
+            <div class="avatar" aria-hidden="true">SP</div>
+            <div><strong>Sebastian Pillinger, MSc</strong><span data-i18n="team.r2">Simulation &amp; Softwareentwicklung</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FINAL CTA ================= -->
+    <section style="padding-top: 0;">
+      <div class="wrap">
+        <div class="final">
+          <h2 data-i18n="final.title">Bereit für Ihre Energiezukunft?</h2>
+          <p data-i18n="final.sub">Finden Sie in wenigen Minuten heraus, was PV, Speicher und Wärmepumpe für Ihr Haus bedeuten.</p>
+          <a href="eingabe.html" class="btn js-start" data-i18n="final.cta">Jetzt kostenlos berechnen →</a>
+          <p class="micro" data-i18n="hero.micro">Kostenlos · ohne Anmeldung · in wenigen Minuten</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="wrap">
+      <span data-i18n="footer.copy">© 2026 Smart Retro · Prototyp in der Testphase</span>
+      <ul>
+        <li><a href="mailto:sebastian.pillinger@gmx.at" data-i18n="footer.contact">Kontakt</a></li>
+        <li><a href="impressum.html" data-i18n="footer.legal">Impressum</a></li>
+        <li><a href="datenschutz.html" data-i18n="footer.privacy">Datenschutz</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Texte DE / EN ----------
+    const I18N = {
+      de: {
+        "meta.title": "Smart Retro – Lohnt sich PV & Wärmepumpe für Ihr Haus?",
+        "nav.how": "So funktioniert's", "nav.features": "Was wir berechnen", "nav.faq": "Häufige Fragen", "nav.team": "Über uns",
+        "nav.cta": "Jetzt berechnen",
+        "hero.eyebrow": "Kostenlose Gebäude-Simulation",
+        "hero.title": 'Lohnen sich <span class="accent">PV, Speicher &amp; Wärmepumpe</span> für Ihr Haus?',
+        "hero.lead": "Smart Retro berechnet für Ihr Gebäude, wie viel Strom eine Photovoltaikanlage liefert, wie viel Sie davon selbst nutzen und was eine Wärmepumpe verbraucht – Stunde für Stunde, ein ganzes Jahr lang.",
+        "hero.c1": "Ohne Fachwissen – wir führen Sie Schritt für Schritt",
+        "hero.c2": "Mit echten Wetterdaten für Ihren Standort",
+        "hero.c3": "Unabhängig und herstellerneutral",
+        "hero.cta": "Jetzt kostenlos berechnen →", "hero.cta2": "So funktioniert's",
+        "hero.micro": "Kostenlos · ohne Anmeldung · in wenigen Minuten",
+        "hero.imgAlt": "Einfamilienhaus mit Photovoltaikanlage, Wärmepumpe und Batteriespeicher",
+        "trust.t1": "FH JOANNEUM", "trust.d1": "Entwickelt im Rahmen einer Masterarbeit",
+        "trust.t2": "Wissenschaftlich validiert", "trust.d2": "Abgeglichen mit SAM (NREL), PV*SOL & GeoT*SOL",
+        "trust.t3": "Green Tech Summer 2025", "trust.d3": "Ausgewählt im Programm der Stadt Graz",
+        "trust.t4": "„Ingenieurinnen gestalten“", "trust.d4": "Auszeichnung der TU Graz 2026",
+        "how.title": "In 3 Schritten zu Ihrem Ergebnis",
+        "how.sub": "Sie beantworten ein paar Fragen zu Ihrem Haus – den Rest übernimmt unsere Simulation.",
+        "how.s1t": "Standort wählen", "how.s1d": "Adresse eingeben oder auf Ihr Dach in der Karte klicken. So kennen wir Sonneneinstrahlung und Klima vor Ort.",
+        "how.s2t": "Gebäude & Wünsche angeben", "how.s2d": "Ein paar Daten zu Gebäude, Stromverbrauch und Wunschtemperatur – zu jedem Feld gibt es eine kurze Hilfe.",
+        "how.s3t": "Ergebnis erhalten", "how.s3d": "Sie sehen, wie viel Sonnenstrom Sie selbst nutzen, wie unabhängig Sie vom Netz werden und wie sich die Energie übers Jahr verteilt.",
+        "feat.title": "Alles im Zusammenspiel berechnet",
+        "feat.sub": "Viele Rechner betrachten nur eine Technik. Smart Retro rechnet Gebäude, Photovoltaik, Speicher und Wärmepumpe gemeinsam – denn nur so sehen Sie, was wirklich zusammenpasst.",
+        "feat.f1t": "Ihr Gebäude", "feat.f1d": "Aus Gebäudehülle und Dämmstandard ermitteln wir, wie viel Wärme Ihr Haus wirklich braucht.",
+        "feat.f2t": "Photovoltaik", "feat.f2d": "Stromertrag passend zu Dachneigung, Ausrichtung und Wetter an Ihrem Standort.",
+        "feat.f3t": "Batteriespeicher", "feat.f3d": "Wie viel Sonnenstrom Sie zusätzlich am Abend und in der Nacht nutzen können.",
+        "feat.f4t": "Wärmepumpe", "feat.f4d": "Stromverbrauch für Heizung und Warmwasser – und wie viel davon die eigene PV-Anlage deckt.",
+        "prep.title": "Das brauchen Sie", "prep.optional": "falls vorhanden",
+        "prep.p1t": "Ihre Adresse", "prep.p1d": "Für Sonneneinstrahlung und Wetterdaten.",
+        "prep.p2t": "Energieausweis", "prep.p2d": "Darin stehen Gebäudehüllfläche und U-Wert. Ohne Ausweis können Sie mit Richtwerten rechnen.",
+        "prep.p3t": "Ihre letzte Stromrechnung", "prep.p3d": "Für den jährlichen Stromverbrauch in kWh.",
+        "why.title": "Warum Smart Retro?",
+        "why.w1t": "Stundengenau statt Faustregel", "why.w1d": "Wir rechnen alle 8.760 Stunden eines Jahres – so wird sichtbar, wann Strom erzeugt und wann er gebraucht wird.",
+        "why.w2t": "Unabhängig", "why.w2d": "Wir verkaufen keine Anlagen. Das Ergebnis richtet sich nach Ihrem Haus, nicht nach einem Produkt.",
+        "why.w3t": "Ohne Anmeldung", "why.w3d": "Kein Konto, keine E-Mail-Adresse nötig. Ihre Eingaben dienen nur der Berechnung.",
+        "faq.title": "Häufige Fragen",
+        "faq.q1": "Kostet die Simulation etwas?", "faq.a1": "Nein. Die Nutzung ist kostenlos und ohne Anmeldung möglich.",
+        "faq.q2": "Ich kenne mich mit Energietechnik nicht aus – kann ich das trotzdem nutzen?", "faq.a2": "Ja, genau dafür ist Smart Retro gemacht. Zu jedem Eingabefeld gibt es eine kurze Erklärung, und für technische Werte sind sinnvolle Standardwerte hinterlegt.",
+        "faq.q3": "Was ist, wenn ich keinen Energieausweis habe?", "faq.a3": "Dann können Sie mit Richtwerten rechnen. Das Ergebnis ist dann weniger genau, zeigt aber trotzdem gut, in welche Richtung es geht. An einer Eingabe ohne Energieausweis arbeiten wir gerade.",
+        "faq.q4": "Wie lange dauert die Berechnung?", "faq.a4": "Die Eingabe dauert wenige Minuten. Die Simulation selbst rechnet ein ganzes Jahr Stunde für Stunde – beim ersten Aufruf kann der Start bis zu einer Minute dauern.",
+        "faq.q5": "Wie genau sind die Ergebnisse?", "faq.a5": "Das Modell wurde mit etablierten Planungsprogrammen abgeglichen. Smart Retro befindet sich aber noch in der Testphase: Die Ergebnisse sind eine fundierte Orientierung und ersetzen keine Fachplanung oder Energieberatung vor Ort.",
+        "faq.q6": "Was passiert mit meinen Daten?", "faq.a6": "Ihre Eingaben werden nur für die Berechnung verwendet und nicht verkauft. Details finden Sie in unserer Datenschutzerklärung.",
+        "team.title": "Aus der Forschung – für Ihr Zuhause",
+        "team.p1": "Smart Retro ist an der FH JOANNEUM in Graz entstanden. Unser Ziel: Hausbesitzerinnen und Hausbesitzern eine fundierte, unabhängige Grundlage für die Energiewende im eigenen Haus zu geben – verständlich und ohne Fachchinesisch.",
+        "team.p2": "Wir entwickeln das Tool laufend weiter und freuen uns über Ihr Feedback.",
+        "team.r1": "Energiewirtschaft & Markt", "team.r2": "Simulation & Softwareentwicklung",
+        "final.title": "Bereit für Ihre Energiezukunft?",
+        "final.sub": "Finden Sie in wenigen Minuten heraus, was PV, Speicher und Wärmepumpe für Ihr Haus bedeuten.",
+        "final.cta": "Jetzt kostenlos berechnen →",
+        "footer.copy": "© 2026 Smart Retro · Prototyp in der Testphase",
+        "footer.contact": "Kontakt", "footer.legal": "Impressum", "footer.privacy": "Datenschutz"
+      },
+      en: {
+        "meta.title": "Smart Retro – Is solar & a heat pump worth it for your home?",
+        "nav.how": "How it works", "nav.features": "What we calculate", "nav.faq": "FAQ", "nav.team": "About us",
+        "nav.cta": "Calculate now",
+        "hero.eyebrow": "Free building simulation",
+        "hero.title": 'Are <span class="accent">solar, storage &amp; a heat pump</span> worth it for your home?',
+        "hero.lead": "Smart Retro calculates how much electricity a solar system produces on your building, how much of it you use yourself and how much a heat pump consumes – hour by hour, for a full year.",
+        "hero.c1": "No expertise needed – we guide you step by step",
+        "hero.c2": "Based on real weather data for your location",
+        "hero.c3": "Independent and manufacturer-neutral",
+        "hero.cta": "Calculate for free →", "hero.cta2": "How it works",
+        "hero.micro": "Free · no sign-up · takes just a few minutes",
+        "hero.imgAlt": "Detached house with solar panels, heat pump and battery storage",
+        "trust.t1": "FH JOANNEUM", "trust.d1": "Developed as part of a Master's thesis",
+        "trust.t2": "Scientifically validated", "trust.d2": "Benchmarked against SAM (NREL), PV*SOL & GeoT*SOL",
+        "trust.t3": "Green Tech Summer 2025", "trust.d3": "Selected for the City of Graz programme",
+        "trust.t4": "“Ingenieurinnen gestalten”", "trust.d4": "Award by TU Graz, 2026",
+        "how.title": "Your result in 3 steps",
+        "how.sub": "Answer a few questions about your home – our simulation does the rest.",
+        "how.s1t": "Choose your location", "how.s1d": "Enter your address or click on your roof in the map, so we know the local sunshine and climate.",
+        "how.s2t": "Describe your building", "how.s2d": "A few details on your building, electricity use and preferred temperature – every field comes with a short explanation.",
+        "how.s3t": "Get your result", "how.s3d": "See how much solar power you use yourself, how independent from the grid you become and how energy is spread over the year.",
+        "feat.title": "Everything calculated together",
+        "feat.sub": "Most calculators look at one technology only. Smart Retro combines building, solar, battery storage and heat pump – the only way to see what really fits together.",
+        "feat.f1t": "Your building", "feat.f1d": "From the building envelope and insulation level we determine how much heat your home really needs.",
+        "feat.f2t": "Solar power", "feat.f2d": "Electricity yield based on roof pitch, orientation and the weather at your location.",
+        "feat.f3t": "Battery storage", "feat.f3d": "How much additional solar power you can use in the evening and at night.",
+        "feat.f4t": "Heat pump", "feat.f4d": "Electricity needed for heating and hot water – and how much of it your own solar system covers.",
+        "prep.title": "What you need", "prep.optional": "if available",
+        "prep.p1t": "Your address", "prep.p1d": "For solar radiation and weather data.",
+        "prep.p2t": "Energy performance certificate", "prep.p2d": "It contains the building envelope area and U-value. Without one, you can use typical values.",
+        "prep.p3t": "Your latest electricity bill", "prep.p3d": "For your annual electricity consumption in kWh.",
+        "why.title": "Why Smart Retro?",
+        "why.w1t": "Hourly precision, not rules of thumb", "why.w1d": "We calculate all 8,760 hours of a year – showing when power is generated and when it is needed.",
+        "why.w2t": "Independent", "why.w2d": "We don't sell any systems. The result is based on your home, not on a product.",
+        "why.w3t": "No sign-up", "why.w3d": "No account, no email address required. Your inputs are used for the calculation only.",
+        "faq.title": "Frequently asked questions",
+        "faq.q1": "Does the simulation cost anything?", "faq.a1": "No. It is free to use and requires no sign-up.",
+        "faq.q2": "I'm not an energy expert – can I still use it?", "faq.a2": "Yes, that's exactly what Smart Retro is made for. Every input field has a short explanation, and sensible default values are provided for technical parameters.",
+        "faq.q3": "What if I don't have an energy performance certificate?", "faq.a3": "You can calculate with typical values. The result will be less precise but still shows the right direction. We are currently working on an input option without a certificate.",
+        "faq.q4": "How long does it take?", "faq.a4": "Entering your data takes a few minutes. The simulation calculates a full year hour by hour – on first use, start-up can take up to a minute.",
+        "faq.q5": "How accurate are the results?", "faq.a5": "The model has been benchmarked against established planning software. However, Smart Retro is still in its testing phase: results are a well-founded orientation and do not replace professional planning or on-site energy consulting.",
+        "faq.q6": "What happens to my data?", "faq.a6": "Your inputs are used for the calculation only and are never sold. See our privacy policy for details.",
+        "team.title": "From research – for your home",
+        "team.p1": "Smart Retro was developed at FH JOANNEUM in Graz, Austria. Our goal: to give homeowners a sound, independent basis for the energy transition in their own home – clear and jargon-free.",
+        "team.p2": "We keep improving the tool and welcome your feedback.",
+        "team.r1": "Energy economics & market", "team.r2": "Simulation & software development",
+        "final.title": "Ready for your energy future?",
+        "final.sub": "Find out in a few minutes what solar, storage and a heat pump mean for your home.",
+        "final.cta": "Calculate for free →",
+        "footer.copy": "© 2026 Smart Retro · Prototype in testing phase",
+        "footer.contact": "Contact", "footer.legal": "Legal notice", "footer.privacy": "Privacy policy"
+      }
+    };
+
+    function setLanguage(lang) {
+      const t = I18N[lang] || I18N.de;
+      document.documentElement.lang = lang;
+      document.title = t["meta.title"];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key] !== undefined) el.textContent = t[key];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        const key = el.dataset.i18nHtml;
+        if (t[key] !== undefined) el.innerHTML = t[key];
+      });
+      document.querySelectorAll("[data-i18n-alt]").forEach(el => {
+        const key = el.dataset.i18nAlt;
+        if (t[key] !== undefined) el.alt = t[key];
+      });
+      document.querySelectorAll(".lang-switch button").forEach(b =>
+        b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      // Sprache an die Eingabeseite weitergeben
+      document.querySelectorAll(".js-start").forEach(a => a.href = `eingabe.html?lang=${lang}`);
+      try { localStorage.setItem("sr_lang", lang); } catch (e) {}
+    }
+
+    document.querySelectorAll(".lang-switch button").forEach(b =>
+      b.addEventListener("click", () => setLanguage(b.dataset.lang)));
+
+    // Startsprache: gespeicherte Wahl → Browsersprache → Deutsch
+    let initial = "de";
+    try {
+      const saved = localStorage.getItem("sr_lang");
+      if (saved && I18N[saved]) initial = saved;
+      else if (!navigator.language.toLowerCase().startsWith("de")) initial = "en";
+    } catch (e) {}
+    setLanguage(initial);
+  </script>
+</body>
+</html>

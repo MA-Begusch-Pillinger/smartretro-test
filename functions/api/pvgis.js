@@ -1,0 +1,48 @@
+// Cloudflare Pages Function: /api/pvgis
+// PVGIS erlaubt keine Browser-Abfragen (kein CORS). Diese Funktion leitet weiter und cached die Antwort.
+// Ein historisches Jahr ändert sich nie, daher Cache für 1 Jahr.
+
+const UPSTREAM = 'https://re.jrc.ec.europa.eu/api/v5_3/seriescalc';
+const YEAR_MIN = 2005, YEAR_MAX = 2023; // PVGIS-SARAH3
+
+function param(u, name, min, max) {
+  const raw = u.searchParams.get(name);
+  const v = Number(raw);
+  if (raw === null || raw === '' || !Number.isFinite(v) || v < min || v > max) throw new Error(`Parameter ${name} ungültig`);
+  return raw.trim();
+}
+
+export async function onRequestGet({ request, waitUntil }) {
+  const u = new URL(request.url);
+  let q;
+  try {
+    q = {
+      lat: param(u, 'lat', -90, 90), lon: param(u, 'lon', -180, 180),
+      year: param(u, 'year', YEAR_MIN, YEAR_MAX), angle: param(u, 'angle', 0, 90), aspect: param(u, 'aspect', -180, 180),
+    };
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e.message }), { status: 400, headers: { 'content-type': 'application/json' } });
+  }
+
+  // Gleiche Abfrage wie weather.py
+  const target = `${UPSTREAM}?lat=${q.lat}&lon=${q.lon}&startyear=${q.year}&endyear=${q.year}`
+    + `&angle=${q.angle}&aspect=${q.aspect}&usehorizon=1&outputformat=json&browser=1`
+    + '&raddatabase=PVGIS-SARAH3&pvcalculation=0';
+
+  const cache = caches.default;
+  const key = new Request(`${u.origin}/api/pvgis?lat=${q.lat}&lon=${q.lon}&year=${q.year}&angle=${q.angle}&aspect=${q.aspect}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const up = await fetch(target, { headers: { accept: 'application/json' } });
+  if (!up.ok) {
+    return new Response(JSON.stringify({ error: `PVGIS HTTP ${up.status}`, detail: (await up.text()).slice(0, 300) }),
+      { status: 502, headers: { 'content-type': 'application/json' } });
+  }
+  const res = new Response(up.body, {
+    status: 200,
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=31536000, immutable' },
+  });
+  waitUntil(cache.put(key, res.clone()));
+  return res;
+}
