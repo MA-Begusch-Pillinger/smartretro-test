@@ -1,0 +1,10 @@
+{
+  "name": "smartretro-web",
+  "private": true,
+  "type": "module",
+  "description": "SmartRetro-Simulation clientseitig (Cloudflare Pages)",
+  "scripts": {
+    "test": "node tests/parity.mjs",
+    "fixtures": "python3 tests/make_fixtures.py"
+  }
+}
