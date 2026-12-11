@@ -37,8 +37,11 @@ export function calculatePV(df, { n_modules, pv_id = 'jinko_435', inverter_id = 
     etaStar[i] = interp(fs, inv.f_pts, inv.eta_inv_pts);
   }
 
+  // Abregelung durch den Wechselrichter: AC-Energie, die ohne Leistungsgrenze (Wirkungsgrad bei Volllast) entstanden wäre
+  const etaFull = interp(1.0, inv.f_pts, inv.eta_inv_pts);
+  const clip = dc.map((d) => Math.max(d * etaFull - inv.P_AC_r, 0.0));
   Object.assign(df.cols, {
-    'T_c [°C]': Tc, eta_PV: eta, 'PV_DC [Wh]': dc, 'PV_AC [Wh]': ac, f_star: fStar, eta_star: etaStar,
+    'T_c [°C]': Tc, eta_PV: eta, 'PV_DC [Wh]': dc, 'PV_AC [Wh]': ac, f_star: fStar, eta_star: etaStar, 'PV_clip [Wh]': clip,
   });
   return df;
 }

@@ -8,7 +8,7 @@ export const AGG = {
   'V_DHW [L]': 'sum', 'Q_heat [Wh]': 'sum', 'Q_cool [Wh]': 'sum', 'Qmax_heat [W]': 'sum', 'Qmin_heat [W]': 'sum',
   'Q_heat_HP [Wh]': 'sum', 'Q_heat_HR [Wh]': 'sum', 'Q_loss [Wh]': 'sum', 'Q_heat_unmet [Wh]': 'sum', 'PLR [%]': 'mean', 'PLF [%]': 'mean', 'RTF [%]': 'mean',
   'W_cp_h [Wh]': 'sum', 'W_cp_c [Wh]': 'sum', 'W_cp [Wh]': 'sum', 'W_heat_HP [Wh]': 'sum', 'W_heat_HR [Wh]': 'sum',
-  'W_cool [Wh]': 'sum', 'W_H25 [Wh]': 'sum', 'W_total [Wh]': 'sum', 'SoC [Wh]': 'last', 'PV_AC [Wh]': 'sum',
+  'W_cool [Wh]': 'sum', 'W_H25 [Wh]': 'sum', 'W_total [Wh]': 'sum', 'SoC [Wh]': 'last', 'PV_AC [Wh]': 'sum', 'PV_clip [Wh]': 'sum',
   'PV_used [Wh]': 'sum', 'PV_to_load [Wh]': 'sum', 'PV_to_storage [Wh]': 'sum', 'PV_to_grid [Wh]': 'sum',
   'PV_unused [Wh]': 'sum', 'Storage_to_load [Wh]': 'sum', 'Grid_to_load [Wh]': 'sum',
   'Grid_import_before_A [Wh]': 'sum', 'Grid_import_before_B [Wh]': 'sum', 'Grid_export_before [Wh]': 'sum',
@@ -19,7 +19,7 @@ export const AGG = {
 export const WH_COLUMNS = ['GHI [W/m²]', 'GTI [W/m²]', 'GTI_openmeteo [W/m²]', 'PV_DC [Wh]', 'Qmax_DHW [W]',
   'Q_DHW [Wh]', 'W_DHW [Wh]', 'V_DHW [L]', 'Q_heat [Wh]', 'Q_cool [Wh]', 'Qmax_heat [W]', 'Qmin_heat [W]',
   'W_cp_h [Wh]', 'W_cp_c [Wh]', 'W_cp [Wh]', 'Q_heat_HP [Wh]', 'Q_heat_HR [Wh]', 'Q_loss [Wh]', 'Q_heat_unmet [Wh]', 'W_heat_HP [Wh]', 'W_heat_HR [Wh]',
-  'W_cool [Wh]', 'W_H25 [Wh]', 'W_total [Wh]', 'SoC [Wh]', 'PV_AC [Wh]', 'PV_used [Wh]', 'PV_to_load [Wh]',
+  'W_cool [Wh]', 'W_H25 [Wh]', 'W_total [Wh]', 'SoC [Wh]', 'PV_AC [Wh]', 'PV_clip [Wh]', 'PV_used [Wh]', 'PV_to_load [Wh]',
   'PV_to_storage [Wh]', 'PV_to_grid [Wh]', 'PV_unused [Wh]', 'Storage_to_load [Wh]', 'Grid_to_load [Wh]',
   'Grid_import_before_A [Wh]', 'Grid_import_before_B [Wh]', 'Grid_export_before [Wh]', 'Grid_import_after [Wh]',
   'Grid_export_after [Wh]', 'Grid_import_saved_A [Wh]', 'Grid_import_saved_B [Wh]'];
