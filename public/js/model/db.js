@@ -28,4 +28,8 @@ export const BATTERIES = { no_storage: { ...bat(0), price_eur: 0 }, default_stor
 // Montage & Material der PV-Anlage (Unterkonstruktion, Kabel, Elektriker), Richtwert brutto.
 export const PV_INSTALL = { base_eur: 1500, per_module_eur: 150 };
 // Finanz-Standardwerte (Richtwerte, im Rechner änderbar).
-export const FIN_DEFAULTS = { price_ct_kwh: 39.2, feed_in_ct_kwh: 7 };
+export const FIN_DEFAULTS = {
+  price_ct_kwh: 39.2, feed_in_ct_kwh: 7,
+  // Heutige Heizung: Brennstoffpreis brutto (Richtwert) und Jahresnutzungsgrad der alten Heizung
+  fuels: { gas: { ct: 12, eta: 0.9 }, oil: { ct: 11, eta: 0.85 }, pellets: { ct: 7, eta: 0.85 } },
+};
