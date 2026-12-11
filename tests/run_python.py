@@ -57,5 +57,25 @@ for case in CASES:
     results[case["name"]] = json.loads(r.data)
 import holidays  # noqa: E402
 results["_holidays"] = {y: sorted(d.isoformat() for d in holidays.country_holidays("AT", years=[y])) for y in range(2015, 2046)}
+
+# Auslegung (sizing.py): Wechselrichter-Prüfung/-Vorschlag, Heizlast, WP-Vorschlag, Norm-Außentemperatur
+import sizing  # noqa: E402
+from database_inverter import list_inverters  # noqa: E402
+SZ = json.load(open(os.path.join(HERE, "sizing_cases.json")))
+om = json.load(open(f"{FIX}/openmeteo_2023.json"))["hourly"]["temperature_2m"]
+daily = [sum(om[i:i + 24]) / 24 if None not in om[i:i + 24] else float("nan") for i in range(0, len(om) - 23, 24)]
+inv_ids = [i.id for i in list_inverters()]
+heat = []
+for h in SZ["heat"]:
+    hl = sizing.heat_load(h["U"], h["A_env"], h["living"], h["T_int"], h["T_ne"])
+    q = sizing.required_hp_power(hl["Phi_HL [W]"], h["heat_start"], h["heat_hours"])
+    heat.append({"load": hl, "hours": sizing.heating_hours(h["heat_start"], h["heat_hours"]), "q_req": q, "hp": sizing.suggest_hp(q)})
+results["_sizing"] = {
+    "inverter": {str(n): {"suggest": sizing.suggest_inverter(n), "checks": [sizing.check_inverter(n, i) for i in inv_ids]} for n in SZ["n_modules"]},
+    "heat": heat,
+    "design_T": [sizing.design_temperature(daily, 1), sizing.design_temperature(daily + daily, 2),
+                 sizing.design_temperature(daily * 20, 20), sizing.design_temperature([float("nan")] * 5 + daily[:40], 4)],
+    "daily": daily,
+}
 json.dump(results, open(OUT, "w"))
 print("Python-Referenz geschrieben:", OUT)

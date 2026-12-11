@@ -8,6 +8,8 @@ import os from 'node:os';
 import { simulate } from '../public/js/model/simulate.js';
 import { holidaysAT } from '../public/js/model/holidays.js';
 import { openMeteoUrl, pvgisUrl } from '../public/js/model/weather.js';
+import * as SZ from '../public/js/model/sizing.js';
+import { INVERTERS } from '../public/js/model/db.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures');
@@ -81,5 +83,34 @@ for (const c of cases) {
 const hb = Object.entries(PY._holidays).filter(([y, l]) => JSON.stringify(l) !== JSON.stringify([...holidaysAT(+y)].sort()));
 if (hb.length) { failures += hb.length; console.log('✗ Feiertage AT abweichend in', hb.map(([y]) => y).join(', ')); }
 else console.log(`✓ Feiertage AT identisch mit python-holidays (${Object.keys(PY._holidays).length} Jahre)`);
+// Auslegung (sizing.js vs sizing.py)
+{
+  const P = PY._sizing, C = JSON.parse(readFileSync(path.join(HERE, 'sizing_cases.json'), 'utf8'));
+  const deepClose = (a, b) => {
+    if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => deepClose(x, b[i]));
+    if (a && typeof a === 'object') return b && typeof b === 'object' && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => deepClose(a[k], b[k]));
+    if (typeof a === 'number' || typeof b === 'number') return close(a ?? NaN, b ?? NaN) || (a === b);
+    return a === b;
+  };
+  const fix = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v === Infinity || v === -Infinity ? null : v)));
+  let bad = 0;
+  const ids = Object.keys(INVERTERS).sort((a, b) => INVERTERS[a].P_AC_r - INVERTERS[b].P_AC_r);
+  for (const n of C.n_modules) {
+    const js = { suggest: SZ.suggestInverter(n), checks: ids.map((i) => SZ.checkInverter(n, i)) };
+    if (!deepClose(fix(P.inverter[n]), fix(js))) { bad++; if (bad < 4) console.log('  ✗ WR n=' + n, JSON.stringify(P.inverter[n]).slice(0, 300), '\n    js', JSON.stringify(js).slice(0, 300)); }
+  }
+  C.heat.forEach((h, i) => {
+    const load = SZ.heatLoad(h.U, h.A_env, h.living, h.T_int, h.T_ne);
+    const q = SZ.requiredHpPower(load['Phi_HL [W]'], h.heat_start, h.heat_hours);
+    const js = { load, hours: SZ.heatingHours(h.heat_start, h.heat_hours), q_req: q, hp: SZ.suggestHp(q) };
+    if (!deepClose(fix(P.heat[i]), fix(js))) { bad++; console.log('  ✗ Heizlast Fall ' + i, JSON.stringify(P.heat[i]), '\n    js', JSON.stringify(fix(js))); }
+  });
+  const d = P.daily;
+  const dt = [SZ.designTemperature(d, 1), SZ.designTemperature(d.concat(d), 2), SZ.designTemperature(Array(20).fill(d).flat(), 20), SZ.designTemperature(Array(5).fill(null).concat(d.slice(0, 40)), 4)];
+  if (!deepClose(P.design_T, dt)) { bad++; console.log('  ✗ Norm-Außentemperatur', P.design_T, dt); }
+  failures += bad;
+  console.log(bad ? `Auslegung: ${bad} Abweichungen` : `✓ Auslegung (WR-Prüfung ${C.n_modules.length}×${ids.length}, Heizlast ${C.heat.length} Fälle, Norm-Außentemperatur: ${dt.map((x) => x.toFixed(2)).join(' / ')} °C)`);
+}
+
 console.log(failures ? `\n${failures} Abweichung(en)` : '\nAlle Fälle identisch (Toleranz 1e-6 abs + 1e-9 rel).');
 process.exit(failures ? 1 : 0);

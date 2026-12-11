@@ -42,7 +42,7 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_sta
     o['COP35 [1]'][i] = cop35; o['EER [1]'][i] = eer; o['COP65 [1]'][i] = cop65;
 
     // Warmwasser (Vorrang vor Heizen), Tageslimit
-    const qmaxDHW = interpLeftExtrap(To[i], hp.To_Qmax65_pts, hp.Qmax65_pts);
+    const qmaxDHW = interpLeftExtrap(Tsrc[i], hp.To_Qmax65_pts, hp.Qmax65_pts);
     o['Qmax_DHW [W]'][i] = qmaxDHW;
     const dhwOn = p.hour >= hoursDHW[0] && p.hour < hoursDHW[1];
     const heatOn = ((p.hour - heatStart) % 24 + 24) % 24 < heatHours && monthsHeating.has(p.month) && !dhwOn;
@@ -86,8 +86,9 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_sta
     const qHeat = a.L * w;
     o['Q_heat [Wh]'][i] = qHeat;
 
-    const qmaxH = interpLeftExtrap(To[i], hp.To_Qmax35_pts, hp.Qmax35_pts);
-    const qminH = interp(To[i], hp.To_Qmin35_pts, hp.Qmin35_pts);
+    // Sole/Wasser-WP: Leistungsgrenzen über der Quelltemperatur (wie HP.py)
+    const qmaxH = interpLeftExtrap(Tsrc[i], hp.To_Qmax35_pts, hp.Qmax35_pts);
+    const qminH = interp(Tsrc[i], hp.To_Qmin35_pts, hp.Qmin35_pts);
     o['Qmax_heat [W]'][i] = qmaxH; o['Qmin_heat [W]'][i] = qminH;
     // WP bis Qmax, Fenster strikt: Rest ist Unterdeckung (kein Heizstab)
     const qHP = Math.min(qHeat, qmaxH);

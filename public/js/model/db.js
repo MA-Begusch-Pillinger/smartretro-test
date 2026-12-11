@@ -1,25 +1,57 @@
 // Gerätedaten, 1:1 aus database_*.py (Prozentwerte bereits dezimal).
 // price_eur: Richtwert brutto pro Stück (Annahme, nicht aus Python, fließt nicht in die Simulation ein).
 export const PV_MODULES = {
-  jinko_435: { P_MPP: 435, G_STC: 1000, T_STC: 25, eta_PV_stc: 0.2177, eta_PV_sys: 0.9, gamma: -0.0029, G_NOCT: 800, T_NOCT: 45, T_a_NOCT: 20, price_eur: 200 },
+  jinko_435: {
+    name: 'Jinko JKM435N-54HL4R-V', P_MPP: 435, G_STC: 1000, T_STC: 25, eta_PV_stc: 0.2177, eta_PV_sys: 0.9, gamma: -0.0029, G_NOCT: 800, T_NOCT: 45, T_a_NOCT: 20,
+    // Datenblatt JKM435-460N-54HL4R-(V), 435 W: elektrische Werte (STC) für die Stringprüfung
+    U_oc: 39.16, U_mpp: 32.59, I_sc: 13.80, I_mpp: 13.35, beta_U: -0.0025, alpha_I: 0.00045, area: 1.762 * 1.134,
+    price_eur: 200,
+  },
 };
 
+// Wechselrichter (generisch, typische Datenblattwerte heutiger String-WR), wie database_inverter.py
+const F_PTS = [0.050, 0.100, 0.200, 0.300, 0.500, 0.750, 0.900];
+const ETA_3P = [0.954, 0.972, 0.982, 0.983, 0.985, 0.984, 0.981];
+const ETA_1P = [0.944, 0.962, 0.972, 0.973, 0.975, 0.974, 0.971];
+const inv = (P, phases, price_eur, o = {}) => ({
+  P_AC_r: P, phases, f_pts: F_PTS, eta_inv_pts: phases === 1 ? ETA_1P : ETA_3P, price_eur,
+  U_dc_max: 1000, U_mpp_min: 160, U_mpp_max: 850, n_mppt: 2, I_mppt_max: 16, I_sc_max: 20, ...o,
+});
+const ONE_P = { U_dc_max: 600, U_mpp_min: 80, U_mpp_max: 530 };
 export const INVERTERS = {
-  default_inverter: {
-    P_AC_r: 5000, price_eur: 1300,
-    f_pts: [0.050, 0.100, 0.200, 0.300, 0.500, 0.750, 0.900],
-    eta_inv_pts: [0.954, 0.972, 0.982, 0.983, 0.985, 0.984, 0.981],
-  },
+  inv_3k0_1p: inv(3000, 1, 900, ONE_P),
+  inv_3k68_1p: inv(3680, 1, 1000, ONE_P),
+  inv_4k0_3p: inv(4000, 3, 1150),
+  default_inverter: inv(5000, 3, 1300), // bisheriger Standard (5 kW), ID bleibt
+  inv_6k0_3p: inv(6000, 3, 1400),
+  inv_8k0_3p: inv(8000, 3, 1600, { U_mpp_min: 200 }),
+  inv_10k_3p: inv(10000, 3, 1800, { U_mpp_min: 200 }),
+  inv_12k_3p: inv(12000, 3, 2100, { U_mpp_min: 200, I_mppt_max: 30, I_sc_max: 40 }),
+  inv_15k_3p: inv(15000, 3, 2400, { U_mpp_min: 200, I_mppt_max: 30, I_sc_max: 40 }),
 };
 
+// Wärmepumpen: Sole/Wasser, Datenbasis Viessmann Vitocal 333-G BWT 331.A08 (wie database_hp.py).
+// Kennlinien über der QUELLtemperatur (Sole-Eintritt). Nennleistung B0/W35 = Qmax35(0 °C).
+export const NOMINAL_T_SRC = 0.0;
+const BASE_HP = {
+  cop35_a: 4.64, cop35_b: 0.162, cop65_a: 2.49, cop65_b: 0.0929,
+  To_Qmax65_pts: [-5, 0, 10, 15], Qmax65_pts: [6100, 7200, 9400, 10500],
+  To_Qmax35_pts: [-5, 0, 10, 15], Qmax35_pts: [6600, 7900, 10600, 11700],
+  To_Qmin35_pts: [-5, 0, 10, 15], Qmin35_pts: [1900, 1900, 1900, 1850],
+  C_d: 0.10, P_cp: 100.0,
+};
+const scaled = (kw, price_eur) => {
+  const s = kw / 7.9;
+  return { ...BASE_HP, kw, price_eur, Qmax65_pts: BASE_HP.Qmax65_pts.map((q) => q * s), Qmax35_pts: BASE_HP.Qmax35_pts.map((q) => q * s),
+    Qmin35_pts: BASE_HP.Qmin35_pts.map((q) => q * s), P_cp: BASE_HP.P_cp * s };
+};
+// Reihenfolge = Baureihe aufsteigend; generic_bws_10k ist das 8-kW-Originalgerät (ID aus Kompatibilitätsgründen)
 export const HEATPUMPS = {
-  generic_bws_10k: {
-    cop35_a: 4.64, cop35_b: 0.162, cop65_a: 2.49, cop65_b: 0.0929,
-    To_Qmax65_pts: [-5, 0, 10, 15], Qmax65_pts: [6100, 7200, 9400, 10500],
-    To_Qmax35_pts: [-5, 0, 10, 15], Qmax35_pts: [6600, 7900, 10600, 11700],
-    To_Qmin35_pts: [-5, 0, 10, 15], Qmin35_pts: [1900, 1900, 1900, 1850],
-    C_d: 0.10, P_cp: 100.0, price_eur: 15000,
-  },
+  bws_6k: scaled(6, 13000),
+  generic_bws_10k: { ...BASE_HP, kw: 8, price_eur: 15000 },
+  bws_10k: scaled(10, 16500),
+  bws_13k: scaled(13, 18500),
+  bws_17k: scaled(17, 21000),
 };
 
 const bat = (cap) => ({ storage_capacity: cap, eta_charge: 0.9, eta_discharge: 0.9, self_discharge_rate: 0.001, max_charge_power: 3000, max_discharge_power: 3000 });
