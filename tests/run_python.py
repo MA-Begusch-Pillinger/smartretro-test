@@ -37,6 +37,7 @@ def fake_get(url, params=None, timeout=None):
     m = re.search(r"startyear=(\d+)", url)
     if m:
         return Resp(json.load(open(f"{FIX}/pvgis_{m.group(1)}.json")))
+    assert "azimuth=" in url and "&azim=" not in url, f"Open-Meteo ohne azimuth: {url}"
     m = re.search(r"start_date=(\d{4})", url)
     return Resp(json.load(open(f"{FIX}/openmeteo_{m.group(1)}.json")))
 
