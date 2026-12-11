@@ -15,7 +15,7 @@ Das Python-Repo `smartretro` bleibt die **Referenz**. `npm test` prüft, dass JS
 ```
 public/        alles, was ausgeliefert wird (HTML, Bilder, js/)
 js/model/      (unter public/) 1:1-Port der Python-Module
-  weather.js   ← weather.py   (Typjahr aus PVGIS 2 J. + Open-Meteo 2 J.)
+  weather.js   ← weather.py   (Referenzjahr 2023: PVGIS für PV, Open-Meteo als Vergleich + WP-Temperaturen)
   pv.js        ← PV.py        (+ database_pv / database_inverter → db.js)
   ti.js        ← Ti.py
   hp.js        ← HP.py        (Heizfenster einstellbar: heat_start, heat_hours)
@@ -40,7 +40,7 @@ Voraussetzung: Node ≥ 18, Python 3 mit den Paketen aus `smartretro/requirement
 npm test
 ```
 
-Der Test ruft die echte Flask-Route `/api/convert` auf, mit synthetischen Wetterdaten in `tests/fixtures/` (gleiches Format wie die APIs, daher ohne Netzwerk). Verglichen werden alle Stundenspalten, Tages-/Wochen-/Monats-/Jahreswerte, Netz-KPIs, Jahreswert-Strings und die AT-Feiertage 2015–2045. Sechs Fälle: Standard, ohne Speicher, starkes Kühlen, andere Zeitzone, Heizfenster 9–12 Uhr, Heizfenster 22–6 Uhr. Dazu die Heiz-KPIs (Unterdeckung).
+Der Test ruft die echte Flask-Route `/api/convert` auf, mit synthetischen Wetterdaten in `tests/fixtures/` (gleiches Format wie die APIs, daher ohne Netzwerk). Verglichen werden alle Stundenspalten, Tages-/Wochen-/Monats-/Jahreswerte, Netz-KPIs, Jahreswert-Strings und die AT-Feiertage 2015–2045. Acht Fälle: Standard, ohne Speicher, starkes Kühlen, andere Zeitzone, Heizfenster 9–12 Uhr, Heizfenster 22–6 Uhr, Nordfassade 90°, Azimut außerhalb -180…180. Dazu ein Check, dass die Wetter-URLs den Azimut richtig übergeben (Open-Meteo `azimuth`, PVGIS `aspect`). Dazu die Heiz-KPIs (Unterdeckung).
 
 ## Einrichtung Cloudflare (Worker, einmalig)
 

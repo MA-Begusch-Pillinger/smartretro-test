@@ -3,7 +3,7 @@ import { localParts, dateKey, weekdayOf, pad2 } from './time.js';
 
 export const AGG = {
   'T_2m [°C]': 'mean', 'T_soil_100to255cm [°C]': 'mean', 'GHI [W/m²]': 'sum', 'GTI [W/m²]': 'sum',
-  'GTI_pvgis_horizon [W/m²]': 'sum', 'T_2m_pvgis [°C]': 'mean', 'T_i [°C]': 'mean', 'T_c [°C]': 'mean',
+  'GTI_openmeteo [W/m²]': 'sum', 'T_2m_pvgis [°C]': 'mean', 'T_i [°C]': 'mean', 'T_c [°C]': 'mean',
   eta_PV: 'mean', 'PV_DC [Wh]': 'sum', 'Qmax_DHW [W]': 'mean', 'Q_DHW [Wh]': 'sum', 'W_DHW [Wh]': 'sum',
   'V_DHW [L]': 'sum', 'Q_heat [Wh]': 'sum', 'Q_cool [Wh]': 'sum', 'Qmax_heat [W]': 'sum', 'Qmin_heat [W]': 'sum',
   'Q_heat_HP [Wh]': 'sum', 'Q_heat_HR [Wh]': 'sum', 'Q_loss [Wh]': 'sum', 'Q_heat_unmet [Wh]': 'sum', 'PLR [%]': 'mean', 'PLF [%]': 'mean', 'RTF [%]': 'mean',
@@ -16,7 +16,7 @@ export const AGG = {
   'Grid_import_saved_B [Wh]': 'sum', 'LoadFlow (=0)': 'sum', 'PVFlow (=0)': 'sum', 'StorageFlow (=0)': 'sum',
 };
 
-export const WH_COLUMNS = ['GHI [W/m²]', 'GTI [W/m²]', 'GTI_pvgis_horizon [W/m²]', 'PV_DC [Wh]', 'Qmax_DHW [W]',
+export const WH_COLUMNS = ['GHI [W/m²]', 'GTI [W/m²]', 'GTI_openmeteo [W/m²]', 'PV_DC [Wh]', 'Qmax_DHW [W]',
   'Q_DHW [Wh]', 'W_DHW [Wh]', 'V_DHW [L]', 'Q_heat [Wh]', 'Q_cool [Wh]', 'Qmax_heat [W]', 'Qmin_heat [W]',
   'W_cp_h [Wh]', 'W_cp_c [Wh]', 'W_cp [Wh]', 'Q_heat_HP [Wh]', 'Q_heat_HR [Wh]', 'Q_loss [Wh]', 'Q_heat_unmet [Wh]', 'W_heat_HP [Wh]', 'W_heat_HR [Wh]',
   'W_cool [Wh]', 'W_H25 [Wh]', 'W_total [Wh]', 'SoC [Wh]', 'PV_AC [Wh]', 'PV_used [Wh]', 'PV_to_load [Wh]',

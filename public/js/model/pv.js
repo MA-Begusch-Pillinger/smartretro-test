@@ -5,7 +5,7 @@ import { interp } from './npx.js';
 export function calculatePV(df, { n_modules, pv_id = 'jinko_435', inverter_id = 'default_inverter' }) {
   const pv = PV_MODULES[pv_id];
   const inv = INVERTERS[inverter_id];
-  const T2m = df.cols['T_2m [°C]'], GTI = df.cols['GTI [W/m²]'];
+  const T2m = df.cols['T_2m_pvgis [°C]'], GTI = df.cols['GTI [W/m²]'];
   const N = df.time.length;
   const Tc = new Array(N), eta = new Array(N), dc = new Array(N);
   for (let i = 0; i < N; i++) {

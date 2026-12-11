@@ -1,15 +1,21 @@
-// Port von weather.py: PVGIS (2 Jahre, Typjahr) + Open-Meteo (2 Jahre) → mittleres Jahr pro "MM-DD HH:MM".
+// Port von weather.py: PVGIS + Open-Meteo für ein Referenzjahr, abgebildet auf das Simulationsjahr pro "MM-DD HH:MM".
+// PV rechnet mit PVGIS, Open-Meteo dient als Wettervergleich (+ Temperatur/Boden für die WP).
 import { hourlyCalendar, localParts, mdhKey, isLeap } from './time.js';
 
-export const COLS_PVGIS = ['T_2m_pvgis [°C]', 'GTI_pvgis_horizon [W/m²]'];
-export const COLS_OM = ['T_2m [°C]', 'T_soil_100to255cm [°C]', 'GHI [W/m²]', 'GTI [W/m²]'];
+export const COLS_PVGIS = ['T_2m_pvgis [°C]', 'GTI [W/m²]'];
+export const COLS_OM = ['T_2m [°C]', 'T_soil_100to255cm [°C]', 'GHI [W/m²]', 'GTI_openmeteo [W/m²]'];
 
-export const pvgisYears = (Y) => [Y - 10, Y - 9];
-export const openMeteoYears = (Y) => [Y - 3, Y - 2];
+/** Referenzjahr für alle Wetterdaten (PVGIS-SARAH3 reicht bis 2023). */
+export const REF_YEAR = 2023;
+export const pvgisYears = () => [REF_YEAR];
+export const openMeteoYears = () => [REF_YEAR];
+
+/** Azimut als Abweichung von Süd auf -180..180 normieren (0 = Süd, -90 = Ost, 90 = West, ±180 = Nord). */
+export const normAzim = (a) => ((((Number(a) + 180) % 360) + 360) % 360) - 180;
 
 /** PVGIS läuft über die eigene Pages Function (CORS + Cache). */
 export function pvgisUrl({ lat, lng, tilt, azim }, year, base = '/api/pvgis') {
-  const q = new URLSearchParams({ lat, lon: lng, year, angle: tilt, aspect: azim });
+  const q = new URLSearchParams({ lat, lon: lng, year, angle: tilt, aspect: normAzim(azim) });
   return `${base}?${q}`;
 }
 
@@ -18,7 +24,7 @@ export function openMeteoUrl({ lat, lng, tilt, azim }, year) {
     + `?latitude=${lat}&longitude=${lng}`
     + `&start_date=${year}-01-01&end_date=${year}-12-31`
     + '&hourly=temperature_2m,soil_temperature_100_to_255cm,shortwave_radiation,global_tilted_irradiance'
-    + `&tilt=${tilt}&azim=${azim}&timezone=UTC`;
+    + `&tilt=${tilt}&azimuth=${normAzim(azim)}&timezone=UTC`;
 }
 
 export function timezoneUrl({ lat, lng }) {
@@ -58,7 +64,8 @@ function parsePvgisTime(s) {
 export function buildWeather(Y, tz, pvgis, om) {
   const dropFeb29 = !isLeap(Y);
   const time = hourlyCalendar(Y, tz);
-  const keys = time.map((ms) => mdhKey(localParts(ms, tz)));
+  // Referenzjahr ist kein Schaltjahr: 29.02. bekommt die Werte vom 28.02.
+  const keys = time.map((ms) => mdhKey(localParts(ms, tz)).replace(/^02-29/, '02-28'));
   const cols = {};
 
   const recP = [];
@@ -74,17 +81,35 @@ export function buildWeather(Y, tz, pvgis, om) {
   for (const y of openMeteoYears(Y)) {
     const h = om[y]?.hourly;
     if (!h) throw new Error(`Open-Meteo Antwort für ${y} enthält kein 'hourly' Feld.`);
-    for (let i = 0; i < h.time.length; i++) {
+    // Open-Meteo-Strahlung ist der Mittelwert der VORHERIGEN Stunde (Stempel = Ende) → auf den Stundenbeginn umlegen.
+    const n = h.time.length, next = (arr, i) => (i + 1 < n ? num(arr[i + 1]) : 0.0); // letzte Stunde (Nacht) = 0
+    for (let i = 0; i < n; i++) {
       recO.push({
         ms: Date.parse(h.time[i] + 'Z'),
-        vals: [num(h.temperature_2m[i]), num(h.soil_temperature_100_to_255cm[i]), num(h.shortwave_radiation[i]), num(h.global_tilted_irradiance[i])],
+        vals: [num(h.temperature_2m[i]), num(h.soil_temperature_100_to_255cm[i]), next(h.shortwave_radiation, i), next(h.global_tilted_irradiance, i)],
       });
     }
   }
   const mO = meanByMdh(recO, 4, tz, dropFeb29);
   COLS_OM.forEach((c, j) => { cols[c] = keys.map((k) => (mO.has(k) ? mO.get(k)[j] : NaN)); });
 
+  // Einzelne Lücken (fehlende Stunden, DST-Sprung) linear füllen wie pandas interpolate(limit_direction='both')
+  for (const c of Object.keys(cols)) cols[c] = fillLinear(cols[c]);
   return { time, tz, cols };
+}
+
+function fillLinear(a) {
+  const idx = [];
+  a.forEach((v, i) => { if (!Number.isNaN(v)) idx.push(i); });
+  if (!idx.length || idx.length === a.length) return a;
+  const out = a.slice();
+  for (let i = 0; i < idx[0]; i++) out[i] = a[idx[0]];
+  for (let i = idx[idx.length - 1] + 1; i < a.length; i++) out[i] = a[idx[idx.length - 1]];
+  for (let k = 0; k + 1 < idx.length; k++) {
+    const i0 = idx[k], i1 = idx[k + 1];
+    for (let i = i0 + 1; i < i1; i++) out[i] = a[i0] + (a[i1] - a[i0]) * (i - i0) / (i1 - i0);
+  }
+  return out;
 }
 
 async function getJson(fetchFn, url, what) {

@@ -7,6 +7,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { simulate } from '../public/js/model/simulate.js';
 import { holidaysAT } from '../public/js/model/holidays.js';
+import { openMeteoUrl, pvgisUrl } from '../public/js/model/weather.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures');
@@ -37,6 +38,15 @@ const close = (a, b) => {
 };
 
 let failures = 0;
+
+// Ausrichtung: Open-Meteo braucht "azimuth" (unbekannte Parameter werden still ignoriert → immer Süd), Werte -180..180
+{
+  const p = { lat: 47, lng: 15, tilt: 90, azim: 270 };
+  const om = openMeteoUrl(p, 2023), pv = new URL(pvgisUrl(p, 2023), 'http://x');
+  const ok = /[?&]azimuth=-90(&|$)/.test(om) && !/[?&]azim=/.test(om) && pv.searchParams.get('aspect') === '-90';
+  if (!ok) { failures++; console.log('✗ Azimut-Parameter in den Wetter-URLs falsch:', om, pv.search); }
+  else console.log('✓ Azimut-Parameter (Open-Meteo azimuth, PVGIS aspect, normiert auf -180..180)');
+}
 function compareRows(label, pyRows, jsRows, skip = new Set()) {
   if (pyRows.length !== jsRows.length) { console.log(`  ✗ ${label}: Zeilen ${pyRows.length} (py) vs ${jsRows.length} (js)`); failures++; return; }
   const bad = new Map();
