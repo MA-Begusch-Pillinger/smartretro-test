@@ -38,7 +38,7 @@ const BASE_HP = {
   To_Qmax65_pts: [-5, 0, 10, 15], Qmax65_pts: [6100, 7200, 9400, 10500],
   To_Qmax35_pts: [-5, 0, 10, 15], Qmax35_pts: [6600, 7900, 10600, 11700],
   To_Qmin35_pts: [-5, 0, 10, 15], Qmin35_pts: [1900, 1900, 1900, 1850],
-  C_d: 0.10, P_cp: 100.0,
+  C_d: 0.10, P_cp: 100.0, source: 'brine', To_EER_pts: [], EER_pts: [],
 };
 const scaled = (kw, price_eur) => {
   const s = kw / 7.9;
@@ -52,7 +52,34 @@ export const HEATPUMPS = {
   bws_10k: scaled(10, 16500),
   bws_13k: scaled(13, 18500),
   bws_17k: scaled(17, 21000),
+  // Luft/Wasser: Lambda EU08L/EU13L (Datenblatt EU-L 2022), Kennlinien über Außenluft, wie database_hp.py
+  air_6k: null, air_8k: null, air_10k: null, air_13k: null, air_17k: null,
 };
+const AIR_08 = {
+  source: 'air', cop35_a: 4.8613, cop35_b: 0.1289, cop65_a: 2.6175, cop65_b: 0.0539,
+  To_Qmax35_pts: [-15, -7, 2, 7], Qmax35_pts: [6700, 8400, 10300, 10900],
+  To_Qmax65_pts: [-15, -7, 2, 7], Qmax65_pts: [6700, 8400, 10300, 10900].map((q) => q * 8.1 / 8.4),
+  To_Qmin35_pts: [-7, 2, 7], Qmin35_pts: [2100, 2000, 2200],
+  To_EER_pts: [20, 25, 30, 35], EER_pts: [5.92, 5.89, 4.98, 3.89], C_d: 0.10, P_cp: 100.0,
+};
+const AIR_13 = {
+  source: 'air', cop35_a: 4.8958, cop35_b: 0.1256, cop65_a: 2.7238, cop65_b: 0.0613,
+  To_Qmax35_pts: [-15, -7, 2, 7], Qmax35_pts: [10800, 12900, 15000, 16800],
+  To_Qmax65_pts: [-15, -7, 2, 7], Qmax65_pts: [10800, 12900, 15000, 16800].map((q) => q * 12.4 / 12.9),
+  To_Qmin35_pts: [-7, 2, 7], Qmin35_pts: [3300, 2900, 3300],
+  To_EER_pts: [20, 25, 30, 35], EER_pts: [6.85, 6.35, 4.96, 3.65], C_d: 0.10, P_cp: 150.0,
+};
+const scaledAir = (base, kw, baseKw, price_eur) => {
+  const s = kw / baseKw;
+  return { ...base, kw, price_eur, Qmax65_pts: base.Qmax65_pts.map((q) => q * s), Qmax35_pts: base.Qmax35_pts.map((q) => q * s),
+    Qmin35_pts: base.Qmin35_pts.map((q) => q * s), P_cp: base.P_cp * s };
+};
+// Richtpreise Gerät brutto (Annahme)
+Object.assign(HEATPUMPS, {
+  air_6k: scaledAir(AIR_08, 6, 8.4, 10000), air_8k: { ...AIR_08, kw: 8, price_eur: 11500 },
+  air_10k: scaledAir(AIR_13, 10, 12.9, 13000), air_13k: { ...AIR_13, kw: 13, price_eur: 14500 },
+  air_17k: scaledAir(AIR_13, 17, 12.9, 17000),
+});
 
 const bat = (cap) => ({ storage_capacity: cap, eta_charge: 0.9, eta_discharge: 0.9, self_discharge_rate: 0.001, max_charge_power: 3000, max_discharge_power: 3000 });
 export const BATTERIES = { no_storage: { ...bat(0), price_eur: 0 }, default_storage: { ...bat(10000), price_eur: 7000 } };
