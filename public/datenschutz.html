@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy – Smart Retro</title>
+  <title>Datenschutz – Smart Retro</title>
   <link rel="icon" type="image/png" href="pictures/favicon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="fonts/fonts.css" rel="stylesheet">
   <style>
     :root {
       --primary-blue: #003366;
@@ -40,6 +40,7 @@
     h2 { color: var(--secondary-blue); margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.3rem; }
     p, ul { margin-bottom: 1rem; color: #444; }
     ul { padding-left: 1.2rem; }
+    .badge { display:inline-block; background:#FF6F00; color:#fff; padding:0.3rem 0.8rem; border-radius:20px; font-size:0.85rem; font-weight:600; margin-bottom:1.5rem; }
     .btn-back {
       display: inline-block;
       margin-top: 2rem;
@@ -52,40 +53,47 @@
 </head>
 <body>
   <main class="container">
-    <h1>Privacy Policy</h1>
-    
-    <h2>1. Privacy at a Glance</h2>
+    <span class="badge">Testversion</span>
+    <h1>Datenschutzerklärung</h1>
+    <p>Stand: Dezember 2026</p>
+
+    <h2>1. Verantwortliche</h2>
     <p>
-      We take the protection of your personal data very seriously. Below is a brief overview of what happens to your personal information when you visit our website.
+      Irina Nadine Begusch und Sebastian Pillinger<br>
+      Eisteichgasse 43, 8010 Graz, Österreich<br>
+      E-Mail: <a href="mailto:sebastian.pillinger@gmx.at">sebastian.pillinger@gmx.at</a>
     </p>
 
-    <h2>2. Data Controllers</h2>
-    <p>
-      The controllers responsible for data processing on this website under the GDPR are:<br>
-      Irina Nadine Begusch & Sebastian Pillinger<br>
-      Email: <a href="mailto:sebastian.pillinger@gmx.at">sebastian.pillinger@gmx.at</a>
-    </p>
-
-    <h2>3. Data Collection in Our Simulation Tool</h2>
-    <p>
-      Inputs you provide during the simulation (e.g., location data, building properties, or energy consumption figures) are used exclusively to calculate the simulation results directly in your browser or on our servers during execution.
-    </p>
+    <h2>2. Kurz zusammengefasst</h2>
     <ul>
-      <li>Your inputs are never shared with third parties.</li>
-      <li>In the current testing phase, data is evaluated solely to refine and improve the simulation model.</li>
+      <li>Kein Konto, keine Anmeldung, keine Werbe- oder Analyse-Cookies, kein Tracking.</li>
+      <li>Die Simulation läuft vollständig in deinem Browser. Deine Eingaben (Adresse, Gebäudedaten, Verbrauch, Preise) werden nicht an unseren Server übertragen und nicht von uns gespeichert.</li>
+      <li>Für Karte, Wetter- und Sonnendaten werden Dienste Dritter aufgerufen. Was dabei übertragen wird, steht unten.</li>
+      <li>Im Browser speichern wir nur deine Sprachwahl (DE/EN) im lokalen Speicher. Du kannst sie jederzeit über die Browsereinstellungen löschen.</li>
     </ul>
 
-    <h2>4. Web Hosting (Render & Cloudflare Pages)</h2>
-    <p>
-      This website is provided and hosted using services from <strong>Render</strong> (Render Services, Inc.) and <strong>Cloudflare Pages</strong> (Cloudflare, Inc.). When accessing the site, the service providers automatically collect server log files (e.g., IP address, browser type, operating system, time of access, and referrer URL). This is technically necessary to ensure the delivery, stability, and security of the website (Legal basis: Art. 6(1)(f) GDPR).
-    </p>
+    <h2>3. Hosting (Cloudflare)</h2>
+    <p>Die Website wird über Cloudflare Workers der Cloudflare, Inc. (101 Townsend St., San Francisco, CA 94107, USA) ausgeliefert. Beim Aufruf verarbeitet Cloudflare technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse, Browser und Betriebssystem, um die Seite auszuliefern und vor Angriffen zu schützen. Bei der Abfrage der Sonnendaten (Punkt 6) enthält die aufgerufene Adresse die Koordinaten des gewählten Standorts. Diese Protokolle werden von Cloudflare nur kurzzeitig aufbewahrt. Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert. Rechtsgrundlage: berechtigtes Interesse an einem sicheren, funktionsfähigen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
-    <h2>5. Your Rights</h2>
-    <p>
-      You have the right to request information free of charge about your stored personal data, its origin, recipients, and the purpose of data processing at any time, as well as the right to rectification, blocking, or deletion of this data.
-    </p>
+    <h2 id="maps">4. Karte und Adresssuche (Google Maps)</h2>
+    <p>Auf der Eingabeseite kannst du Google Maps und die Adresssuche (Places) der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland, verwenden. Google Maps wird erst geladen, wenn du auf „Google Maps laden“ oder „Suchen“ klickst. Vorher wird nichts an Google übertragen. Danach werden deine IP-Adresse, die eingegebene Adresse bzw. der angeklickte Standort und technische Browserdaten an Google übertragen, auch an Server in den USA. Google ist unter dem EU-US Data Privacy Framework zertifiziert. Rechtsgrundlage: deine Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie widerrufen, indem du die Seite neu lädst. Die Karte wird dann erst wieder nach einem erneuten Klick geladen. Details: <a href="https://policies.google.com/privacy">Datenschutzerklärung von Google</a>.</p>
 
-    <a href="index.html" class="btn-back">&larr; Back to Homepage</a>
+    <h2>5. Wetterdaten (Open-Meteo)</h2>
+    <p>Für den Wettervergleich und die Außentemperatur ruft dein Browser direkt die Schnittstelle von Open-Meteo (open-meteo.com) auf. Dabei werden deine IP-Adresse und die Koordinaten des gewählten Standorts übertragen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+
+    <h2>6. Sonnendaten (PVGIS, Europäische Kommission)</h2>
+    <p>Die Sonneneinstrahlung beziehen wir von PVGIS der Gemeinsamen Forschungsstelle (JRC) der Europäischen Kommission. Die Abfrage läuft über unseren Server. An PVGIS werden nur Koordinaten, Dachneigung und Ausrichtung übertragen, nicht deine IP-Adresse. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+
+    <h2>7. Schriftarten und Diagramme</h2>
+    <p>Schriftart (Montserrat) und Diagramm-Bibliothek (Plotly) liegen auf unserem eigenen Server. Beim Seitenaufruf werden dafür keine Daten an Dritte übertragen.</p>
+
+    <h2>8. Kontakt per E-Mail</h2>
+    <p>Wenn du uns schreibst, verwenden wir deine Angaben nur zur Beantwortung und löschen sie, sobald sie dafür nicht mehr nötig sind.</p>
+
+    <h2>9. Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Schreib uns dazu an die oben genannte E-Mail-Adresse. Du kannst dich außerdem bei der Österreichischen Datenschutzbehörde beschweren (Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at">www.dsb.gv.at</a>).</p>
+
+    <a href="index.html" class="btn-back">&larr; Zur Startseite</a> &nbsp; <a href="impressum.html" class="btn-back">Impressum</a>
   </main>
 </body>
 </html>
