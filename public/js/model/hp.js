@@ -3,8 +3,16 @@ import { HEATPUMPS } from './db.js';
 import { interp, interpLeftExtrap, clipLo } from './npx.js';
 import { localParts, dateKey } from './time.js';
 
-export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, hp_id = 'generic_bws_10k' }) {
-  const hoursHeating = [9, 12];          // Heizfenster 9–12 Uhr (bewusst so)
+/** Heizfenster normieren wie HP.py heating_window: Start 0–23 Uhr, Dauer 1–24 h. */
+export function heatingWindow(heatStart = 0, heatHours = 24) {
+  const pyInt = (v) => Math.trunc(Number(v));
+  const start = ((pyInt(heatStart) % 24) + 24) % 24;
+  const hours = Math.min(Math.max(pyInt(heatHours), 1), 24);
+  return [start, hours];
+}
+
+export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_start = 0, heat_hours = 24, hp_id = 'generic_bws_10k' }) {
+  const [heatStart, heatHours] = heatingWindow(heat_start, heat_hours); // Heizfenster, Standard durchgehend
   const monthsHeating = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   const hoursDHW = [12, 13];
   const V_DHW = 170, T_hot = 60, T_cold = 12;
@@ -17,12 +25,15 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, hp_id = 
   const o = {};
   const col = (k) => (o[k] = new Array(N));
   for (const k of ['COP35 [1]', 'EER [1]', 'COP65 [1]', 'Qmax_DHW [W]', 'Q_DHW [Wh]', 'W_DHW [Wh]', 'V_DHW [L]',
-    'Q_heat [Wh]', 'Q_cool [Wh]', 'Qmax_heat [W]', 'Qmin_heat [W]', 'Q_heat_HP [Wh]', 'Q_heat_HR [Wh]',
+    'Q_loss [Wh]', 'Q_heat [Wh]', 'Q_cool [Wh]', 'Qmax_heat [W]', 'Qmin_heat [W]', 'Q_heat_HP [Wh]', 'Q_heat_HR [Wh]',
+    'Q_heat_unmet [Wh]',
     'PLR [%]', 'PLF [%]', 'RTF [%]', 'COP_eff [1]', 'W_cp_h [Wh]', 'W_cp_c [Wh]', 'W_cp [Wh]',
     'W_heat_HP [Wh]', 'W_heat_HR [Wh]', 'W_cool [Wh]']) col(k);
 
   let cum = 0, prevCum = 0, prevDate = null;
   const UA = U * A_env;
+  const dayOf = new Array(N), heatOnArr = new Array(N);
+  const day = new Map(); // dateKey → {L: Tagesverlust, LW: Verlust im Fenster, nW: Fensterstunden}
   for (let i = 0; i < N; i++) {
     const p = localParts(df.time[i], df.tz);
     const cop35 = clipLo(hp.cop35_a + hp.cop35_b * Tsrc[i], 1.0);
@@ -34,7 +45,7 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, hp_id = 
     const qmaxDHW = interpLeftExtrap(To[i], hp.To_Qmax65_pts, hp.Qmax65_pts);
     o['Qmax_DHW [W]'][i] = qmaxDHW;
     const dhwOn = p.hour >= hoursDHW[0] && p.hour < hoursDHW[1];
-    const heatOn = p.hour >= hoursHeating[0] && p.hour < hoursHeating[1] && monthsHeating.has(p.month) && !dhwOn;
+    const heatOn = ((p.hour - heatStart) % 24 + 24) % 24 < heatHours && monthsHeating.has(p.month) && !dhwOn;
     const qStep = qmaxDHW * 1.0 * (dhwOn ? 1 : 0);
     // pandas: groupby(date).cumsum().shift(1) – Shift über die ganze Serie
     const d = dateKey(p);
@@ -51,19 +62,38 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, hp_id = 
     // Raumheizen/-kühlen aus Hüllverlusten
     const tHL = T_HL_base + (Ti[i] - T_day);
     const tCL = T_CL_base + (Ti[i] - T_day);
-    let qHeat = UA * Math.max(0.0, tHL - To[i]);
+    let qLoss = UA * Math.max(0.0, tHL - To[i]);
     let qCool = UA * Math.min(0.0, tCL - To[i]);
-    if (To[i] > tHL) qHeat = 0.0;
+    if (To[i] > tHL) qLoss = 0.0;
     if (To[i] < tCL) qCool = 0.0;
-    qHeat *= heatOn ? 1 : 0;
-    o['Q_heat [Wh]'][i] = qHeat; o['Q_cool [Wh]'][i] = qCool;
+    o['Q_loss [Wh]'][i] = qLoss; o['Q_cool [Wh]'][i] = qCool;
+
+    // Tagessummen für die energietreue Verteilung ins Heizfenster
+    dayOf[i] = d; heatOnArr[i] = heatOn;
+    let a = day.get(d);
+    if (!a) { a = { L: 0, LW: 0, nW: 0 }; day.set(d, a); }
+    a.L += qLoss;
+    if (heatOn) { a.LW += qLoss; a.nW += 1; }
+  }
+
+  for (let i = 0; i < N; i++) {
+    const a = day.get(dayOf[i]);
+    const qLoss = o['Q_loss [Wh]'][i], qCool = o['Q_cool [Wh]'][i];
+    const cop35 = o['COP35 [1]'][i], eer = o['EER [1]'][i];
+    // Tagesverlust im Fenster nachliefern (Speichermasse puffert), Gewicht = Anteil am Fensterverlust
+    const m = heatOnArr[i] ? 1 : 0;
+    const w = a.LW > 0 ? (qLoss * m) / a.LW : (a.nW > 0 ? m / a.nW : 0);
+    const qHeat = a.L * w;
+    o['Q_heat [Wh]'][i] = qHeat;
 
     const qmaxH = interpLeftExtrap(To[i], hp.To_Qmax35_pts, hp.Qmax35_pts);
     const qminH = interp(To[i], hp.To_Qmin35_pts, hp.Qmin35_pts);
     o['Qmax_heat [W]'][i] = qmaxH; o['Qmin_heat [W]'][i] = qminH;
+    // WP bis Qmax, Fenster strikt: Rest ist Unterdeckung (kein Heizstab)
     const qHP = Math.min(qHeat, qmaxH);
-    const qHR = clipLo(qHeat - qHP, 0.0);
+    const qHR = 0.0;
     o['Q_heat_HP [Wh]'][i] = qHP; o['Q_heat_HR [Wh]'][i] = qHR;
+    o['Q_heat_unmet [Wh]'][i] = a.nW > 0 ? qHeat - qHP : qLoss;
 
     // Teillast
     const PLR = qHP > 0 && qminH > 0 && qHP < qminH ? qHP / qminH : 1;
@@ -84,4 +114,42 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, hp_id = 
   }
   Object.assign(c, o);
   return df;
+}
+
+/** Kennzahlen Raumheizen inkl. Unterdeckung (Port von HP.py heat_kpis). */
+export function heatKpis(df, UA) {
+  const c = df.cols, N = df.time.length;
+  const days = new Map();
+  let loss = 0, hp = 0;
+  for (let i = 0; i < N; i++) {
+    const d = dateKey(localParts(df.time[i], df.tz));
+    let a = days.get(d);
+    if (!a) { a = { u: 0, n: 0 }; days.set(d, a); }
+    a.u += c['Q_heat_unmet [Wh]'][i]; a.n += 1;
+    loss += c['Q_loss [Wh]'][i]; hp += c['Q_heat_HP [Wh]'][i];
+  }
+  let unmet = 0, nDays = 0, dTmax = -Infinity, dTsum = 0;
+  for (const a of days.values()) {
+    const dT = UA > 0 ? a.u / (UA * a.n) : 0;
+    unmet += a.u;
+    if (dT > dTmax) dTmax = dT;
+    if (a.u > 1e-6) { nDays++; dTsum += dT; }
+  }
+  return {
+    'Q_loss [kWh]': loss / 1000,
+    'Q_heat_HP [kWh]': hp / 1000,
+    'Q_heat_unmet [kWh]': unmet / 1000,
+    'Days_unmet [d]': nDays,
+    'dT_unmet_max [K]': days.size ? dTmax : 0,
+    'dT_unmet_mean [K]': nDays ? dTsum / nDays : 0,
+  };
+}
+
+/** Formatierte Jahreswerte (Port von HP.py heat_values). */
+export function heatValues(h) {
+  return {
+    Q_heat_unmet_Year: `${h['Q_heat_unmet [kWh]'].toFixed(0)} kWh`,
+    Heat_unmet_days: `${h['Days_unmet [d]']} d`,
+    dT_unmet_max: `${h['dT_unmet_max [K]'].toFixed(1)} K`,
+  };
 }

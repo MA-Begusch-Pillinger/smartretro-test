@@ -2,7 +2,7 @@
 import { getWeather, buildWeather } from './weather.js';
 import { calculatePV } from './pv.js';
 import { generateTi } from './ti.js';
-import { generateHP } from './hp.js';
+import { generateHP, heatKpis, heatValues } from './hp.js';
 import { generateSLP } from './slp.js';
 import { simulateLOGIC } from './logic.js';
 import { compareGrid, gridKpis } from './grid.js';
@@ -16,17 +16,18 @@ export function runModel(weather, p, year) {
   df = calculatePV(df, p);
   df = generateTi(df, p);
   df = generateHP(df, p);
+  const heat = heatKpis(df, p.U * p.A_env);
   df = generateSLP(df, { e_HH: p.e_HH, year });
   df = simulateLOGIC(df, p);
   df = compareGrid(df);
   const grid = gridKpis(df);
   const agg = aggregateDf(df);
-  const values = exportDex(agg.yearly[0]);
-  return { df, agg, grid, values };
+  const values = { ...exportDex(agg.yearly[0]), ...heatValues(heat) };
+  return { df, agg, grid, values, heat };
 }
 
 /** Ergebnis im selben JSON-Format wie die bisherige Flask-API. */
-export function toApiShape({ df, agg, grid, values }) {
+export function toApiShape({ df, agg, grid, values, heat }) {
   const keys = Object.keys(df.cols);
   const rows = df.time.map((ms, i) => {
     const r = { time: isoLocal(ms, df.tz) };
@@ -41,6 +42,7 @@ export function toApiShape({ df, agg, grid, values }) {
     df_yearly_agg: agg.yearly,
     values,
     grid,
+    heat,
   };
 }
 

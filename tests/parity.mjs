@@ -63,6 +63,7 @@ for (const c of cases) {
     compareRows(lvl, py[lvl], js[lvl], new Set(['date', 'week', 'month', 'year']));
   }
   compareRows('Netz-KPIs', [py.grid], [js.grid]);
+  compareRows('Heiz-KPIs (Unterdeckung)', [py.heat], [js.heat]);
   const vb = Object.keys(py.values).filter((k) => py.values[k] !== js.values[k]);
   if (vb.length) { failures += vb.length; console.log('  ✗ Jahreswerte (Strings):', vb.map((k) => `${k}: ${py.values[k]} vs ${js.values[k]}`).join('; ')); }
   else console.log(`  ✓ Jahreswerte (${Object.keys(py.values).length} Strings identisch)`);
