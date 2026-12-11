@@ -69,7 +69,7 @@ heat = []
 for h in SZ["heat"]:
     hl = sizing.heat_load(h["U"], h["A_env"], h["living"], h["T_int"], h["T_ne"])
     q = sizing.required_hp_power(hl["Phi_HL [W]"], h["heat_start"], h["heat_hours"])
-    heat.append({"load": hl, "hours": sizing.heating_hours(h["heat_start"], h["heat_hours"]), "q_req": q, "hp": sizing.suggest_hp(q)})
+    heat.append({"load": hl, "hours": sizing.heating_hours(h["heat_start"], h["heat_hours"]), "q_req": q, "hp": sizing.suggest_hp(q), "hp_air": sizing.suggest_hp(q, h["T_ne"], "air")})
 results["_sizing"] = {
     "inverter": {str(n): {"suggest": sizing.suggest_inverter(n), "checks": [sizing.check_inverter(n, i) for i in inv_ids]} for n in SZ["n_modules"]},
     "heat": heat,

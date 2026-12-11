@@ -102,7 +102,7 @@ else console.log(`✓ Feiertage AT identisch mit python-holidays (${Object.keys(
   C.heat.forEach((h, i) => {
     const load = SZ.heatLoad(h.U, h.A_env, h.living, h.T_int, h.T_ne);
     const q = SZ.requiredHpPower(load['Phi_HL [W]'], h.heat_start, h.heat_hours);
-    const js = { load, hours: SZ.heatingHours(h.heat_start, h.heat_hours), q_req: q, hp: SZ.suggestHp(q) };
+    const js = { load, hours: SZ.heatingHours(h.heat_start, h.heat_hours), q_req: q, hp: SZ.suggestHp(q), hp_air: SZ.suggestHp(q, h.T_ne, 'air') };
     if (!deepClose(fix(P.heat[i]), fix(js))) { bad++; console.log('  ✗ Heizlast Fall ' + i, JSON.stringify(P.heat[i]), '\n    js', JSON.stringify(fix(js))); }
   });
   const d = P.daily;

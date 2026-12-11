@@ -58,10 +58,11 @@ export function requiredHpPower(phiHL, heatStart = 0, heatHours = 24) {
 
 export const hpQmax35 = (id, T) => interpLeftExtrap(T, HEATPUMPS[id].To_Qmax35_pts, HEATPUMPS[id].Qmax35_pts);
 
-/** Kleinste WP, deren Heizleistung (35 °C) im Auslegungspunkt B0/W35 den Bedarf deckt. */
-export function suggestHp(qReq, tSrc = NOMINAL_T_SRC) {
-  const rows = Object.keys(HEATPUMPS).map((id) => {
-    const q = hpQmax35(id, tSrc);
+/** Kleinste WP der Baureihe, die im Auslegungspunkt den Bedarf deckt (Sole: B0/W35, Luft: Norm-Außentemperatur). */
+export function suggestHp(qReq, tNe = null, source = 'brine') {
+  const tEval = source === 'air' ? tNe : NOMINAL_T_SRC;
+  const rows = Object.keys(HEATPUMPS).filter((id) => HEATPUMPS[id].source === source).map((id) => {
+    const q = hpQmax35(id, tEval);
     return { id, 'Qmax [W]': q, coverage: qReq > 0 ? q / qReq : Infinity, ok: q >= qReq };
   });
   const ok = rows.filter((r) => r.ok);

@@ -21,7 +21,8 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_sta
   const Q_DHW_max = V_DHW * cp * (T_hot - T_cold) / 3600.0;
 
   const c = df.cols, N = df.time.length;
-  const Tsrc = c['T_soil_100to255cm [°C]'], To = c['T_2m [°C]'], Ti = c['T_i [°C]'];
+  const To = c['T_2m [°C]'], Ti = c['T_i [°C]'];
+  const Tsrc = hp.source === 'air' ? To : c['T_soil_100to255cm [°C]']; // Quelle: Außenluft oder Sole (wie HP.py)
   const o = {};
   const col = (k) => (o[k] = new Array(N));
   for (const k of ['COP35 [1]', 'EER [1]', 'COP65 [1]', 'Qmax_DHW [W]', 'Q_DHW [Wh]', 'W_DHW [Wh]', 'V_DHW [L]',
@@ -38,7 +39,7 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_sta
     const p = localParts(df.time[i], df.tz);
     const cop35 = clipLo(hp.cop35_a + hp.cop35_b * Tsrc[i], 1.0);
     const cop65 = clipLo(hp.cop65_a + hp.cop65_b * Tsrc[i], 1.0);
-    const eer = cop35 - 1.0;
+    const eer = hp.EER_pts.length ? interp(To[i], hp.To_EER_pts, hp.EER_pts) : cop35 - 1.0;
     o['COP35 [1]'][i] = cop35; o['EER [1]'][i] = eer; o['COP65 [1]'][i] = cop65;
 
     // Warmwasser (Vorrang vor Heizen), Tageslimit
