@@ -84,7 +84,7 @@ input[readonly]{background:#F3F6F7;color:var(--muted)}input[type=range]{width:10
 <h2>Dein Gebäude</h2>
 <div class="info"><b>Worum geht es hier?</b>Je besser wir dein Haus kennen, desto genauer wird die Rechnung. Die meisten Werte stehen im Energieausweis.</div>
 <div class="f"><label for="A_env">Hüllfläche</label><div class="u"><input id="A_env" type="number" value="423" min="20" max="5000"><em>m²</em></div><small>Alle Flächen, über die Wärme nach außen verloren geht: Außenwände, Dach, Boden und Fenster. Im Energieausweis meist als „Hüllfläche“ angegeben.</small></div>
-<div class="f"><label for="U">U-Wert (Dämmung)</label><div class="u"><input id="U" type="number" step="0.01" value="0.283" min="0.05" max="3"><em>W/m²K</em></div><small>Zeigt, wie gut dein Haus gedämmt ist: je kleiner, desto besser.</small>
+<div class="f"><label for="U">U-Wert (Dämmung)</label><div class="u"><input id="U" type="number" step="any" value="0.283" min="0.05" max="3"><em>W/m²K</em></div><small>Zeigt, wie gut dein Haus gedämmt ist: je kleiner, desto besser.</small>
 <div class="chips"><button type="button" class="chip" data-fill="U" data-v="1.0">Unsanierter Altbau ≈ 1,0</button><button type="button" class="chip" data-fill="U" data-v="0.4">Saniert ≈ 0,4</button><button type="button" class="chip" data-fill="U" data-v="0.2">Neubau ≈ 0,2</button></div></div>
 <div class="f"><label for="e_HH">Stromverbrauch pro Jahr</label><div class="u"><input id="e_HH" type="number" value="3500" min="500" max="500000"><em>kWh</em></div><small>Haushaltsstrom ohne Heizung, steht auf deiner Stromrechnung. Richtwerte: 1 Person ≈ 1.500 kWh, 2 Personen ≈ 2.500 kWh, 4 Personen ≈ 4.000 kWh.</small></div>
 </section>
