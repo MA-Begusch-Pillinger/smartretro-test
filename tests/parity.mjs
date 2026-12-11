@@ -5,8 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
-import { simulate } from '../js/model/simulate.js';
-import { holidaysAT } from '../js/model/holidays.js';
+import { simulate } from '../public/js/model/simulate.js';
+import { holidaysAT } from '../public/js/model/holidays.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures');

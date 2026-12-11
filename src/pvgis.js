@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: /api/pvgis
+// Worker-Route: /api/pvgis (aufgerufen aus src/worker.js)
 // PVGIS erlaubt keine Browser-Abfragen (kein CORS). Diese Funktion leitet weiter und cached die Antwort.
 // Ein historisches Jahr ändert sich nie, daher Cache für 1 Jahr.
 
@@ -12,7 +12,7 @@ function param(u, name, min, max) {
   return raw.trim();
 }
 
-export async function onRequestGet({ request, waitUntil }) {
+export async function handlePvgis(request, ctx) {
   const u = new URL(request.url);
   let q;
   try {
@@ -43,6 +43,6 @@ export async function onRequestGet({ request, waitUntil }) {
     status: 200,
     headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=31536000, immutable' },
   });
-  waitUntil(cache.put(key, res.clone()));
+  ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
