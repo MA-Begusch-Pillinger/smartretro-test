@@ -1,19 +1,20 @@
 # SmartRetro (Browser-Version)
 
-Die SmartRetro-Jahressimulation (8.760 Stunden: PV, Wärmepumpe, Speicher, Bilanz, Netz vorher/nachher) läuft hier komplett **im Browser**. Es gibt keinen Server, der aufwachen muss. Gehostet wird gratis auf **Cloudflare Pages**.
+Die SmartRetro-Jahressimulation (8.760 Stunden: PV, Wärmepumpe, Speicher, Bilanz, Netz vorher/nachher) läuft hier komplett **im Browser**. Es gibt keinen Server, der aufwachen muss. Gehostet wird gratis als **Cloudflare Worker mit statischen Dateien**.
 
 | Teil | Ort | Kosten |
 |---|---|---|
-| Seiten + Rechenmodell (JS) | `index.html`, `eingabe.html`, `js/` | Cloudflare Pages, gratis |
+| Seiten + Rechenmodell (JS) | `public/` (`index.html`, `eingabe.html`, `js/`) | Cloudflare Workers Static Assets, gratis |
 | Wetter Open-Meteo | direkt aus dem Browser | gratis (nicht-kommerziell, bis 10.000 Abfragen/Tag) |
-| Wetter PVGIS | `functions/api/pvgis.js` (Pages Function, Proxy + Cache 1 Jahr) | im Workers-Gratiskontingent (100.000 Anfragen/Tag) |
+| Wetter PVGIS | `src/pvgis.js` (Worker-Route `/api/pvgis`, Proxy + Cache 1 Jahr) | im Workers-Gratiskontingent (100.000 Anfragen/Tag) |
 
 Das Python-Repo `smartretro` bleibt die **Referenz**. `npm test` prüft, dass JS und Python dieselben Zahlen liefern.
 
 ## Aufbau
 
 ```
-js/model/      1:1-Port der Python-Module
+public/        alles, was ausgeliefert wird (HTML, Bilder, js/)
+js/model/      (unter public/) 1:1-Port der Python-Module
   weather.js   ← weather.py   (Typjahr aus PVGIS 2 J. + Open-Meteo 2 J.)
   pv.js        ← PV.py        (+ database_pv / database_inverter → db.js)
   ti.js        ← Ti.py
@@ -24,8 +25,10 @@ js/model/      1:1-Port der Python-Module
   aggregate.js ← DA.py
   dex.js       ← DEx.py
   simulate.js  ← app.py /api/convert (gleiches JSON-Format)
-js/sim-worker.js   Web Worker, damit die Seite während der Rechnung bedienbar bleibt
-functions/api/pvgis.js   PVGIS-Weiterleitung (PVGIS erlaubt keine Browser-Abfragen)
+js/sim-worker.js   (unter public/) Web Worker, damit die Seite während der Rechnung bedienbar bleibt
+src/worker.js      Worker-Einstieg: /api/* hier, alles andere aus public/
+src/pvgis.js       PVGIS-Weiterleitung (PVGIS erlaubt keine Browser-Abfragen)
+wrangler.jsonc     Cloudflare-Konfiguration
 tests/         Paritätstest JS ↔ Python
 ```
 
@@ -39,19 +42,15 @@ npm test
 
 Der Test ruft die echte Flask-Route `/api/convert` auf, mit synthetischen Wetterdaten in `tests/fixtures/` (gleiches Format wie die APIs, daher ohne Netzwerk). Verglichen werden alle Stundenspalten, Tages-/Wochen-/Monats-/Jahreswerte, Netz-KPIs, Jahreswert-Strings und die AT-Feiertage 2015–2045. Vier Fälle: Standard, ohne Speicher, starkes Kühlen, andere Zeitzone.
 
-## Einrichtung Cloudflare Pages (einmalig, ca. 5 Minuten)
+## Einrichtung Cloudflare (Worker, einmalig)
 
-1. <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → Reiter **Pages** → **Connect to Git**.
-2. GitHub verbinden und das Repo **smartretro-test** wählen.
-3. Build-Einstellungen:
-   - Framework preset: **None**
-   - Build command: *leer lassen*
-   - Build output directory: `/`
-   - Production branch: `main`
-4. **Save and Deploy**. Der Ordner `functions/` wird automatisch als `/api/pvgis` mit ausgeliefert.
-5. Die Seite ist danach unter `https://<projektname>.pages.dev` erreichbar. Jeder Push auf `main` deployt neu, jeder PR bekommt eine eigene Vorschau-URL.
-6. **Google Maps:** In der Google Cloud Console beim API-Key unter *Website-Einschränkungen* die neue Domain ergänzen, z. B. `https://<projektname>.pages.dev/*` und `https://*.<projektname>.pages.dev/*` (für Vorschauen). Sonst lädt die Karte nicht (die Seite fällt dann auf Graz zurück).
-7. Test: Simulation starten. Im Browser-Netzwerk-Tab sollten `archive-api.open-meteo.com` und `/api/pvgis` erscheinen, sonst nichts.
+1. <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Import a repository** → GitHub → **smartretro-test**.
+2. Projektname `smartretro-test` (muss zu `name` in `wrangler.jsonc` passen), Build command leer, Deploy command `npx wrangler deploy`, Branch `main`.
+3. Deploy. Die Seite läuft dann unter `https://smartretro-test.<account-subdomain>.workers.dev`. Jeder Push auf `main` deployt neu.
+4. **Google Maps:** In der Google Cloud Console beim API-Key unter *Website-Einschränkungen* `https://smartretro-test.<account-subdomain>.workers.dev/*` ergänzen (für Vorschau-Versionen zusätzlich `https://*-smartretro-test.<account-subdomain>.workers.dev/*`). Sonst lädt die Karte nicht (die Seite fällt dann auf Graz zurück).
+5. Test: Simulation starten. Im Browser-Netzwerk-Tab sollten `archive-api.open-meteo.com` und `/api/pvgis` erscheinen, sonst nichts.
+
+Lokal: `npx wrangler dev` startet Seite und `/api/pvgis` unter <http://localhost:8787>.
 
 Wenn `smartretro.pages.dev` später auf diese Version umgestellt werden soll: dort die Datei `_redirects` (leitet aktuell alles auf Render um) entfernen oder das Projekt auf dieses Repo umhängen.
 
