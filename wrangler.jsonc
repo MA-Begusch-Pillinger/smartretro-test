@@ -1,7 +1,7 @@
 {
   // Cloudflare Worker mit statischen Dateien. Deploy: `npx wrangler deploy` (läuft bei jedem Push auf main automatisch).
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "smartretro-test",
+  "name": "rechner",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {

@@ -45,9 +45,9 @@ Der Test ruft die echte Flask-Route `/api/convert` auf, mit synthetischen Wetter
 ## Einrichtung Cloudflare (Worker, einmalig)
 
 1. <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Import a repository** → GitHub → **smartretro-test**.
-2. Projektname `smartretro-test` (muss zu `name` in `wrangler.jsonc` passen), Build command leer, Deploy command `npx wrangler deploy`, Branch `main`.
-3. Deploy. Die Seite läuft dann unter `https://smartretro-test.<account-subdomain>.workers.dev`. Jeder Push auf `main` deployt neu.
-4. **Google Maps:** In der Google Cloud Console beim API-Key unter *Website-Einschränkungen* `https://smartretro-test.<account-subdomain>.workers.dev/*` ergänzen (für Vorschau-Versionen zusätzlich `https://*-smartretro-test.<account-subdomain>.workers.dev/*`). Sonst lädt die Karte nicht (die Seite fällt dann auf Graz zurück).
+2. Worker-Name `rechner` (muss zu `name` in `wrangler.jsonc` passen, sonst bricht der Build ab), Build command leer, Deploy command `npx wrangler deploy`, Branch `main`.
+3. Deploy. Die Seite läuft dann unter `https://rechner.smartretro.workers.dev` (Account-Subdomain `smartretro`). Jeder Push auf `main` deployt neu.
+4. **Google Maps:** In der Google Cloud Console beim API-Key unter *Website-Einschränkungen* `https://rechner.smartretro.workers.dev/*` ergänzen (für Vorschau-Versionen zusätzlich `https://*-rechner.smartretro.workers.dev/*`). Sonst lädt die Karte nicht (die Seite fällt dann auf Graz zurück).
 5. Test: Simulation starten. Im Browser-Netzwerk-Tab sollten `archive-api.open-meteo.com` und `/api/pvgis` erscheinen, sonst nichts.
 
 Lokal: `npx wrangler dev` startet Seite und `/api/pvgis` unter <http://localhost:8787>.
