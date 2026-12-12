@@ -86,6 +86,9 @@ export const BATTERIES = { no_storage: { ...bat(0), price_eur: 0 }, default_stor
 
 // Montage & Material der PV-Anlage (Unterkonstruktion, Kabel, Elektriker), Richtwert brutto.
 export const PV_INSTALL = { base_eur: 1500, per_module_eur: 150 };
+// Flächenkollektor (Sole-WP): spez. Entzugsleistung 25 W/m² (feuchter Lehm, VDI 4640: 10–35 W/m²), 25 €/m² inkl. Erdarbeiten
+// (Anbieter 15–25 €/m², ADAC 3.000–10.000 € je Kollektor; Quelle 42watt.de, Stand 2026). Nur Kosten, fließt nicht in die Simulation ein.
+export const GROUND_COLLECTOR = { W_per_m2: 25, eur_per_m2: 25 };
 // Finanz-Standardwerte (Richtwerte, im Rechner änderbar).
 export const FIN_DEFAULTS = {
   price_ct_kwh: 39.2, feed_in_ct_kwh: 7,
