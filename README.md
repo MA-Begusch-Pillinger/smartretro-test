@@ -25,6 +25,9 @@ js/model/      (unter public/) 1:1-Port der Python-Module
   aggregate.js ← DA.py
   dex.js       ← DEx.py
   simulate.js  ← app.py /api/convert (gleiches JSON-Format)
+  wcache.js    Wetter-Cache im Browser (Cache Storage, Schlüssel = Abfrage-URL, max. 64 Einträge)
+  wstats.js    Wetteransicht: Beschreibung je Größe, Mittel Stunde/Tag/Woche/Monat/Jahr, Prüfungen des Abrufs
+wetter.html  (unter public/) eigene Wetterseite: Diagramm, Quellen-Tabelle, Prüftabelle, Wertetabelle + CSV
 js/sim-worker.js   (unter public/) Web Worker, damit die Seite während der Rechnung bedienbar bleibt
 src/worker.js      Worker-Einstieg: /api/* hier, alles andere aus public/
 src/pvgis.js       PVGIS-Weiterleitung (PVGIS erlaubt keine Browser-Abfragen)
@@ -37,7 +40,8 @@ tests/         Paritätstest JS ↔ Python
 Voraussetzung: Node ≥ 18, Python 3 mit den Paketen aus `smartretro/requirements.txt`, das Python-Repo daneben unter `../smartretro` (oder `SMARTRETRO_PY=<pfad>`).
 
 ```bash
-npm test
+npm test          # Parität + Wetteransicht
+npm run test:wetter   # nur Wetteransicht (ohne Python)
 ```
 
 Der Test ruft die echte Flask-Route `/api/convert` auf, mit synthetischen Wetterdaten in `tests/fixtures/` (gleiches Format wie die APIs, daher ohne Netzwerk). Verglichen werden alle Stundenspalten, Tages-/Wochen-/Monats-/Jahreswerte, Netz-KPIs, Jahreswert-Strings und die AT-Feiertage 2015–2045. Acht Fälle: Standard, ohne Speicher, starkes Kühlen, andere Zeitzone, Heizfenster 9–12 Uhr, Heizfenster 22–6 Uhr, Nordfassade 90°, Azimut außerhalb -180…180. Dazu ein Check, dass die Wetter-URLs den Azimut richtig übergeben (Open-Meteo `azimuth`, PVGIS `aspect`). Dazu die Heiz-KPIs (Unterdeckung).
