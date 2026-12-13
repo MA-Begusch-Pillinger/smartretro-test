@@ -10,6 +10,7 @@ import { holidaysAT } from '../public/js/model/holidays.js';
 import { openMeteoUrl, pvgisUrl } from '../public/js/model/weather.js';
 import * as SZ from '../public/js/model/sizing.js';
 import { INVERTERS } from '../public/js/model/db.js';
+import * as FIN from '../public/js/model/fin.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures');
@@ -110,6 +111,22 @@ else console.log(`✓ Feiertage AT identisch mit python-holidays (${Object.keys(
   if (!deepClose(P.design_T, dt)) { bad++; console.log('  ✗ Norm-Außentemperatur', P.design_T, dt); }
   failures += bad;
   console.log(bad ? `Auslegung: ${bad} Abweichungen` : `✓ Auslegung (WR-Prüfung ${C.n_modules.length}×${ids.length}, Heizlast ${C.heat.length} Fälle, Norm-Außentemperatur: ${dt.map((x) => x.toFixed(2)).join(' / ')} °C)`);
+}
+
+// Finanzrechnung (fin.js vs FIN.py)
+{
+  const P = PY._fin, C = JSON.parse(readFileSync(path.join(HERE, 'fin_cases.json'), 'utf8'));
+  let bad = 0, i = 0;
+  const same = (a, b) => (a === null || b === null ? a === b : close(a, b));
+  if (JSON.stringify(P.scenarios) !== JSON.stringify(FIN.SCENARIOS) || JSON.stringify(P.params) !== JSON.stringify(FIN.FIN_PARAMS) || JSON.stringify(P.co2) !== JSON.stringify(FIN.CO2_G_KWH)) { bad++; console.log('  ✗ Szenarien/Parameter abweichend'); }
+  for (const c of C) for (const s of Object.values(FIN.SCENARIOS)) {
+    const py = P.cases[i++], js = FIN.finance(c.inp, { years: c.years, rate: c.rate, degr: c.degr, sc: { ...s, fuel: s.fuel[c.fuel] } });
+    for (const k of ['npv', 'sum_nominal', 'sum_real', 'payback_dyn', 'payback_nom']) if (!same(py[k], js[k])) { bad++; console.log(`  ✗ Fin Fall ${i}: ${k} py=${py[k]} js=${js[k]}`); }
+    if (!same(py.irr, js.irr) && !(py.irr !== null && js.irr !== null && Math.abs(py.irr - js.irr) < 1e-9)) { bad++; console.log(`  ✗ Fin Fall ${i}: irr py=${py.irr} js=${js.irr}`); }
+    py.rows.forEach((r, j) => { for (const k of Object.keys(r)) if (!same(r[k], js.rows[j][k])) { bad++; if (bad < 6) console.log(`  ✗ Fin Fall ${i} Jahr ${j + 1}: ${k}`); } });
+  }
+  failures += bad;
+  console.log(bad ? `Finanzrechnung: ${bad} Abweichungen` : `✓ Finanzrechnung (${C.length} Fälle × 3 Szenarien, Jahreswerte, NPV, Amortisation, IRR)`);
 }
 
 console.log(failures ? `\n${failures} Abweichung(en)` : '\nAlle Fälle identisch (Toleranz 1e-6 abs + 1e-9 rel).');

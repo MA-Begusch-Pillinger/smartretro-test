@@ -77,5 +77,12 @@ results["_sizing"] = {
                  sizing.design_temperature(daily * 20, 20), sizing.design_temperature([float("nan")] * 5 + daily[:40], 4)],
     "daily": daily,
 }
+# Finanzrechnung (FIN.py): alle Fälle × 3 Szenarien
+import FIN  # noqa: E402
+fin = []
+for c in json.load(open(os.path.join(HERE, "fin_cases.json"))):
+    for k, s in FIN.SCENARIOS.items():
+        fin.append(FIN.finance(c["inp"], c["years"], c["rate"], c["degr"], dict(s, fuel=s["fuel"][c["fuel"]])))
+results["_fin"] = {"cases": fin, "scenarios": FIN.SCENARIOS, "params": FIN.FIN_PARAMS, "co2": FIN.CO2_G_KWH}
 json.dump(results, open(OUT, "w"))
 print("Python-Referenz geschrieben:", OUT)
