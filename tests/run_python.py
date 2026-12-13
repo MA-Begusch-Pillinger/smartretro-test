@@ -68,8 +68,10 @@ inv_ids = [i.id for i in list_inverters()]
 heat = []
 for h in SZ["heat"]:
     hl = sizing.heat_load(h["U"], h["A_env"], h["living"], h["T_int"], h["T_ne"])
-    q = sizing.required_hp_power(hl["Phi_HL [W]"], h["heat_start"], h["heat_hours"])
-    heat.append({"load": hl, "hours": sizing.heating_hours(h["heat_start"], h["heat_hours"]), "q_req": q, "hp": sizing.suggest_hp(q), "hp_air": sizing.suggest_hp(q, h["T_ne"], "air")})
+    m, tf = h.get("dhw_mode", "noon"), h.get("T_flow", 35)
+    q = sizing.required_hp_power(hl["Phi_HL [W]"], h["heat_start"], h["heat_hours"], m, sizing.dhw_day_wh(h.get("persons")))
+    heat.append({"load": hl, "hours": sizing.heating_hours(h["heat_start"], h["heat_hours"], m), "q_req": q,
+                 "hp": sizing.suggest_hp(q, None, "brine", tf), "hp_air": sizing.suggest_hp(q, h["T_ne"], "air", tf)})
 results["_sizing"] = {
     "inverter": {str(n): {"suggest": sizing.suggest_inverter(n), "checks": [sizing.check_inverter(n, i) for i in inv_ids]} for n in SZ["n_modules"]},
     "heat": heat,

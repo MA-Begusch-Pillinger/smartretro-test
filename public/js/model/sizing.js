@@ -1,7 +1,7 @@
 // Port von sizing.py: Norm-Außentemperatur, Norm-Heizlast, Wärmepumpen- und Wechselrichter-Vorschlag.
 import { HEATPUMPS, INVERTERS, PV_MODULES, NOMINAL_T_SRC } from './db.js';
 import { interpLeftExtrap } from './npx.js';
-import { heatingWindow } from './hp.js';
+import { heatingWindow, dhwWindow, flowFactor, DHW_L_PER_PERSON } from './hp.js';
 
 export const DHW_HOURS = [12, 13];
 const T_UOC = -10.0, T_UMPP_MIN = 70.0, T_UMPP_MAX = 15.0;
@@ -42,27 +42,37 @@ export function heatLoad(U, A_env, livingArea, T_int, T_ne, nAir = 0.5, roomHeig
   return { 'H_T [W/K]': H_T, 'H_V [W/K]': H_V, 'Phi_HL [W]': (H_T + H_V) * dT };
 }
 
-/** Stunden pro Tag, in denen die WP heizen darf (Heizfenster ohne Warmwasser-Vorrangstunde). */
-export function heatingHours(heatStart = 0, heatHours = 24) {
+/** Stunden pro Tag, in denen die WP heizen darf (Heizfenster; im Modus "noon" ohne die Warmwasser-Vorrangstunde). */
+export function heatingHours(heatStart = 0, heatHours = 24, dhwMode = 'noon') {
   const [s, h] = heatingWindow(heatStart, heatHours);
+  const noon = dhwMode === 'noon' || dhwWindow(dhwMode) === dhwWindow('noon');
   let n = 0;
-  for (let hr = 0; hr < 24; hr++) if (((hr - s) % 24 + 24) % 24 < h && !(hr >= DHW_HOURS[0] && hr < DHW_HOURS[1])) n++;
+  for (let hr = 0; hr < 24; hr++) if (((hr - s) % 24 + 24) % 24 < h && !(noon && hr >= DHW_HOURS[0] && hr < DHW_HOURS[1])) n++;
   return n;
 }
 
-/** Heizleistung, die die WP im Heizfenster liefern muss (Tagesbedarf in den freigegebenen Stunden) [W]. */
-export function requiredHpPower(phiHL, heatStart = 0, heatHours = 24) {
-  const h = heatingHours(heatStart, heatHours);
-  return h > 0 ? phiHL * 24.0 / h : Infinity;
+/** Warmwasser-Wärme pro Tag [Wh] wie HP.py: 40 L je Person (ohne Angabe 170 L), 12 → 60 °C. */
+export const dhwDayWh = (persons = null) => (persons ? DHW_L_PER_PERSON * persons : 170) * 4186.0 * (60 - 12) / 3600.0;
+
+/** Heizleistung, die die WP im Heizfenster liefern muss [W]. Teilen sich Heizen und Warmwasser die Leistung
+ *  (alle Modi außer "noon"), kommt die Warmwasser-Tageswärme in denselben Stunden dazu (wie sizing.py). */
+export function requiredHpPower(phiHL, heatStart = 0, heatHours = 24, dhwMode = 'noon', qDhwDay = 0.0) {
+  const h = heatingHours(heatStart, heatHours, dhwMode);
+  const extra = dhwMode === 'noon' ? 0.0 : qDhwDay;
+  return h > 0 ? (phiHL * 24.0 + extra) / h : Infinity;
 }
 
-export const hpQmax35 = (id, T) => interpLeftExtrap(T, HEATPUMPS[id].To_Qmax35_pts, HEATPUMPS[id].Qmax35_pts);
+/** Heizleistung bei Quelltemperatur T; Vorlauf über 35 °C linear zur 65-°C-Kennlinie (wie sizing.py hp_qmax35). */
+export const hpQmax35 = (id, T, T_flow = 35) => {
+  const hp = HEATPUMPS[id], q35 = interpLeftExtrap(T, hp.To_Qmax35_pts, hp.Qmax35_pts), f = flowFactor(T_flow);
+  return f > 0 ? q35 + f * (interpLeftExtrap(T, hp.To_Qmax65_pts, hp.Qmax65_pts) - q35) : q35;
+};
 
 /** Kleinste WP der Baureihe, die im Auslegungspunkt den Bedarf deckt (Sole: B0/W35, Luft: Norm-Außentemperatur). */
-export function suggestHp(qReq, tNe = null, source = 'brine') {
+export function suggestHp(qReq, tNe = null, source = 'brine', T_flow = 35) {
   const tEval = source === 'air' ? tNe : NOMINAL_T_SRC;
   const rows = Object.keys(HEATPUMPS).filter((id) => HEATPUMPS[id].source === source).map((id) => {
-    const q = hpQmax35(id, tEval);
+    const q = hpQmax35(id, tEval, T_flow);
     return { id, 'Qmax [W]': q, coverage: qReq > 0 ? q / qReq : Infinity, ok: q >= qReq };
   });
   const ok = rows.filter((r) => r.ok);
