@@ -81,8 +81,10 @@ Object.assign(HEATPUMPS, {
   air_17k: scaledAir(AIR_13, 17, 12.9, 17000),
 });
 
-const bat = (cap) => ({ storage_capacity: cap, eta_charge: 0.9, eta_discharge: 0.9, self_discharge_rate: 0.001, max_charge_power: 3000, max_discharge_power: 3000 });
-export const BATTERIES = { no_storage: { ...bat(0), price_eur: 0 }, default_storage: { ...bat(10000), price_eur: 7000 } };
+// Lade-/Entladeleistung 0,3 C, mindestens 3 kW (wie database_storage.py). Richtpreis inkl. Einbau: 1.500 € + 550 €/kWh
+// (10 kWh = 7.000 € wie bisher).
+const bat = (cap) => { const pw = Math.max(3000, 0.3 * cap); return { storage_capacity: cap, eta_charge: 0.9, eta_discharge: 0.9, self_discharge_rate: 0.001, max_charge_power: pw, max_discharge_power: pw, price_eur: cap ? 1500 + 0.55 * cap : 0, kwh: cap / 1000 }; };
+export const BATTERIES = { no_storage: bat(0), storage_5k: bat(5000), storage_7_5k: bat(7500), default_storage: bat(10000), storage_15k: bat(15000) };
 
 // Montage & Material der PV-Anlage (Unterkonstruktion, Kabel, Elektriker), Richtwert brutto.
 export const PV_INSTALL = { base_eur: 1500, per_module_eur: 150 };

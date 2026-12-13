@@ -2,7 +2,7 @@
 import { getWeather, buildWeather } from './weather.js';
 import { calculatePV } from './pv.js';
 import { generateTi } from './ti.js';
-import { generateHP, heatKpis, heatValues } from './hp.js';
+import { generateHP, heatKpis, heatValues, ventilationH } from './hp.js';
 import { generateSLP } from './slp.js';
 import { simulateLOGIC } from './logic.js';
 import { compareGrid, gridKpis } from './grid.js';
@@ -16,7 +16,7 @@ export function runModel(weather, p, year) {
   df = calculatePV(df, p);
   df = generateTi(df, p);
   df = generateHP(df, p);
-  const heat = heatKpis(df, p.U * p.A_env);
+  const heat = heatKpis(df, p.U * p.A_env + ventilationH(p.living_area || 0));
   df = generateSLP(df, { e_HH: p.e_HH, year });
   df = simulateLOGIC(df, p);
   df = compareGrid(df);
