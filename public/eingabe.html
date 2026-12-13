@@ -66,7 +66,15 @@ input[readonly]{background:#F3F6F7;color:var(--muted)}input[type=range]{width:10
 .rtop{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;margin-bottom:1rem}.rtop .btn{min-height:44px}
 .pn{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.pn h3{margin-bottom:.75rem}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.75rem}.kpi{background:#F6F9FA;border-radius:12px;padding:.7rem 1rem}.kpi small{margin:0}.kpi b{font-size:1.2rem}
-.ch{width:100%;height:380px}.sec{margin:1.5rem 0 .75rem;font-size:1.25rem}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 1rem}.g2 .ch{height:340px}.tb{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.75rem}.tb th,.tb td{padding:.45rem .5rem;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left}.tb thead th{color:var(--muted);font-weight:700;white-space:normal}.tbw{overflow-x:auto}.tb tr.on td{font-weight:800}.tb input{width:5.2rem;min-height:36px;padding:.3rem .4rem;text-align:right}.src{font-size:.85rem;color:var(--muted);margin-top:.6rem}.src li{margin:.2rem 0 .2rem 1.1rem}.src a{color:var(--pri)}summary{cursor:pointer;font-weight:700}
+.ch{width:100%;height:380px}.sec{margin:1.5rem 0 .75rem;font-size:1.25rem}
+.ta{font-size:1.1rem;line-height:1.35;margin-bottom:.25rem}.how{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
+.verdict{display:flex;gap:.9rem;align-items:center;border-radius:14px;padding:1rem 1.25rem;margin-bottom:.75rem;border:1.5px solid}.verdict i{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.7) inset}.verdict b{display:block;font-size:1.35rem;line-height:1.25}.verdict span{font-size:.95rem}
+.v-g{background:#E8F5EE;border-color:#2E8B57}.v-g i{background:#2E8B57}.v-y{background:#FFF6E0;border-color:#E0A100}.v-y i{background:#E0A100}.v-r{background:#FDECEA;border-color:#B3261E}.v-r i{background:#B3261E}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-bottom:.6rem}.tile{background:var(--pri);color:#fff;border-radius:14px;padding:1rem 1.2rem}.tile span{display:block;font-weight:700;opacity:.9}.tile b{display:block;font-size:1.8rem;line-height:1.15;margin:.15rem 0}.tile small{color:#fff;opacity:.85;margin:0}
+.what{color:var(--muted);font-size:.9rem;margin-bottom:.75rem}.warn{background:#FFF6E0;border-left:4px solid #E0A100;border-radius:8px;padding:.65rem 1rem;margin-bottom:.6rem;font-size:.93rem}.warn b{display:block}
+.scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem;margin-top:.5rem}.sc{border:1.5px solid var(--line);border-radius:12px;padding:.7rem .9rem}.sc.on{border-color:var(--pri);background:var(--pri-s)}.sc b{display:block}.sc .n{font-size:1.25rem;font-weight:800;margin-top:.3rem}.sc small{margin:0}
+details.more{margin-top:1rem}details.more>summary,#more>summary,#fach>summary{padding:.3rem 0}
+#heatK b{font-size:1.05rem}#finPro .stp2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.gl{font-size:.85rem;color:var(--muted);margin:-.25rem 0 1rem}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 1rem}.g2 .ch{height:340px}.tb{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.75rem}.tb th,.tb td{padding:.45rem .5rem;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left}.tb thead th{color:var(--muted);font-weight:700;white-space:normal}.tbw{overflow-x:auto}.tb tr.on td{font-weight:800}.tb input{width:5.2rem;min-height:36px;padding:.3rem .4rem;text-align:right}.src{font-size:.85rem;color:var(--muted);margin-top:.6rem}.src li{margin:.2rem 0 .2rem 1.1rem}.src a{color:var(--pri)}summary{cursor:pointer;font-weight:700}
 .ls{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:#F6F8FB;margin-left:.75rem}.ls button{border:0;background:none;font:inherit;font-size:.8rem;font-weight:700;padding:.35rem .75rem;border-radius:99px;cursor:pointer;color:var(--muted)}.ls button[aria-pressed=true]{background:var(--pri);color:#fff}
 @media(max-width:640px){.ls{margin-left:auto}main{padding:0}.card{border-radius:0;border-width:1px 0;height:calc(100vh - var(--h));height:calc(100dvh - var(--h));min-height:0}#map{height:240px}header span{display:none}.ch{height:340px}}
 </style></head>
@@ -210,15 +218,19 @@ input[readonly]{background:#F3F6F7;color:var(--muted)}input[type=range]{width:10
 <div class="rtop"><h2>Ihre Ergebnisse</h2><div class="row"><button type="button" class="btn s" id="edit">Eingaben ändern</button><button type="button" class="btn p" id="again">Neue Simulation</button></div></div>
 <div id="fin"></div>
 <h2 class="sec" id="hFin"></h2>
-<div class="pn"><div id="cfin" class="ch"></div><div id="finTab"></div><div id="finAss"></div></div>
-<div class="pn"><div id="cwf" class="ch"></div></div>
-<div id="finRows"></div>
+<div class="pn"><h3 class="ta" id="tFin"></h3><p class="how" id="howFin"></p><div id="cfin" class="ch"></div><div class="scs" id="scCards"></div>
+<details class="more" id="proDet"><summary id="proS"></summary><div id="finTab"></div><div id="finAss"></div></details></div>
+<div class="pn"><h3 class="ta" id="tWf"></h3><p class="how" id="howWf"></p><div id="cwf" class="ch"></div></div>
 <h2 class="sec" id="hEn"></h2>
-<div class="pn"><div id="c3" class="ch"></div></div>
-<div class="g2"><div class="pn"><div id="cd1" class="ch"></div></div><div class="pn"><div id="cd2" class="ch"></div></div></div>
-<div class="g2"><div class="pn"><div id="ct1" class="ch"></div></div><div class="pn"><div id="ct2" class="ch"></div></div></div>
+<div class="g2"><div class="pn"><h3 class="ta" id="tD1"></h3><p class="how" id="howD1"></p><div id="cd1" class="ch"></div></div><div class="pn"><h3 class="ta" id="tD2"></h3><p class="how" id="howD2"></p><div id="cd2" class="ch"></div></div></div>
+<div class="pn"><h3 class="ta" id="tC3"></h3><p class="how" id="howC3"></p><div id="c3" class="ch"></div></div>
 <h2 class="sec" id="hHeat"></h2>
-<div class="pn"><div class="kpis" id="heatK" style="margin-bottom:.75rem"></div><div id="ch1" class="ch"></div></div>
+<div class="pn"><div class="kpis" id="heatK"></div></div>
+<div class="pn"><details id="more"><summary id="moreS"></summary>
+<div id="finRows" style="margin-top:.75rem"></div>
+<div class="g2"><div class="pn"><h3 class="ta" id="tT1"></h3><div id="ct1" class="ch"></div></div><div class="pn"><h3 class="ta" id="tT2"></h3><div id="ct2" class="ch"></div></div></div>
+<div class="pn"><h3 class="ta" id="tH1"></h3><div id="ch1" class="ch"></div></div>
+</details></div>
 <h2 class="sec" id="hFach"></h2>
 <div class="pn"><details id="fach"><summary id="fachS"></summary>
 <div class="pn" style="margin-top:.75rem"><details><summary>Alle Energieflüsse im Detail</summary><div class="kpis" id="kpis" style="margin-top:.75rem"></div></details></div>
@@ -604,11 +616,16 @@ function showFin(v,m){
   const devTxt=dev==null?'':`<small>${ht==='hp'?L(`Laut Ihrem Verbrauch braucht Ihre Wärmepumpe ${fmt(billQ,0)} kWh Strom, unsere Berechnung ergibt ${fmt(modelQ,0)} kWh (${pct(dev,0)}).`,`According to your consumption your heat pump uses ${fmt(billQ,0)} kWh, our calculation gives ${fmt(modelQ,0)} kWh (${pct(dev,0)}).`):L(`Laut Ihrem Verbrauch braucht Ihr Haus ca. ${fmt(billQ,0)} kWh Wärme pro Jahr, unsere Berechnung ergibt ${fmt(modelQ,0)} kWh (${pct(dev,0)}).`,`According to your consumption your house needs approx. ${fmt(billQ,0)} kWh of heat per year, our calculation gives ${fmt(modelQ,0)} kWh (${pct(dev,0)}).`)}${Math.abs(dev)>0.25?L(' Bei mehr als 25 % Abweichung lohnt es sich, Hüllfläche, U-Wert und Raumtemperatur zu prüfen. Die Ersparnis ist dann unsicher.',' With more than 25 % deviation, check envelope area, U-value and room temperature. The savings are then uncertain.'):''}</small>`;
   $('#finRows').innerHTML=`<div class="pn"><h3>${L('Woher kommt die Ersparnis?','Where do the savings come from?')}</h3>${row(L(`Haushaltsstrom heute (${fmt(hh,0)} kWh)`,`Household electricity today (${fmt(hh,0)} kWh)`),eur(hh*p)+Y)}${row(heatLbl,eur(heatOld)+Y)}${devTxt?`<div class="rr">${devTxt}</div>`:''}${row(L('Energiekosten heute','Energy costs today'),eur(costNow)+Y,1)}${row(L(`Künftig: Netzbezug (${fmt(after,0)} kWh, Haushalt + Wärmepumpe)`,`Future: grid import (${fmt(after,0)} kWh, household + heat pump)`),eur(after*p)+Y)}${row(L(`Künftig: Einspeisevergütung (${fmt(exp,0)} kWh × ${fmt(f*100,1)} ct)`,`Future: feed-in tariff (${fmt(exp,0)} kWh × ${fmt(f*100,1)} ct)`),'− '+eur(fe)+Y)}${unmet>0.5?row(L(`Künftig: fehlende Wärme (${fmt(unmet,0)} kWh), als Strom-Direktheizung gerechnet`,`Future: missing heat (${fmt(unmet,0)} kWh), costed as direct electric heating`),eur(unmet*p)+Y):''}${row(L('Energiekosten künftig','Future energy costs'),eur(costNew)+Y,1)}${row(L('Ersparnis','Savings'),eur(save)+Y,1)}${row(L('Investition PV','PV investment')+(c.own!=null?L(' (Angebot)',' (quote)'):L(' (Richtwert)',' (guide price)')),eur(c.pv))}${c.st?row(L('Investition Speicher (Richtwert)','Storage investment (guide price)'),eur(c.st)):''}${newHP?row(L('Investition Wärmepumpe (Richtwert)','Heat pump investment (guide price)'),eur(hpP)):''}${c.sub?row(L('Förderung','Subsidy'),'− '+eur(c.sub)):''}${row(L('Davon Strom für die Wärmepumpe','Of which heat pump electricity'),fmt(before-hh,0)+' kWh')}${row(L('Einfache Amortisation (Investition ÷ Ersparnis im 1. Jahr)','Simple payback (investment ÷ first-year savings)'),pb<=30?fmt(pb,1)+L(' Jahre',' years'):L('über 30 Jahre','over 30 years'))}
 <small>${L('Diese Tabelle rechnet mit heutigen Preisen: ohne Preissteigerung, Wartung, Grundgebühren (z. B. für den Gaszähler) und Gerätetausch. Preise sind Richtwerte. Wetter: Referenzjahr 2023. Die Rechnung über 25 Jahre mit Zinsen und Preisentwicklung steht oben.','This table uses today\'s prices: no price increase, maintenance, fixed fees (e.g. gas meter) or replacements. Prices are guide values. Weather: reference year 2023. The 25-year calculation with interest and price trends is above.')}</small></div>`;
-  $('#fin').innerHTML=`<div class="hero" id="hero"></div><div class="kpis4" id="kpiRow"><div class="kpi"><span>${L('Sonnenstrom','Solar power')}</span><b>${fmt(n('PV_AC_Year'),0)} kWh</b><small>${L('erzeugt Ihre Anlage im Jahr','generated per year')}</small></div><div class="kpi"><span>${L('Selbst genutzt','Self-used')}</span><b>${fmt(n('Self Consumption Rate'),0)} %</b><small>${fmt(self,0)} kWh, ${L('spart','saves')} ${eur((before-after)*p)} ${L('Strombezug','grid power')}</small></div><div class="kpi"><span>${L('Eingespeist','Fed in')}</span><b>${fmt(exp,0)} kWh</b><small>${L('bringt','earns')} ${eur(fe)} ${L('Vergütung','feed-in tariff')}</small></div><div class="kpi"><span>${L('Unabhängig vom Netz','Grid independence')}</span><b>${fmt(n('Autarky'),0)} %</b><small>${L('Ihres Strombedarfs deckt die PV','of your demand covered by PV')}</small></div></div>`;
+  FD.dev=dev;FD.devHP=ht==='hp';FD.days=n('Heat_unmet_days');FD.unmetH=sm('Q_heat_unmet [kWh]');FD.qth=qth;FD.unmetW=sm('Q_DHW_unmet [kWh]');FD.parts=parts;FD.place=place;
+  const kp=(t,b,s2)=>`<div class="kpi"><span>${t}</span><b>${b}</b><small>${s2}</small></div>`;
+  $('#fin').innerHTML=`<div id="verdict"></div><div class="tiles" id="tiles"></div><p class="what" id="what"></p><div id="warns"></div>
+<h2 class="sec">${L('Ihre Anlage in vier Zahlen','Your system in four numbers')}</h2>
+<div class="kpis4" id="kpiRow">${kp(L('Sonnenstrom pro Jahr','Solar power per year'),L('ca. ','approx. ')+kwh(n('PV_AC_Year')),L('erzeugt Ihre Anlage','generated by your system'))}${kp(L('Selbst genutzt','Used yourself'),fmt(n('Self Consumption Rate'),0)+' %',L(`Ihres Sonnenstroms verbrauchen Sie selbst. Das spart ${ca((before-after)*p)} Strom aus dem Netz.`,`of your solar power you use yourself. That saves ${ca((before-after)*p)} of grid power.`))}${kp(L('Eingespeist','Fed into the grid'),L('ca. ','approx. ')+kwh(exp),L(`bringt ${ca(fe)} im Jahr`,`earns ${ca(fe)} per year`))}${kp(L('Eigene Sonne','Own sun'),fmt(n('Autarky'),0)+' %',L('Ihres Stroms kommen von der eigenen Anlage','of your power comes from your own system'))}</div>
+<p class="gl">ⓘ ${L('kWh (Kilowattstunde) misst Energie: Eine Waschmaschinenladung braucht etwa 1 kWh. kWp (Kilowatt-Peak) ist die Spitzenleistung der PV-Anlage bei voller Sonne.','kWh (kilowatt hour) measures energy: one washing machine load takes about 1 kWh. kWp (kilowatt peak) is the peak power of the PV system in full sun.')}</p>`;
   renderFin();
 }
 let FD=null;
-const SCN=()=>({low:L('Niedrig','Low'),base:L('Basis','Base'),high:L('Hoch','High')});
+const SCN=()=>({low:L('Energie bleibt günstig','Energy stays cheap'),base:L('Wie bisher','As before'),high:L('Energie wird teuer','Energy gets expensive')});
 const SCC={low:'#2B8FB3',base:'#003366',high:'#FF6F00'};
 const pct=(x,d=1)=>(x>0?'+':'')+fmt(x*100,d)+' %';
 function finState(){
@@ -621,16 +638,33 @@ function renderFin(){
   const R={};for(const k of ['low','base','high']){const s=S.sc[k];R[k]=FIN.finance(inp,{years:S.years,rate:S.rate,degr:S.degr,sc:{...s,fuel:s.fuel[FD.fuel]}})}
   const B=R.base,yrs=L('Jahren','years'),J=S.years;
   // Hauptaussage
-  const big=FD.save>=0?`${L('ca.','approx.')} ${eur(Math.round(FD.save/10)*10)} ${L('weniger pro Jahr','less per year')}`:`${L('ca.','approx.')} ${eur(Math.round(-FD.save/10)*10)} ${L('mehr pro Jahr','more per year')}`;
-  const life=B.sum_nominal>=0?L(`Nach ${J} Jahren bleiben Ihnen ca. <b>${eur(Math.round(B.sum_nominal/100)*100)}</b> (Basis-Szenario, nach Abzug von Investition${FD.sub?' (nach Förderung)':''}, Wartung und Wechselrichtertausch).`,`After ${J} years you keep approx. <b>${eur(Math.round(B.sum_nominal/100)*100)}</b> (base scenario, after investment${FD.sub?' (after subsidy)':''}, maintenance and inverter replacement).`):L(`Nach ${J} Jahren fehlen ca. <b>${eur(Math.round(-B.sum_nominal/100)*100)}</b> (Basis-Szenario): Die Investition rechnet sich nicht.`,`After ${J} years you are approx. <b>${eur(Math.round(-B.sum_nominal/100)*100)}</b> short (base scenario): the investment does not pay off.`);
-  const pbT=B.payback_dyn!=null?L(` Mit ${fmt(S.rate*100,1)} % Zinsen gerechnet hat sich das nach etwa <b>${fmt(B.payback_dyn,0)} Jahren</b> bezahlt gemacht.`,` Including ${fmt(S.rate*100,1)} % interest it pays for itself after about <b>${fmt(B.payback_dyn,0)} years</b>.`):L(` Mit ${fmt(S.rate*100,1)} % Zinsen gerechnet macht es sich in ${J} Jahren nicht bezahlt.`,` Including ${fmt(S.rate*100,1)} % interest it does not pay off within ${J} years.`);
-  $('#hero').innerHTML=`<p>${esc(FD.what)}</p><div class="big">${big}</div><p>${L('Energiekosten im ersten Jahr. Investition','Energy costs in the first year. Investment')} ${eur(FD.inv)}.</p><p style="margin-top:.4rem">${life}${pbT}</p>`;
+  // Ampel + drei Kacheln (Szenario „Wie bisher“, Amortisation mit Zinsen)
+  const pbB=B.payback_dyn,lvl=FD.save<=0||pbB==null||pbB>20?'r':pbB>12?'y':'g';
+  const VT={g:[L('Lohnt sich','Worth it'),L(`Die Anlage hat sich nach ca. ${fmt(pbB,0)} Jahren bezahlt gemacht und spart danach weiter.`,`The system pays for itself after approx. ${fmt(pbB,0)} years and keeps saving after that.`)],
+    y:[L('Lohnt sich knapp','Just about worth it'),L(`Bezahlt erst nach ca. ${fmt(pbB,0)} Jahren. Mit Förderung oder einem günstigeren Angebot wird es besser.`,`Pays back only after approx. ${fmt(pbB,0)} years. A subsidy or a cheaper quote improves this.`)],
+    r:[L('Lohnt sich mit heutigen Preisen nicht','Not worth it at today\'s prices'),FD.save<=0?L('Die Energiekosten werden nicht niedriger. Prüfen Sie Preise, Heizung und Anlagengröße.','Energy costs do not go down. Check prices, heating and system size.'):L(`In ${J} Jahren holt die Ersparnis die Investition ${pbB==null?'nicht':'erst nach '+fmt(pbB,0)+' Jahren'} herein. Förderung, ein günstigeres Angebot oder eine andere Anlagengröße können das ändern.`,`Within ${J} years the savings ${pbB==null?'do not':'only after '+fmt(pbB,0)+' years'} recover the investment. A subsidy, a cheaper quote or a different system size can change this.`)]};
+  $('#verdict').innerHTML=`<div class="verdict v-${lvl}"><i></i><div><b>${VT[lvl][0]}</b><span>${VT[lvl][1]}</span></div></div>`;
+  const tile=(a,b2,c2)=>`<div class="tile"><span>${a}</span><b>${b2}</b><small>${c2}</small></div>`;
+  $('#tiles').innerHTML=tile(FD.save>=0?L('Sie sparen pro Jahr','You save per year'):L('Mehrkosten pro Jahr','Extra cost per year'),ca(Math.abs(FD.save)),L('im ersten Jahr, mit heutigen Preisen','in the first year, at today\'s prices'))
+    +tile(L('Bezahlt nach','Paid back after'),pbB!=null?L(`ca. ${fmt(pbB,0)} Jahren`,`approx. ${fmt(pbB,0)} years`):L(`über ${J} Jahre`,`over ${J} years`),L('mit Zinsen und Preisentwicklung („Wie bisher“)','with interest and price trend (“as before”)'))
+    +tile(L(`Nach ${J} Jahren übrig`,`Left after ${J} years`),(B.sum_nominal<0?'− ':'')+L('ca. ','approx. ')+eur(Math.round(Math.abs(B.sum_nominal)/100)*100),L('nach Abzug aller Kosten','after all costs'));
+  $('#what').textContent=L('Gerechnet für: ','Calculated for: ')+FD.parts.join(', ')+(FD.place?L(' in ',' in ')+FD.place:'')+' · '+L('Investition ','Investment ')+ca(FD.inv)+(FD.sub?L(' nach Förderung',' after subsidy'):'');
+  const W=[];
+  if(FD.unmetH>Math.max(100,FD.qth*.01))W.push([L(`An ${fmt(FD.days,0)} Tagen reicht die Wärmepumpe nicht`,`On ${fmt(FD.days,0)} days the heat pump is not enough`),L(`Es fehlen ca. ${kwh(FD.unmetH)} Wärme im Jahr. Wir rechnen sie als teuren Strom-Direktheizung. Eine größere Wärmepumpe oder längere Heizzeiten helfen.`,`Approx. ${kwh(FD.unmetH)} of heat per year is missing. We cost it as expensive direct electric heating. A bigger heat pump or longer heating hours help.`)]);
+  if(FD.unmetW>Math.max(100,FD.qth*.01))W.push([L('Warmwasser reicht nicht ganz','Hot water is not quite enough'),L(`Ca. ${kwh(FD.unmetW)} Warmwasser-Wärme im Jahr erzeugt der Heizstab mit Strom.`,`Approx. ${kwh(FD.unmetW)} of hot-water heat per year comes from the immersion heater.`)]);
+  if(FD.dev!=null&&Math.abs(FD.dev)>0.25)W.push([L(`Ihr Verbrauch laut Rechnung weicht um ${fmt(Math.abs(FD.dev)*100,0)} % von unserer Berechnung ab`,`Your billed consumption differs by ${fmt(Math.abs(FD.dev)*100,0)} % from our calculation`),L('Bitte prüfen Sie Hüllfläche, U-Wert und Raumtemperatur. Bis dahin ist die Ersparnis unsicher.','Please check envelope area, U-value and room temperature. Until then the savings are uncertain.')]);
+  $('#warns').innerHTML=W.map(([a,b2])=>`<div class="warn"><b>${a}</b>${b2}</div>`).join('');
+  $('#tFin').textContent=pbB!=null?L(`Ab Jahr ${Math.ceil(pbB)} sind Sie im Plus`,`From year ${Math.ceil(pbB)} you are in profit`):L(`In ${J} Jahren kommen Sie nicht ins Plus`,`You do not get into profit within ${J} years`);
+  $('#howFin').textContent=L(`So lesen Sie die Grafik: Die Linie ist Ihr Kontostand mit der Anlage. Am Anfang steht die Investition (im Minus), dann kommt jedes Jahr die Ersparnis dazu. Wo die Linie die Null kreuzt, hat sich die Anlage bezahlt gemacht. Die drei Linien zeigen drei mögliche Preisentwicklungen. Gerechnet mit ${fmt(S.rate*100,1)} % Zinsen, als hätten Sie das Geld sonst angelegt.`,`How to read it: the line is your balance with the system. It starts with the investment (negative), then each year's savings are added. Where the line crosses zero, the system has paid for itself. The three lines show three possible price trends. Calculated with ${fmt(S.rate*100,1)} % interest, as if you had invested the money otherwise.`);
+  const SCL={low:[L('Energie bleibt günstig','Energy stays cheap'),'low'],base:[L('Wie bisher','As before'),'base'],high:[L('Energie wird teuer','Energy gets expensive'),'high']};
+  $('#scCards').innerHTML=['low','base','high'].map(k=>{const r=R[k],s2=S.sc[k];return`<div class="sc${k==='base'?' on':''}"><b><span style="color:${SCC[k]}">●</span> ${SCL[k][0]}</b><small>${L('Strom','Electricity')} ${pct(s2.el)}${FD.elHeat?'':`, ${L({gas:'Gas',oil:'Öl',pellets:'Pellets'}[FD.fuel],{gas:'gas',oil:'oil',pellets:'pellets'}[FD.fuel])} ${pct(s2.fuel[FD.fuel])}`} ${L('pro Jahr','per year')}</small><div class="n">${r.payback_dyn!=null?L(`Bezahlt nach ca. ${fmt(r.payback_dyn,0)} Jahren`,`Paid back after approx. ${fmt(r.payback_dyn,0)} years`):L(`Nicht bezahlt in ${J} Jahren`,`Not paid back in ${J} years`)}</div><small>${L(`Nach ${J} Jahren übrig: `,`Left after ${J} years: `)}${(r.sum_nominal<0?'− ':'')+L('ca. ','approx. ')+eur(Math.round(Math.abs(r.sum_nominal)/100)*100)}</small></div>`}).join('');
+  $('#proS').textContent=L('Für Rechenprofis: Kapitalwert, Rendite, Annahmen mit Quellen, Expertenmodus','For number crunchers: NPV, return, assumptions with sources, expert mode');
   $('#hFin').textContent=L(`Geld: Was bringt das über ${J} Jahre?`,`Money: what does it bring over ${J} years?`);
   // Kumulierter Cashflow (abgezinst) je Szenario
   const x=[0,...B.rows.map(r=>r.year)],tr=[];
   for(const k of ['low','base','high']){const r=R[k];tr.push({x,y:[-inp.invest,...r.rows.map(q=>q.cum_disc)],mode:'lines',name:`${N[k]}: ${r.payback_dyn!=null?fmt(r.payback_dyn,1)+' '+L('Jahre','yrs'):L('nicht amortisiert','no payback')}`,line:{color:SCC[k],width:k==='base'?3.5:2,dash:k==='base'?'solid':'dot'},hovertemplate:'%{y:,.0f} €<extra>'+N[k]+'</extra>'});
     if(r.payback_dyn!=null)tr.push({x:[r.payback_dyn],y:[0],mode:'markers',marker:{color:SCC[k],size:11,line:{color:'#fff',width:2}},showlegend:false,hovertemplate:L('Bezahlt nach ','Paid back after ')+fmt(r.payback_dyn,1)+L(' Jahren',' years')+'<extra></extra>'})}
-  Plotly.newPlot('cfin',tr,{...lay(L(`Ihr Kontostand mit der Anlage<br><span style="font-size:12px;color:#586C77">Jahre nach Kauf, mit ${fmt(S.rate*100,1)} % Zinsen abgezinst</span>`,`Your balance with the system<br><span style="font-size:12px;color:#586C77">years after purchase, discounted at ${fmt(S.rate*100,1)} %</span>`),'€',{dtick:5}),margin:{l:60,r:20,t:70,b:60},legend:{orientation:'h',y:-.15},shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:0,y1:0,line:{color:'#17272F',width:1}}],hovermode:'x unified'},CFG);
+  Plotly.newPlot('cfin',tr,{...lay('','€',{dtick:5,title:L('Jahre nach Kauf','Years after purchase')}),margin:{l:60,r:20,t:15,b:60},legend:{orientation:'h',y:-.25},shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:0,y1:0,line:{color:'#17272F',width:1}}],hovermode:'x unified'},CFG);
   // Szenario-Tabelle
   const ft=FD.elHeat?'':` / ${L({gas:'Gas',oil:'Öl',pellets:'Pellets'}[FD.fuel],{gas:'gas',oil:'oil',pellets:'pellets'}[FD.fuel])}`;
   const th=[L('Szenario','Scenario'),L('Strom','Electricity')+ft.replace(' / ',' / '),L('Einspeisung','Feed-in'),L('Inflation','Inflation'),L(`Übrig nach ${J} J.`,`Left after ${J} yrs`),L('in heutiger Kaufkraft','in today\'s money'),L('Kapitalwert','Net present value'),L('Bezahlt nach (mit Zinsen)','Payback (with interest)'),L('Rendite','Return (IRR)')];
@@ -668,12 +702,14 @@ ${L('Die Raten sind unsere Ableitung aus diesen Quellen, keine amtliche Prognose
   const wfy=[FD.hh*p,FD.heatOld,0,-FD.heatOld,(FD.after-FD.hh)*p,-FD.fe].concat(FD.unmet>0.5?[FD.unmet*p]:[]).concat([0]);
   const wfm=['relative','relative','total','relative','relative','relative'].concat(FD.unmet>0.5?['relative']:[]).concat(['total']);
   wfx[4]=FD.after>=FD.hh?L('Mehr Netz-<br>bezug (WP)','More grid<br>power (HP)'):L('Weniger Netz-<br>bezug (PV)','Less grid<br>power (PV)');const wfTop=Math.max(FD.costNow,FD.hh*p+Math.max(0,(FD.after-FD.hh)*p),FD.costNew)*1.15;
-  Plotly.newPlot('cwf',[{type:'waterfall',x:wfx,y:wfy,measure:wfm,text:wfy.map((y,i)=>wfm[i]==='total'?'':(y>=0?'+':'−')+eur(Math.abs(y))),textposition:'outside',connector:{line:{color:'#C9D5DA'}},increasing:{marker:{color:'#C8553D'}},decreasing:{marker:{color:'#2E8B57'}},totals:{marker:{color:'#003366'}},hovertemplate:'%{x}: %{y:,.0f} €<extra></extra>'}],{...lay(L('Energiekosten pro Jahr: heute und künftig','Energy costs per year: today and future'),'€',{tickangle:0}),yaxis:{title:'€',gridcolor:'#E6ECEF',range:[0,wfTop]},showlegend:false,margin:{l:60,r:20,t:50,b:70}},CFG);
+  Plotly.newPlot('cwf',[{type:'waterfall',x:wfx,y:wfy,measure:wfm,text:wfy.map((y,i)=>wfm[i]==='total'?'':(y>=0?'+':'−')+eur(Math.abs(y))),textposition:'outside',connector:{line:{color:'#C9D5DA'}},increasing:{marker:{color:'#C8553D'}},decreasing:{marker:{color:'#2E8B57'}},totals:{marker:{color:'#003366'}},hovertemplate:'%{x}: %{y:,.0f} €<extra></extra>'}],{...lay('','€',{tickangle:0}),yaxis:{title:'€',gridcolor:'#E6ECEF',range:[0,wfTop]},showlegend:false,margin:{l:60,r:20,t:15,b:70}},CFG);
+  $('#tWf').textContent=FD.costNew<=FD.costNow?L(`Ihre Energiekosten sinken von ${ca(FD.costNow)} auf ${ca(FD.costNew)} im Jahr`,`Your energy costs fall from ${ca(FD.costNow)} to ${ca(FD.costNew)} per year`):L(`Ihre Energiekosten steigen von ${ca(FD.costNow)} auf ${ca(FD.costNew)} im Jahr`,`Your energy costs rise from ${ca(FD.costNow)} to ${ca(FD.costNew)} per year`);
+  $('#howWf').textContent=L('So lesen Sie die Grafik: Links Ihre Kosten heute, rechts künftig. Grüne Balken senken die Kosten, rote erhöhen sie. Gerechnet für das erste Jahr mit heutigen Preisen.','How to read it: left your costs today, right in future. Green bars lower costs, red bars raise them. Calculated for the first year at today\'s prices.');
 }
 const CFG={responsive:true,displaylogo:false};
-const lay=(title,y,x={})=>({title:{text:title,font:{size:16},x:.02,xanchor:'left'},font:{family:'Montserrat,system-ui,sans-serif',color:'#17272F'},margin:{l:60,r:20,t:50,b:70},legend:{orientation:'h',y:-.22},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',xaxis:Object.assign({gridcolor:'#E6ECEF'},x),yaxis:{title:y,gridcolor:'#E6ECEF',zerolinecolor:'#C9D5DA'}});
+const lay=(title,y,x={})=>({title:title?{text:title,font:{size:16},x:.02,xanchor:'left'}:undefined,font:{family:'Montserrat,system-ui,sans-serif',color:'#17272F'},margin:{l:60,r:20,t:title?50:15,b:70},legend:{orientation:'h',y:-.22},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',xaxis:Object.assign({gridcolor:'#E6ECEF'},x),yaxis:{title:y,gridcolor:'#E6ECEF',zerolinecolor:'#C9D5DA'}});
 function lines(id,title,x,rows,keys,xax){Plotly.newPlot(id,keys.map(k=>({x,y:rows.map(r=>r[k]),mode:'lines',name:lb(k)})),lay(title,'',xax),CFG)}
-function donut(id,title,labels,vals,colors){const t=vals.reduce((a,b)=>a+b,0),k=vals.map((v,i)=>v>=Math.max(1,t*.001)?i:-1).filter(i=>i>=0);labels=k.map(i=>labels[i]);vals=k.map(i=>vals[i]);colors=k.map(i=>colors[i]);Plotly.newPlot(id,[{type:'pie',hole:.55,labels,values:vals,marker:{colors},sort:false,textinfo:'percent',hovertemplate:'%{label}: %{value:,.0f} kWh<extra></extra>'}],{...lay(title,''),annotations:[{text:fmt(t,0)+'<br>kWh',showarrow:false,font:{size:15}}],legend:{orientation:'h',y:-.1}},CFG)}
+function donut(id,title,labels,vals,colors){const t=vals.reduce((a,b)=>a+b,0),k=vals.map((v,i)=>v>=Math.max(1,t*.001)?i:-1).filter(i=>i>=0);labels=k.map(i=>labels[i]);vals=k.map(i=>vals[i]);colors=k.map(i=>colors[i]);Plotly.newPlot(id,[{type:'pie',hole:.55,labels,values:vals,marker:{colors},sort:false,textinfo:'percent',texttemplate:'%{percent:.0%}',hovertemplate:'%{label}: %{value:,.0f} kWh<extra></extra>'}],{...lay(title,''),annotations:[{text:fmt(t,0)+'<br>kWh',showarrow:false,font:{size:15}}],legend:{orientation:'h',y:-.1}},CFG)}
 function dayProfile(id,df,mon,title){
   const keys=['PV_AC [Wh]','W_total [Wh]','Grid_to_load [Wh]','PV_to_grid [Wh]','Storage_to_load [Wh]'],acc=keys.map(()=>Array(24).fill(0)),cnt=Array(24).fill(0);
   for(const r of df){if(+String(r.time).slice(5,7)!==mon)continue;const h=+String(r.time).slice(11,13);cnt[h]++;keys.forEach((k,i)=>acc[i][h]+=+r[k]||0)}
@@ -683,40 +719,74 @@ function dayProfile(id,df,mon,title){
   Plotly.newPlot(id,tr,{...lay(title,'kW',{dtick:3,ticksuffix:':00'}),hovermode:'x unified'},CFG);
 }
 let fachDone=false;
+const r10=v=>Math.round(v/10)*10,ca=v=>L('ca. ','approx. ')+eur(r10(v)),kwh=v=>fmt(r10(v),0)+' kWh';
+let moreDone=false;
 function showResults(data){
   const {df,df_monthly_agg:m,df_yearly_agg:yr,values}=data;
   $('#wiz').style.display='none';$('#res').style.display='block';scrollTo(0,0);
   showFin(values,m);
-  $('#hEn').textContent=L('Energie: Wie viel Strom, woher, wohin?','Energy: how much power, from where, to where?');
+  $('#hEn').textContent=L('Strom: Wie viel, woher, wohin?','Electricity: how much, from where, to where?');
   $('#hHeat').textContent=L('Heizung','Heating');
   $('#hFach').textContent=L('Fachansicht','Expert view');
   $('#fachS').textContent=L('Alle Energieflüsse, Wettervergleich und technische Diagramme','All energy flows, weather comparison and technical charts');
+  $('#moreS').textContent=L('Mehr Details: Rechnung Schritt für Schritt, ein typischer Tag, Wärme pro Monat','More details: calculation step by step, a typical day, heat per month');
   $('#wxLink').href=wxHref();
   $('#kpis').innerHTML=Object.entries(values||{}).map(([k,v])=>`<div class="kpi"><small>${esc(lb(k))}</small><b>${esc(typeof v==='number'?fmt(v,2):String(v).replace(/^(-?[\d.]+)/,m=>fmt(+m,String(m).includes('.')?1:0)))}</b></div>`).join('');
   fachDone=false;if($('#fach').open)renderFach();
+  moreDone=false;if($('#more').open)renderMore();
   if(m&&m.length){
     const x=m.map(r=>new Date(`${r.month}-15`).toLocaleDateString(loc(),{month:'short'})),g=k=>m.map(r=>r[k]),sG=k=>g(k).reduce((a,b)=>a+(+b||0),0);
+    // Sonnenanteil am Verbrauch je Monat für die Kernaussage
+    const own=m.map(r=>{const s=(+r['PV_to_load [kWh]']||0)+(+r['Storage_to_load [kWh]']||0),t=s+(+r['Grid_to_load [kWh]']||0);return t>0?s/t*100:0});
+    const mName=i=>new Date(2026,i,15).toLocaleDateString(loc(),{month:'long'}),iMax=own.indexOf(Math.max(...own)),iMin=own.indexOf(Math.min(...own));
+    $('#tC3').textContent=L(`Im ${mName(iMax)} deckt die Sonne ca. ${fmt(own[iMax],0)} % Ihres Stroms, im ${mName(iMin)} nur ca. ${fmt(own[iMin],0)} %`,`In ${mName(iMax)} the sun covers approx. ${fmt(own[iMax],0)} % of your power, in ${mName(iMin)} only approx. ${fmt(own[iMin],0)} %`);
+    $('#howC3').textContent=L('So lesen Sie die Grafik: Orange nach oben ist der Strom Ihrer Anlage, blau nach unten Ihr Verbrauch (Haushalt und Wärmepumpe). Grün zeigt, wie viel vom Sonnenstrom genutzt wird (selbst oder eingespeist).','How to read it: orange upwards is the power from your system, blue downwards your consumption (household and heat pump). Green shows how much solar power is used (yourself or fed in).');
     Plotly.newPlot('c3',[
       {x,y:g('PV_DC [kWh]'),type:'bar',name:lb('PV_DC [kWh]'),offsetgroup:1,marker:{color:'#FF6F00'}},
       {x,y:m.map(r=>-Math.abs(r['W_total [kWh]'])),type:'bar',name:lb('W_total [kWh]'),offsetgroup:1,marker:{color:'#2B8FB3'}},
       {x,y:g('PV_used [kWh]'),type:'bar',name:lb('PV_used [kWh]'),offsetgroup:2,marker:{color:'#2E8B57'}},
       {x,y:g('PV_unused [kWh]'),base:g('PV_used [kWh]'),type:'bar',name:lb('PV_unused [kWh]'),offsetgroup:2,marker:{color:'#C8553D'}}
-    ],{...lay(L('Monatliche PV-Erzeugung und Verbrauch','Monthly PV generation and consumption'),'kWh'),barmode:'group'},CFG);
-    donut('cd1',L('Wohin geht Ihr Sonnenstrom?','Where does your solar power go?'),[L('Direkt im Haus','Used directly'),L('In den Speicher','Into storage'),L('Ins Netz eingespeist','Fed into grid'),L('Abgeregelt','Curtailed')],[sG('PV_to_load [kWh]'),sG('PV_to_storage [kWh]'),sG('PV_to_grid [kWh]'),sG('PV_unused [kWh]')+sG('PV_clip [kWh]')],['#2E8B57','#7BC29A','#FF6F00','#C8553D']);
-    donut('cd2',L('Woher kommt Ihr Strom?','Where does your power come from?'),[L('Sonne direkt','Solar direct'),L('Aus dem Speicher','From storage'),L('Aus dem Netz','From the grid')],[sG('PV_to_load [kWh]'),sG('Storage_to_load [kWh]'),sG('Grid_to_load [kWh]')],['#2E8B57','#7BC29A','#2B8FB3']);
-    // Heizung: Wärme je Monat, gedeckt/fehlend, Strom der WP
+    ],{...lay('','kWh'),barmode:'group'},CFG);
+    const pv=sG('PV_to_load [kWh]')+sG('PV_to_storage [kWh]')+sG('PV_to_grid [kWh]')+sG('PV_unused [kWh]')+sG('PV_clip [kWh]'),selfS=sG('PV_to_load [kWh]')+sG('PV_to_storage [kWh]');
+    const use=sG('PV_to_load [kWh]')+sG('Storage_to_load [kWh]')+sG('Grid_to_load [kWh]'),sun=sG('PV_to_load [kWh]')+sG('Storage_to_load [kWh]');
+    $('#tD1').textContent=L(`${fmt(pv>0?selfS/pv*100:0,0)} % Ihres Sonnenstroms nutzen Sie selbst`,`You use ${fmt(pv>0?selfS/pv*100:0,0)} % of your solar power yourself`);
+    $('#howD1').textContent=L(`Selbst genutzter Strom spart am meisten: Er ersetzt Strom um ${fmt(getNum('price_ct'),1)} ct. Für eingespeisten Strom bekommen Sie nur ${fmt(getNum('fit_ct'),1)} ct.`,`Self-used power saves the most: it replaces power at ${fmt(getNum('price_ct'),1)} ct. For power fed in you only get ${fmt(getNum('fit_ct'),1)} ct.`);
+    $('#tD2').textContent=L(`${fmt(use>0?sun/use*100:0,0)} % Ihres Stroms kommen von der eigenen Sonne`,`${fmt(use>0?sun/use*100:0,0)} % of your power comes from your own sun`);
+    $('#howD2').textContent=L('Der Rest kommt wie bisher aus dem Netz, vor allem im Winter und in der Nacht.','The rest comes from the grid as before, mainly in winter and at night.');
+    donut('cd1','',[L('Direkt im Haus','Used directly'),L('In den Speicher','Into storage'),L('Ins Netz eingespeist','Fed into grid'),L('Abgeregelt','Curtailed')],[sG('PV_to_load [kWh]'),sG('PV_to_storage [kWh]'),sG('PV_to_grid [kWh]'),sG('PV_unused [kWh]')+sG('PV_clip [kWh]')],['#2E8B57','#7BC29A','#FF6F00','#C8553D']);
+    donut('cd2','',[L('Sonne direkt','Solar direct'),L('Aus dem Speicher','From storage'),L('Aus dem Netz','From the grid')],[sG('PV_to_load [kWh]'),sG('Storage_to_load [kWh]'),sG('Grid_to_load [kWh]')],['#2E8B57','#7BC29A','#2B8FB3']);
+    // Heizung in Klartext
+    const wHP=m.map(r=>(+r['W_heat_HP [kWh]']||0)+(+r['W_DHW [kWh]']||0)+(+r['W_cp_h [kWh]']||0)+(+r['W_heat_HR [kWh]']||0));
+    const Y=(yr&&yr[0])||{},spf=+Y['SPF_HP [1]'],UW=sG('Q_DHW_unmet [kWh]'),Q=sG('Q_heat_HP [kWh]')+sG('Q_DHW [kWh]')+sG('Q_heat_HR [kWh]')+sG('Q_heat_unmet [kWh]')+UW,W=wHP.reduce((a,b)=>a+b,0),U=sG('Q_heat_unmet [kWh]'),days=parseFloat(values?.Heat_unmet_days)||0;
+    const k=(t,b,s)=>`<div class="kpi"><small>${t}</small><b>${b}</b>${s?`<small>${s}</small>`:''}</div>`,sp=Number.isFinite(spf)?spf.toLocaleString(loc(),{minimumFractionDigits:1,maximumFractionDigits:1}):'–';
+    const co2=FD&&FD.co2Now!=null&&FD.co2Now>0?FD.co2New/FD.co2Now-1:null;
+    $('#heatK').innerHTML=k(L('Effizienz der Wärmepumpe','Heat pump efficiency'),L(`1 kWh Strom → ${sp} kWh Wärme`,`1 kWh power → ${sp} kWh heat`),L('im Jahresschnitt (Jahresarbeitszahl)','annual average (seasonal performance factor)'))
+      +k(L('Wärme pro Jahr','Heat per year'),L('ca. ','approx. ')+kwh(Q),L('für Heizung und Warmwasser','for heating and hot water'))
+      +k(L('Strom dafür','Electricity for it'),L('ca. ','approx. ')+kwh(W),L('pro Jahr, teils von der eigenen Sonne','per year, partly from your own sun'))
+      +k(L('Reicht die Wärmepumpe?','Is the heat pump enough?'),U>Math.max(100,Q*.01)?L(`An ${fmt(days,0)} Tagen nicht`,`Not on ${fmt(days,0)} days`):U>0.5?L('Ja, fast immer','Yes, almost always'):L('Ja, das ganze Jahr','Yes, all year'),U>Math.max(100,Q*.01)?L(`Es fehlen ca. ${kwh(U)} Wärme. Größere Wärmepumpe oder längere Heizzeit wählen.`,`Approx. ${kwh(U)} of heat is missing. Choose a bigger heat pump or longer heating hours.`):U>0.5?L(`An ${fmt(days,0)} sehr kalten Tagen fehlen zusammen nur ca. ${kwh(U)}, das merken Sie kaum.`,`On ${fmt(days,0)} very cold days only approx. ${kwh(U)} is missing in total, hardly noticeable.`):'')
+      +(UW>0.5?k(L('Fehlendes Warmwasser','Missing hot water'),L('ca. ','approx. ')+kwh(UW),L('Wird in der Rechnung mit dem Heizstab (Strom) erzeugt.','Costed as produced by the immersion heater (electricity).')):'')
+      +(co2!=null?k(L('Klima','Climate'),L(`${fmt(Math.abs(co2*100),0)} % ${co2<=0?'weniger':'mehr'} CO₂`,`${fmt(Math.abs(co2*100),0)} % ${co2<=0?'less':'more'} CO₂`),L(`${fmt(FD.co2Now,1)} t heute → ${fmt(FD.co2New,1)} t pro Jahr`,`${fmt(FD.co2Now,1)} t today → ${fmt(FD.co2New,1)} t per year`)):'');
+  }
+}
+// „Mehr Details“: erst beim Öffnen zeichnen (Plotly braucht sichtbare Breite)
+function renderMore(){
+  if(moreDone||!lastData)return;moreDone=true;
+  const {df,df_monthly_agg:m}=lastData;
+  $('#tT1').textContent=L('Ein typischer Tag im Jänner (Mittel)','A typical day in January (average)');
+  $('#tT2').textContent=L('Ein typischer Tag im Juli (Mittel)','A typical day in July (average)');
+  $('#tH1').textContent=L('Wärme pro Monat und Strom der Wärmepumpe','Heat per month and heat pump electricity');
+  if(Array.isArray(df)&&df.length){dayProfile('ct1',df,1,'');dayProfile('ct2',df,7,'')}
+  if(m&&m.length){
+    const x=m.map(r=>new Date(`${r.month}-15`).toLocaleDateString(loc(),{month:'short'})),g=k=>m.map(r=>r[k]);
     const qHP=m.map(r=>(+r['Q_heat_HP [kWh]']||0)+(+r['Q_DHW [kWh]']||0)),qHR=g('Q_heat_HR [kWh]'),qU=m.map(r=>(+r['Q_heat_unmet [kWh]']||0)+(+r['Q_DHW_unmet [kWh]']||0)),wHP=m.map(r=>(+r['W_heat_HP [kWh]']||0)+(+r['W_DHW [kWh]']||0)+(+r['W_cp_h [kWh]']||0)+(+r['W_heat_HR [kWh]']||0));
     const tr=[{x,y:qHP,type:'bar',name:L('Wärme von der Wärmepumpe (Heizung + Warmwasser)','Heat from heat pump (heating + hot water)'),marker:{color:'#C8553D'}}];
     if(qHR.some(v=>v>0.5))tr.push({x,y:qHR,type:'bar',name:L('Heizstab','Electric heater'),marker:{color:'#F2B37A'}});
     if(qU.some(v=>v>0.5))tr.push({x,y:qU,type:'bar',name:L('Fehlende Wärme','Missing heat'),marker:{color:'#B3261E',pattern:{shape:'/'}}});
     tr.push({x,y:wHP,type:'scatter',mode:'lines+markers',name:L('Strom dafür','Electricity for it'),line:{color:'#003366'}});
-    Plotly.newPlot('ch1',tr,{...lay(L('Wärme pro Monat und Strom der Wärmepumpe','Heat per month and heat pump electricity'),'kWh'),barmode:'stack'},CFG);
-    const Y=(yr&&yr[0])||{},spf=+Y['SPF_HP [1]'],UW=sG('Q_DHW_unmet [kWh]'),Q=sG('Q_heat_HP [kWh]')+sG('Q_DHW [kWh]')+sG('Q_heat_HR [kWh]')+sG('Q_heat_unmet [kWh]')+UW,W=wHP.reduce((a,b)=>a+b,0),U=sG('Q_heat_unmet [kWh]'),days=parseFloat(values?.Heat_unmet_days)||0;
-    const k=(t,b,s)=>`<div class="kpi"><small>${t}</small><b>${b}</b>${s?`<small>${s}</small>`:''}</div>`;
-    $('#heatK').innerHTML=k(L('Wärmebedarf (Heizung + Warmwasser)','Heat demand (heating + hot water)'),fmt(Q,0)+' kWh')+k(L('Strom der Wärmepumpe','Heat pump electricity'),fmt(W,0)+' kWh')+k(L('Jahresarbeitszahl','Seasonal performance factor'),Number.isFinite(spf)?spf.toLocaleString(loc(),{minimumFractionDigits:1,maximumFractionDigits:1}):'–',L('kWh Wärme je kWh Strom','kWh heat per kWh electricity'))+k(L('Fehlende Wärme','Missing heat'),fmt(U,0)+' kWh',U>0.5?L(`an ${fmt(days,0)} Tagen, Wärmepumpe oder Heizzeit zu knapp`,`on ${fmt(days,0)} days, heat pump or heating window too small`):L('Wärmepumpe reicht das ganze Jahr','heat pump is sufficient all year'))+(UW>0.5?k(L('Fehlendes Warmwasser','Missing hot water'),fmt(UW,0)+' kWh',L('Wärmepumpe schafft den Tagesbedarf im Warmwasser-Zeitfenster nicht ganz. In der Rechnung als Strom-Direktheizung (Heizstab) gezählt.','The heat pump cannot fully heat the daily demand within the hot-water window. Costed as direct electric heating (immersion heater).')):'')+(FD&&FD.co2Now!=null?k(L('CO₂ pro Jahr','CO₂ per year'),`${fmt(FD.co2Now,1)} → ${fmt(FD.co2New,1)} t`,L(`heute → künftig (${pct(FD.co2Now>0?FD.co2New/FD.co2Now-1:0,0)})`,`today → future (${pct(FD.co2Now>0?FD.co2New/FD.co2Now-1:0,0)})`)):'');
+    Plotly.newPlot('ch1',tr,{...lay('','kWh'),barmode:'stack'},CFG);
   }
-  if(Array.isArray(df)&&df.length){dayProfile('ct1',df,1,L('Ein typischer Tag im Jänner (Mittel)','A typical day in January (average)'));dayProfile('ct2',df,7,L('Ein typischer Tag im Juli (Mittel)','A typical day in July (average)'))}
 }
+$('#more').ontoggle=e=>{if(e.target.open)renderMore()};
 function renderFach(){
   if(fachDone||!lastData)return;fachDone=true;
   const {df,df_monthly_agg:m}=lastData;
