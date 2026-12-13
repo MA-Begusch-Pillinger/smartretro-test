@@ -14,22 +14,29 @@ export const openMeteoYears = () => [REF_YEAR];
 /** Azimut als Abweichung von Süd auf -180..180 normieren (0 = Süd, -90 = Ost, 90 = West, ±180 = Nord). */
 export const normAzim = (a) => ((((Number(a) + 180) % 360) + 360) % 360) - 180;
 
-/** PVGIS läuft über die eigene Pages Function (CORS + Cache). */
+/** Datenminimierung: Koordinaten gerundet an die Wetterdienste (wie weather.py).
+ * Open-Meteo sieht die IP-Adresse → 0,01° ≈ 1 km (feiner als das ERA5-Raster von 9–25 km).
+ * PVGIS läuft ohne IP über unseren Worker → 0,001° ≈ 100 m, weil der Geländehorizont vom genauen Ort abhängt.
+ * Gleichzeitig die Toleranz des Wetter-Caches: Innerhalb dieser Raster gilt ein Standort als gleich. */
+export const roundOM = (x) => Math.round(Number(x) * 100) / 100;
+export const roundPV = (x) => Math.round(Number(x) * 1000) / 1000;
+
+/** PVGIS läuft über die eigene Worker-Route (CORS + Cache). */
 export function pvgisUrl({ lat, lng, tilt, azim }, year, base = '/api/pvgis') {
-  const q = new URLSearchParams({ lat, lon: lng, year, angle: tilt, aspect: normAzim(azim) });
+  const q = new URLSearchParams({ lat: roundPV(lat), lon: roundPV(lng), year, angle: tilt, aspect: normAzim(azim) });
   return `${base}?${q}`;
 }
 
 export function openMeteoUrl({ lat, lng, tilt, azim }, year) {
   return 'https://archive-api.open-meteo.com/v1/archive'
-    + `?latitude=${lat}&longitude=${lng}`
+    + `?latitude=${roundOM(lat)}&longitude=${roundOM(lng)}`
     + `&start_date=${year}-01-01&end_date=${year}-12-31`
     + '&hourly=temperature_2m,soil_temperature_100_to_255cm,shortwave_radiation,global_tilted_irradiance'
     + `&tilt=${tilt}&azimuth=${normAzim(azim)}&timezone=UTC`;
 }
 
 export function timezoneUrl({ lat, lng }) {
-  return `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&timezone=auto&forecast_days=1`;
+  return `https://api.open-meteo.com/v1/forecast?latitude=${roundOM(lat)}&longitude=${roundOM(lng)}&timezone=auto&forecast_days=1`;
 }
 
 const num = (v) => (v === null || v === undefined ? NaN : Number(v));

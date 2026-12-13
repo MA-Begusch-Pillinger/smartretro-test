@@ -66,33 +66,42 @@
 
     <h2>2. Kurz zusammengefasst</h2>
     <ul>
-      <li>Kein Konto, keine Anmeldung, keine Werbe- oder Analyse-Cookies, kein Tracking.</li>
+      <li>Kein Konto, keine Anmeldung, kein Tracking, keine Werbung. Wir setzen keine Cookies.</li>
       <li>Die Simulation läuft vollständig in Ihrem Browser. Ihre Eingaben (Adresse, Gebäudedaten, Verbrauch, Preise) werden nicht an unseren Server übertragen und nicht von uns gespeichert.</li>
-      <li>Für Karte, Wetter- und Sonnendaten werden Dienste Dritter aufgerufen. Was dabei übertragen wird, steht unten.</li>
-      <li>Im Browser speichern wir nur Ihre Sprachwahl (DE/EN) im lokalen Speicher. Sie können sie jederzeit über die Browsereinstellungen löschen.</li>
+      <li>Für Karte, Wetter- und Sonnendaten werden Dienste Dritter aufgerufen. An die Wetterdienste geben wir den Standort nur gerundet weiter (auf etwa 1 km bzw. 100 m). Was genau übertragen wird, steht unten.</li>
+      <li>In Ihrem Browser speichern wir nur Ihre Sprachwahl und die abgerufenen Wetterdaten (Punkt 7). Beides verlässt Ihr Gerät nicht.</li>
     </ul>
 
     <h2>3. Hosting (Cloudflare)</h2>
-    <p>Die Website wird über Cloudflare Workers der Cloudflare, Inc. (101 Townsend St., San Francisco, CA 94107, USA) ausgeliefert. Beim Aufruf verarbeitet Cloudflare technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse, Browser und Betriebssystem, um die Seite auszuliefern und vor Angriffen zu schützen. Bei der Abfrage der Sonnendaten (Punkt 6) enthält die aufgerufene Adresse die Koordinaten des gewählten Standorts. Diese Protokolle werden von Cloudflare nur kurzzeitig aufbewahrt. Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert. Rechtsgrundlage: berechtigtes Interesse an einem sicheren, funktionsfähigen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <p>Die Website wird über Cloudflare Workers der Cloudflare, Inc. (101 Townsend St., San Francisco, CA 94107, USA) ausgeliefert. Beim Aufruf verarbeitet Cloudflare technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse, Browser und Betriebssystem, um die Seite auszuliefern und vor Angriffen zu schützen. Bei der Abfrage der Sonnendaten (Punkt 6) enthält die aufgerufene Adresse die auf 0,001° (etwa 100 m) gerundeten Koordinaten, die Dachneigung und die Ausrichtung. Eigene Zugriffsprotokolle (Worker-Logs) haben wir abgeschaltet. Cloudflare verarbeitet die Daten als unser Auftragsverarbeiter (Art. 28 DSGVO) und ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO). Rechtsgrundlage: berechtigtes Interesse an einem sicheren, funktionsfähigen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
     <h2 id="maps">4. Karte und Adresssuche (Google Maps)</h2>
-    <p>Auf der Eingabeseite können Sie Google Maps und die Adresssuche (Places) der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland, verwenden. Google Maps wird erst geladen, wenn Sie auf „Google Maps laden“ oder „Suchen“ klickst. Vorher wird nichts an Google übertragen. Danach werden Ihre IP-Adresse, die eingegebene Adresse bzw. der angeklickte Standort und technische Browserdaten an Google übertragen, auch an Server in den USA. Google ist unter dem EU-US Data Privacy Framework zertifiziert. Rechtsgrundlage: Ihre Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Sie können sie widerrufen, indem Sie die Seite neu lädst. Die Karte wird dann erst wieder nach einem erneuten Klick geladen. Details: <a href="https://policies.google.com/privacy">Datenschutzerklärung von Google</a>.</p>
+    <p>Auf der Eingabeseite können Sie Google Maps und die Adresssuche (Places) der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland, verwenden. Google Maps wird erst geladen, wenn Sie auf „Google Maps laden“ oder „Suchen“ klicken. Vorher wird nichts an Google übertragen. Danach werden Ihre IP-Adresse, die eingegebene Adresse bzw. der angeklickte Standort und technische Browserdaten an Google übertragen, auch an Server in den USA. Google ist unter dem EU-US Data Privacy Framework zertifiziert. Rechtsgrundlage: Ihre Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Sie können sie jederzeit widerrufen, indem Sie die Seite neu laden. Die Karte wird dann erst wieder nach einem erneuten Klick geladen. Ohne Karte können Sie den Rechner trotzdem nutzen. Details: <a href="https://policies.google.com/privacy">Datenschutzerklärung von Google</a>.</p>
 
     <h2>5. Wetterdaten (Open-Meteo)</h2>
-    <p>Für den Wettervergleich und die Außentemperatur ruft Ihr Browser direkt die Schnittstelle von Open-Meteo (open-meteo.com) auf. Dabei werden Ihre IP-Adresse und die Koordinaten des gewählten Standorts übertragen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
-    <p>Damit die Wetterdaten nicht bei jeder Simulation neu abgerufen werden, speichert Ihr Browser die Antworten von Open-Meteo und PVGIS lokal auf Ihrem Gerät (Browser-Cache, mit den Koordinaten des Standorts). Diese Daten werden nicht an uns übertragen. Sie können sie jederzeit über die Einstellungen Ihres Browsers (Website-Daten löschen) entfernen.</p>
+    <p>Für Außen- und Bodentemperatur, den Wettervergleich, die Norm-Außentemperatur, die Zeitzone und die Wetterseite ruft Ihr Browser direkt die Schnittstelle der OpenMeteo GmbH, Hintere Schilligmatte 6, 6463 Bürglen, Schweiz (open-meteo.com) auf. Dabei werden Ihre IP-Adresse und die auf 0,01° (etwa 1 km) gerundeten Koordinaten des Standorts übertragen. Die Wetterdaten liegen ohnehin nur in einem Raster von 9 bis 25 km vor, die Rundung ändert das Ergebnis daher nicht. Open-Meteo löscht seine Protokolle nach eigenen Angaben nach 90 Tagen. Für die Schweiz besteht ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO). Rechtsgrundlage: berechtigtes Interesse, Ihnen die gewünschte Berechnung mit Wetterdaten Ihres Standorts zu liefern (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
     <h2>6. Sonnendaten (PVGIS, Europäische Kommission)</h2>
-    <p>Die Sonneneinstrahlung beziehen wir von PVGIS der Gemeinsamen Forschungsstelle (JRC) der Europäischen Kommission. Die Abfrage läuft über unseren Server. An PVGIS werden nur Koordinaten, Dachneigung und Ausrichtung übertragen, nicht Ihre IP-Adresse. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+    <p>Die Sonneneinstrahlung beziehen wir von PVGIS der Gemeinsamen Forschungsstelle (JRC) der Europäischen Kommission. Die Abfrage läuft über unseren Server bei Cloudflare (Punkt 3). An PVGIS werden nur die auf 0,001° (etwa 100 m) gerundeten Koordinaten, Dachneigung und Ausrichtung übertragen, nicht Ihre IP-Adresse. Die feinere Rundung ist nötig, weil PVGIS die Verschattung durch das umliegende Gelände berücksichtigt. Die Antwort von PVGIS speichern wir bis zu einem Jahr im Cache von Cloudflare, damit gleiche Anfragen nicht erneut an PVGIS gehen. Dieser Cache-Eintrag enthält nur Koordinaten, Neigung, Ausrichtung und die Sonnendaten, keine IP-Adresse und keine Verbindung zu einer Person. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
 
-    <h2>7. Schriftarten und Diagramme</h2>
+    <h2>7. Speicherung in Ihrem Browser</h2>
+    <ul>
+      <li><b>Sprachwahl</b> (DE/EN) im lokalen Speicher, bis Sie sie löschen.</li>
+      <li><b>Wetter- und Sonnendaten</b> im Browser-Cache, damit sie nicht bei jeder Simulation neu abgerufen werden. Gespeichert werden die Antworten von Open-Meteo und PVGIS mit den gerundeten Koordinaten, Neigung und Ausrichtung. Einträge werden nach 90 Tagen neu geladen. Es bleiben höchstens die 64 neuesten Einträge, ältere werden automatisch gelöscht.</li>
+    </ul>
+    <p>Diese Daten werden nicht an uns übertragen. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich und braucht daher keine Einwilligung (§ 165 Abs. 3 TKG 2021). Sie können sie jederzeit über die Browsereinstellungen löschen („Websitedaten löschen“).</p>
+
+    <h2>8. Schriftarten und Diagramme</h2>
     <p>Schriftart (Montserrat) und Diagramm-Bibliothek (Plotly) liegen auf unserem eigenen Server. Beim Seitenaufruf werden dafür keine Daten an Dritte übertragen.</p>
 
-    <h2>8. Kontakt per E-Mail</h2>
-    <p>Wenn Sie uns schreiben, verwenden wir Ihre Angaben nur zur Beantwortung und löschen sie, sobald sie dafür nicht mehr nötig sind.</p>
+    <h2>9. Kontakt per E-Mail</h2>
+    <p>Wenn Sie uns schreiben, verwenden wir Ihre Angaben nur zur Beantwortung und löschen sie, sobald sie dafür nicht mehr nötig sind, spätestens nach Ablauf gesetzlicher Aufbewahrungsfristen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b bzw. f DSGVO.</p>
 
-    <h2>9. Ihre Rechte</h2>
-    <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Schreiben Sie uns dazu an die oben genannte E-Mail-Adresse. Sie können sich außerdem bei der Österreichischen Datenschutzbehörde beschweren (Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at">www.dsb.gv.at</a>).</p>
+    <h2>10. Ihre Rechte</h2>
+    <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15–20 DSGVO). Schreiben Sie uns dazu an die oben genannte E-Mail-Adresse. Sie können sich außerdem bei der Österreichischen Datenschutzbehörde beschweren (Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at">www.dsb.gv.at</a>).</p>
+    <p><b>Widerspruchsrecht (Art. 21 DSGVO):</b> Soweit wir Daten auf Grundlage berechtigter Interessen verarbeiten (Punkte 3, 5, 6), können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Die Abrufe bei Open-Meteo und PVGIS finden nur statt, wenn Sie einen Standort wählen und eine Berechnung oder die Wetterseite starten.</p>
+
+    <p>Es findet keine automatisierte Entscheidungsfindung oder Profilbildung statt. Die Angabe von Daten ist freiwillig. Ohne Standort ist keine Berechnung möglich.</p>
 
     <a href="index.html" class="btn-back">&larr; Zur Startseite</a> &nbsp; <a href="impressum.html" class="btn-back">Impressum</a>
   </main>

@@ -110,7 +110,8 @@ const GROUPS = [
 const S = { grp: 'air', res: 'd', resT: 'm', W: null, st: null, agg: {} };
 
 // Standort aus der URL (vom Rechner verlinkt), sonst Graz
-const q = new URLSearchParams(location.search);
+// Standort aus dem #-Teil (wird nicht an den Server übertragen); alte ?-Links weiter lesbar
+const q = new URLSearchParams(location.hash.slice(1) || location.search);
 const init = { lat: q.get('lat') ?? '47.0707', lng: q.get('lng') ?? '15.4395', tilt: q.get('tilt') ?? '30', az: q.get('az') ?? '180' };
 for (const k in init) $('#' + k).value = init[k];
 
@@ -179,7 +180,7 @@ async function load(e) {
     const raw = await loadWeatherRaw(p, { year: REF_YEAR });
     S.W = buildWeather(REF_YEAR, raw.tz, raw.pvgis, raw.om); S.agg = {}; S.st = annualStats(S.W);
     $('#where').textContent = `Standort ${fmt(p.lat, 4)}° N, ${fmt(p.lng, 4)}° O · Neigung ${fmt(p.tilt, 0)}°, Ausrichtung ${fmt(+$('#az').value, 0)}° · Zeitzone ${raw.tz} · Referenzjahr ${REF_YEAR}, stündlich in Ortszeit. Genau diese Werte verwendet der Rechner.`;
-    history.replaceState(null, '', `?lat=${p.lat}&lng=${p.lng}&tilt=${p.tilt}&az=${$('#az').value}`);
+    history.replaceState(null, '', `${location.pathname}#lat=${p.lat}&lng=${p.lng}&tilt=${p.tilt}&az=${$('#az').value}`);
     $('#out').hidden = false;
     drawChart(); drawSources(); drawChecks(checks(raw, S.W, REF_YEAR)); drawTable();
   } catch (err) {

@@ -1,7 +1,8 @@
 // Wetter-Cache im Browser (Cache Storage, auch im Web Worker verfügbar).
 // Referenzjahr-Daten ändern sich nicht mehr: einmal laden, danach aus dem Cache. Schlüssel = Abfrage-URL.
-const NAME = 'smartretro-wetter-v1';
+const NAME = 'smartretro-wetter-v2'; // v2: mit Speicherzeitpunkt
 const MAX = 64; // Einträge (je Standort/Ausrichtung 2 Abfragen + Zeitzone + Norm-Außentemperatur)
+const MAX_AGE = 90 * 864e5; // 90 Tage, danach wird neu geladen (Speicherdauer laut Datenschutzerklärung)
 
 const origin = () => (typeof self !== 'undefined' && self.location ? self.location.href : 'http://localhost/');
 
@@ -14,12 +15,14 @@ export function cachedFetch(base = (u) => fetch(u)) {
     try {
       c = await caches.open(NAME);
       const hit = await c.match(key);
-      if (hit) return hit;
+      if (hit && Date.now() - Number(hit.headers.get('x-sr-saved') || 0) < MAX_AGE) return hit;
+      if (hit) await c.delete(key);
     } catch (e) { return base(url); }
     const r = await base(url);
     if (r.ok) {
       try {
-        await c.put(key, r.clone());
+        const h = new Headers(r.headers); h.set('x-sr-saved', String(Date.now()));
+        await c.put(key, new Response(await r.clone().blob(), { status: r.status, headers: h }));
         const keys = await c.keys(); // in Einfügereihenfolge → älteste zuerst löschen
         for (let i = 0; i < keys.length - MAX; i++) await c.delete(keys[i]);
       } catch (e) { /* Speicher voll o. ä.: ohne Cache weiter */ }
@@ -32,3 +35,6 @@ export function cachedFetch(base = (u) => fetch(u)) {
 export async function clearWeatherCache() {
   if (typeof caches !== 'undefined') await caches.delete(NAME);
 }
+
+// Alten Cache ohne Ablaufdatum entfernen
+if (typeof caches !== 'undefined') caches.delete('smartretro-wetter-v1').catch(() => {});
