@@ -17,7 +17,8 @@ export async function handlePvgis(request, ctx) {
   let q;
   try {
     q = {
-      lat: param(u, 'lat', -90, 90), lon: param(u, 'lon', -180, 180),
+      // Auf 0,001° (≈ 100 m) runden, auch wenn ein Client genauer fragt: Datenminimierung und gemeinsamer Cache-Eintrag
+      lat: String(Math.round(Number(param(u, 'lat', -90, 90)) * 1000) / 1000), lon: String(Math.round(Number(param(u, 'lon', -180, 180)) * 1000) / 1000),
       year: param(u, 'year', YEAR_MIN, YEAR_MAX), angle: param(u, 'angle', 0, 90), aspect: param(u, 'aspect', -180, 180),
     };
   } catch (e) {

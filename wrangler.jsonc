@@ -9,5 +9,6 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
+  // Workers Logs aus: sie würden IP-Adresse und Koordinaten der /api/pvgis-Abfragen bis zu 7 Tage speichern (Datenminimierung)
+  "observability": { "enabled": false }
 }
