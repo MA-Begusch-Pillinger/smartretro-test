@@ -1,6 +1,7 @@
 // Port von weather.py: PVGIS + Open-Meteo für ein Referenzjahr, abgebildet auf das Simulationsjahr pro "MM-DD HH:MM".
 // PV rechnet mit PVGIS, Open-Meteo dient als Wettervergleich (+ Temperatur/Boden für die WP).
 import { hourlyCalendar, localParts, mdhKey, isLeap } from './time.js';
+import { cachedFetch } from './wcache.js';
 
 export const COLS_PVGIS = ['T_2m_pvgis [°C]', 'GTI [W/m²]'];
 export const COLS_OM = ['T_2m [°C]', 'T_soil_100to255cm [°C]', 'GHI [W/m²]', 'GTI_openmeteo [W/m²]'];
@@ -118,11 +119,11 @@ async function getJson(fetchFn, url, what) {
   return r.json();
 }
 
-/** Lädt alle Wetterdaten. opts: {year, fetch, pvgisBase} */
-export async function getWeather(p, opts = {}) {
+/** Lädt die Rohantworten (Zeitzone, PVGIS, Open-Meteo) ohne Aufbereitung. opts: {year, fetch, pvgisBase} */
+export async function loadWeatherRaw(p, opts = {}) {
   const { lat, lng } = p;
   if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180)) throw new Error(`Ungültige Koordinaten: lat=${lat}, lng=${lng}`);
-  const f = opts.fetch || fetch;
+  const f = opts.fetch || cachedFetch(); // Browser: einmal laden, danach aus dem Cache
   const Y = opts.year ?? new Date().getFullYear();
 
   let tz = 'Europe/Vienna';
@@ -134,5 +135,11 @@ export async function getWeather(p, opts = {}) {
   ]);
   const pvgis = Object.fromEntries(pvgisYears(Y).map((y, i) => [y, pv[i]]));
   const omj = Object.fromEntries(openMeteoYears(Y).map((y, i) => [y, om[i]]));
-  return buildWeather(Y, tz, pvgis, omj);
+  return { Y, tz, pvgis, om: omj };
+}
+
+/** Lädt alle Wetterdaten. opts: {year, fetch, pvgisBase} */
+export async function getWeather(p, opts = {}) {
+  const { Y, tz, pvgis, om } = await loadWeatherRaw(p, opts);
+  return buildWeather(Y, tz, pvgis, om);
 }
