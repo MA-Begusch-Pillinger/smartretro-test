@@ -95,5 +95,5 @@ export const GROUND_COLLECTOR = { W_per_m2: 25, eur_per_m2: 25 };
 export const FIN_DEFAULTS = {
   price_ct_kwh: 39.2, feed_in_ct_kwh: 7,
   // Heutige Heizung: Brennstoffpreis brutto (Richtwert) und Jahresnutzungsgrad der alten Heizung
-  fuels: { gas: { ct: 12, eta: 0.9 }, oil: { ct: 11, eta: 0.85 }, pellets: { ct: 7, eta: 0.85 } },
+  fuels: { gas: { ct: 12, eta: 0.9 }, oil: { ct: 11, eta: 0.85 }, pellets: { ct: 7, eta: 0.85 }, district: { ct: 13, eta: 1.0 } }, // Fernwärme: Arbeitspreis-Richtwert (ungeprüft), Übergabestation ohne Verluste
 };
