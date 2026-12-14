@@ -3,12 +3,12 @@
 
 // Preisänderung pro Jahr (nominal). Quellen: SOURCES.
 export const SCENARIOS = {
-  low: { infl: 0.020, el: 0.005, fuel: { gas: 0.010, oil: 0.010, pellets: 0.010 }, fit: -0.020 },
-  base: { infl: 0.022, el: 0.020, fuel: { gas: 0.030, oil: 0.030, pellets: 0.020 }, fit: 0.000 },
-  high: { infl: 0.035, el: 0.040, fuel: { gas: 0.060, oil: 0.060, pellets: 0.030 }, fit: 0.010 },
+  low: { infl: 0.020, el: 0.005, fuel: { gas: 0.010, oil: 0.010, pellets: 0.010, district: 0.010 }, fit: -0.020 },
+  base: { infl: 0.022, el: 0.020, fuel: { gas: 0.030, oil: 0.030, pellets: 0.020, district: 0.025 }, fit: 0.000 },
+  high: { infl: 0.035, el: 0.040, fuel: { gas: 0.060, oil: 0.060, pellets: 0.030, district: 0.040 }, fit: 0.010 },
 };
 // CO2-Emissionsfaktoren g/kWh Endenergie (OIB-Richtlinie 6, Ausgabe 2019)
-export const CO2_G_KWH = { el: 227, gas: 247, oil: 310, pellets: 17 };
+export const CO2_G_KWH = { el: 227, gas: 247, oil: 310, pellets: 17, district: 75 };
 export const FIN_PARAMS = { years: 25, rate: 0.03, degr: 0.005, om_pct: 0.01, inv_repl_year: 15 };
 
 function years(inp, n, rate, degr, sc) {
