@@ -1,7 +1,7 @@
 """Referenzlauf: ruft die echte Flask-App (/api/convert) des Python-Repos mit Fixture-Wetterdaten auf.
 
 Aufruf: python3 tests/run_python.py <pfad/zum/smartretro-python-repo> <out.json>
-Netzwerk wird durch Fixtures ersetzt, das Referenzjahr auf 2026 fixiert.
+Netzwerk wird durch Fixtures ersetzt. Das Simulationsjahr ist im Modell fest (weather.SIM_YEAR).
 """
 import datetime as _dt, json, os, re, sys, types
 

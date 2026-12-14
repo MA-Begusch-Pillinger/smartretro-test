@@ -7,14 +7,14 @@ import path from 'node:path';
 import os from 'node:os';
 import { simulate } from '../public/js/model/simulate.js';
 import { holidaysAT } from '../public/js/model/holidays.js';
-import { openMeteoUrl, pvgisUrl } from '../public/js/model/weather.js';
+import { openMeteoUrl, pvgisUrl, SIM_YEAR } from '../public/js/model/weather.js';
 import * as SZ from '../public/js/model/sizing.js';
 import { INVERTERS } from '../public/js/model/db.js';
 import * as FIN from '../public/js/model/fin.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures');
-const YEAR = 2026;
+const YEAR = SIM_YEAR; // Python rechnet fest im Simulationsjahr (weather.SIM_YEAR)
 const cases = JSON.parse(readFileSync(path.join(HERE, 'cases.json'), 'utf8'));
 
 let pyOutPath = process.env.PY_OUT;

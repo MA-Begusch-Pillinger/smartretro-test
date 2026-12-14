@@ -1,5 +1,5 @@
 // Gesamte Simulationskette wie app.py /api/convert – nur ohne Server.
-import { getWeather, buildWeather } from './weather.js';
+import { getWeather, buildWeather, SIM_YEAR } from './weather.js';
 import { calculatePV } from './pv.js';
 import { generateTi } from './ti.js';
 import { generateHP, heatKpis, heatValues, ventilationH } from './hp.js';
@@ -47,7 +47,7 @@ export function toApiShape({ df, agg, grid, values, heat }) {
 }
 
 export async function simulate(p, opts = {}) {
-  const year = opts.year ?? new Date().getFullYear();
+  const year = opts.year ?? SIM_YEAR;
   const weather = await getWeather(p, { ...opts, year });
   return toApiShape(runModel(weather, p, year));
 }

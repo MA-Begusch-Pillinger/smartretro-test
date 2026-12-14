@@ -8,6 +8,8 @@ export const COLS_OM = ['T_2m [°C]', 'T_soil_100to255cm [°C]', 'GHI [W/m²]', 
 
 /** Referenzjahr für alle Wetterdaten (PVGIS-SARAH3 reicht bis 2023). */
 export const REF_YEAR = 2023;
+/** Simulationsjahr (Wochentage, Feiertage, Sommerzeit) fest = Wetterjahr, unabhängig vom heutigen Datum (wie weather.py). */
+export const SIM_YEAR = REF_YEAR;
 export const pvgisYears = () => [REF_YEAR];
 export const openMeteoYears = () => [REF_YEAR];
 
@@ -131,7 +133,7 @@ export async function loadWeatherRaw(p, opts = {}) {
   const { lat, lng } = p;
   if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180)) throw new Error(`Ungültige Koordinaten: lat=${lat}, lng=${lng}`);
   const f = opts.fetch || cachedFetch(); // Browser: einmal laden, danach aus dem Cache
-  const Y = opts.year ?? new Date().getFullYear();
+  const Y = opts.year ?? SIM_YEAR;
 
   let tz = 'Europe/Vienna';
   try { tz = (await getJson(f, timezoneUrl(p), 'Zeitzone')).timezone || tz; } catch (e) { /* Fallback wie Python */ }
