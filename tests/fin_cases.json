@@ -3,5 +3,6 @@
   {"inp": {"invest": 9000, "before_el": 1500, "before_fuel": 0, "after_el": 900, "fit": 150, "pv_self": 600, "om": 90, "repl": [[15, 1300]]}, "years": 25, "rate": 0.03, "degr": 0.005, "fuel": "gas"},
   {"inp": {"invest": 30000, "before_el": 1000, "before_fuel": 1200, "after_el": 1800, "fit": 50, "pv_self": 300, "om": 150, "repl": [[15, 1400], [12, 7000]]}, "years": 25, "rate": 0.05, "degr": 0.008, "fuel": "pellets"},
   {"inp": {"invest": 50000, "before_el": 800, "before_fuel": 500, "after_el": 1200, "fit": 20, "pv_self": 100, "om": 400, "repl": []}, "years": 20, "rate": 0.0, "degr": 0.0, "fuel": "oil"},
-  {"inp": {"invest": 0, "before_el": 1000, "before_fuel": 0, "after_el": 700, "fit": 0, "pv_self": 300, "om": 0, "repl": []}, "years": 10, "rate": 0.02, "degr": 0.005, "fuel": "gas"}
+  {"inp": {"invest": 0, "before_el": 1000, "before_fuel": 0, "after_el": 700, "fit": 0, "pv_self": 300, "om": 0, "repl": []}, "years": 10, "rate": 0.02, "degr": 0.005, "fuel": "gas"},
+  {"inp": {"invest": 12000, "before_el": 1300, "before_fuel": 2400, "after_el": 700, "after_fuel": 2400, "fit": 150, "pv_self": 600, "om": 120, "repl": [[15, 1300]]}, "years": 25, "rate": 0.03, "degr": 0.005, "fuel": "oil"}
 ]

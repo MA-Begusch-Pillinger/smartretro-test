@@ -25,7 +25,7 @@ export function heatingWindow(heatStart = 0, heatHours = 24) {
 }
 
 export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_start = 0, heat_hours = 24, hp_id = 'generic_bws_10k',
-  living_area = 0, T_flow = 35, persons = null, dhw_mode = 'noon', cooling = true }) {
+  living_area = 0, T_flow = 35, persons = null, dhw_mode = 'noon', cooling = true, heater = 'hp' }) {
   const [heatStart, heatHours] = heatingWindow(heat_start, heat_hours); // Heizfenster, Standard durchgehend
   const monthsHeating = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   const [dhwStart, dhwHours] = dhwWindow(dhw_mode);
@@ -143,6 +143,24 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_sta
     o['W_cool [Wh]'][i] = eer !== 0 ? -qCool / eer : 0;
   }
   Object.assign(c, o);
+  if (HEATERS_OLD.includes(heater)) oldHeating(df, heater);
+  return df;
+}
+
+// Ohne neue Wärmepumpe (wie HP.py old_heating): bisherige Heizung deckt Raumwärme und Warmwasser vollständig,
+// ohne Heizfenster und ohne Kühlung. "none" = Gas/Öl/Pellets/Fernwärme (kein Strom), "direct" = Strom 1:1.
+export const HEATERS_OLD = ['none', 'direct'];
+export function oldHeating(df, heater) {
+  const c = df.cols, N = df.time.length, el = heater === 'direct' ? 1.0 : 0.0;
+  c['Q_DHW [Wh]'] = c['Q_DHW [Wh]'].map((q, i) => q + c['Q_DHW_unmet [Wh]'][i]);
+  c['V_DHW [L]'] = c['Q_DHW [Wh]'].map((q) => q * 3600.0 / 4186.0 / (60 - 12));
+  c['Q_DHW_unmet [Wh]'] = new Array(N).fill(0);
+  c['W_DHW [Wh]'] = c['Q_DHW [Wh]'].map((q) => q * el);
+  c['Q_heat [Wh]'] = c['Q_loss [Wh]'].slice();
+  c['Q_heat_HR [Wh]'] = c['Q_loss [Wh]'].slice();
+  c['W_heat_HR [Wh]'] = c['Q_heat_HR [Wh]'].map((q) => q * el);
+  for (const k of ['Q_heat_HP [Wh]', 'Q_heat_unmet [Wh]', 'W_heat_HP [Wh]', 'Q_cool [Wh]', 'W_cool [Wh]', 'W_cp_h [Wh]', 'W_cp_c [Wh]', 'W_cp [Wh]'])
+    c[k] = new Array(N).fill(0);
   return df;
 }
 
