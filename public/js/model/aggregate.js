@@ -60,10 +60,10 @@ function kpis(rows) {
   for (const r of rows) {
     let Q = r['Q_heat_HP [kWh]'] + r['Q_DHW [kWh]'];
     let W = r['W_heat_HP [kWh]'] + r['W_DHW [kWh]'] + r['W_cp_h [kWh]'];
-    r['SPF_HP [1]'] = Q / W;
+    r['SPF_HP [1]'] = W > 0 ? Q / W : NaN; // ohne WP-Strom (bisherige Heizung) keine JAZ
     Q = Q + r['Q_heat_HR [kWh]'];
     W = W + r['W_heat_HR [kWh]'];
-    r['SPF [1]'] = Q / W;
+    r['SPF [1]'] = W > 0 ? Q / W : NaN;
     const self = r['PV_to_load [kWh]'] + r['Storage_to_load [kWh]'];
     const ges = self + r['Grid_to_load [kWh]'] + r['W_unmet [kWh]']; // inkl. fehlender Wärme (wie DA.py)
     r['Autarky [%]'] = ges > 0 ? self / ges * 100 : 0.0;

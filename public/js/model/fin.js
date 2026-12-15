@@ -18,7 +18,7 @@ function years(inp, n, rate, degr, sc) {
     const d = (1 - degr) ** (t - 1);
     const [e, f, r, i] = ['el', 'fuel', 'fit', 'infl'].map((k) => (1 + sc[k]) ** (t - 1));
     const before = inp.before_el * e + inp.before_fuel * f;
-    const after = (inp.after_el + inp.pv_self * (1 - d)) * e - inp.fit * d * r;
+    const after = (inp.after_el + inp.pv_self * (1 - d)) * e + (inp.after_fuel || 0) * f - inp.fit * d * r;
     const om = inp.om * i;
     const repl = (inp.repl || []).reduce((s, [y, a]) => (y === t ? s + a : s), 0) * i;
     const cf = before - after - om - repl;
