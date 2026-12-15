@@ -8,6 +8,8 @@ import { localParts, dateKey } from './time.js';
 export const DHW_MODES = { noon: [12, 1], pv: [11, 4], night: [22, 8], demand: [0, 24] };
 export const DHW_L_PER_PERSON = 40; // L je Person und Tag bei 60 °C
 const N_AIR = 0.5, ROOM_HEIGHT = 2.5; // wie sizing.heatLoad
+// Sole-Eintritt Flächenkollektor: 5 K unter der Erdreichtemperatur 1–2,55 m, nie unter -5 °C (wie HP.py BRINE_DT/BRINE_MIN)
+export const BRINE_DT = 5.0, BRINE_MIN = -5.0;
 /** Lüftungs-Wärmeverlustkoeffizient H_V [W/K] (EN 12831 vereinfacht). */
 export const ventilationH = (livingArea) => 0.34 * N_AIR * livingArea * ROOM_HEIGHT;
 export const dhwWindow = (mode = 'noon') => DHW_MODES[mode] || DHW_MODES.noon;
@@ -36,7 +38,9 @@ export function generateHP(df, { A_env, U, T_day, T_HL_base, T_CL_base, heat_sta
 
   const c = df.cols, N = df.time.length;
   const To = c['T_2m [°C]'], Ti = c['T_i [°C]'];
-  const Tsrc = hp.source === 'air' ? To : c['T_soil_100to255cm [°C]']; // Quelle: Außenluft oder Sole (wie HP.py)
+  // Quelle: Außenluft oder Sole-Eintritt (Erdreich minus Kollektor-Abstand), wie HP.py
+  const Tsrc = hp.source === 'air' ? To.slice() : c['T_soil_100to255cm [°C]'].map((v) => Math.max(v - BRINE_DT, BRINE_MIN));
+  c['T_src [°C]'] = Tsrc;
   const o = {};
   const col = (k) => (o[k] = new Array(N));
   for (const k of ['COP35 [1]', 'EER [1]', 'COP65 [1]', 'COP_heat [1]', 'Q_DHW_unmet [Wh]', 'Qmax_DHW [W]', 'Q_DHW [Wh]', 'W_DHW [Wh]', 'V_DHW [L]',

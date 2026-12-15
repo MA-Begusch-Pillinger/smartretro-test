@@ -3,10 +3,12 @@ export const FLOWS = { A: 'Grid_import_before_A [Wh]', B: 'Grid_import_before_B 
 
 export function compareGrid(df) {
   const c = df.cols;
-  c['Grid_import_before_A [Wh]'] = c['W_total [Wh]'].slice();
+  // Fehlende Wärme (Direktstrom) zählt vorher A und nachher zum Netzbezug, vorher B heizt fossil (wie GRID.py)
+  const un = c['W_unmet [Wh]'] || c['W_total [Wh]'].map(() => 0.0);
+  c['Grid_import_before_A [Wh]'] = c['W_total [Wh]'].map((v, i) => v + un[i]);
   c['Grid_import_before_B [Wh]'] = c['W_H25 [Wh]'].slice();
   c['Grid_export_before [Wh]'] = c['W_total [Wh]'].map(() => 0.0);
-  c['Grid_import_after [Wh]'] = c['Grid_to_load [Wh]'].slice();
+  c['Grid_import_after [Wh]'] = c['Grid_to_load [Wh]'].map((v, i) => v + un[i]);
   c['Grid_export_after [Wh]'] = c['PV_to_grid [Wh]'].slice();
   c['Grid_import_saved_A [Wh]'] = c['Grid_import_before_A [Wh]'].map((v, i) => v - c['Grid_import_after [Wh]'][i]);
   c['Grid_import_saved_B [Wh]'] = c['Grid_import_before_B [Wh]'].map((v, i) => v - c['Grid_import_after [Wh]'][i]);

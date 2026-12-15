@@ -58,10 +58,10 @@ Lokal: `npx wrangler dev` startet Seite und `/api/pvgis` unter <http://localhost
 
 Wenn `smartretro.pages.dev` später auf diese Version umgestellt werden soll: dort die Datei `_redirects` (leitet aktuell alles auf Render um) entfernen oder das Projekt auf dieses Repo umhängen.
 
-## Bekannte, bewusst übernommene Eigenheiten (Parität zu Python)
+## Modellannahmen (Python und JS gleich)
 
-- `initial_SoC`: Das Frontend schickt einen Anteil (0,5), `LOGIC.py` teilt nochmals durch 100. Der Speicher startet daher bei 0,5 % statt 50 %.
-- `Ti.py`: Ist die Tagestemperatur ganzzahlig (z. B. 21), werden Nacht-/Wochenendwerte auf ganze Grad abgeschnitten (17,5 → 17), weil numpy den Datentyp von `T_day` übernimmt.
-- `SLP.py`: Das H25-Profil legt 24 Werte je Tag positionsweise auf den Stundenkalender. Nach der Sommerzeitumstellung verschiebt es sich bis Oktober um eine Stunde.
-
-Diese Punkte sollten in Python und JS gemeinsam behoben werden, damit der Paritätstest grün bleibt.
+- Simulationsjahr fest = Wetterjahr 2023 (`SIM_YEAR`): Wochentage, Feiertage und Sommerzeit hängen nicht vom heutigen Datum ab.
+- Sole-Wärmepumpe (Flächenkollektor): Sole-Eintritt = Erdreich 1–2,55 m minus 5 K, nie unter −5 °C.
+- Fehlende Wärme (Heizfenster oder WP zu klein) wird als Direktstrom aus dem Netz bewertet (`W_unmet`): Sie zählt zum Netzbezug vorher A und nachher und zum Bedarf in der Autarkie, aber nicht zu `W_total`.
+- Speicher: `initial_SoC`, `SoC_min`, `SoC_max` als Anteil 0..1. Eingabeseite: 10–100 %, einstellbar.
+- Einspeise-Limit: immer sichtbar, frei wählbar (Standard 4 kW).
