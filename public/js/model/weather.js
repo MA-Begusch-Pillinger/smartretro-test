@@ -3,7 +3,8 @@
 import { hourlyCalendar, localParts, mdhKey, isLeap } from './time.js';
 import { cachedFetch } from './wcache.js';
 
-export const COLS_PVGIS = ['T_2m_pvgis [°C]', 'GTI [W/m²]'];
+// GTI = Summe der Komponenten direkt, diffus, reflektiert (für die Reflexionsverluste, pv.js)
+export const COLS_PVGIS = ['T_2m_pvgis [°C]', 'GTI [W/m²]', 'Gb_i [W/m²]', 'Gd_i [W/m²]', 'Gr_i [W/m²]'];
 export const COLS_OM = ['T_2m [°C]', 'T_soil_100to255cm [°C]', 'GHI [W/m²]', 'GTI_openmeteo [W/m²]'];
 
 /** Referenzjahr für alle Wetterdaten (PVGIS-SARAH3 reicht bis 2023). */
@@ -25,7 +26,7 @@ export const roundPV = (x) => Math.round(Number(x) * 1000) / 1000;
 
 /** PVGIS läuft über die eigene Worker-Route (CORS + Cache). */
 export function pvgisUrl({ lat, lng, tilt, azim }, year, base = '/api/pvgis') {
-  const q = new URLSearchParams({ lat: roundPV(lat), lon: roundPV(lng), year, angle: tilt, aspect: normAzim(azim) });
+  const q = new URLSearchParams({ lat: roundPV(lat), lon: roundPV(lng), year, angle: tilt, aspect: normAzim(azim), components: 1 });
   return `${base}?${q}`;
 }
 
@@ -82,9 +83,12 @@ export function buildWeather(Y, tz, pvgis, om) {
   for (const y of pvgisYears(Y)) {
     const hourly = pvgis[y]?.outputs?.hourly;
     if (!hourly) throw new Error(`PVGIS Antwort für ${y} enthält keine 'outputs.hourly' Struktur.`);
-    for (const r of hourly) recP.push({ ms: parsePvgisTime(r.time), vals: [num(r.T2m), num(r['G(i)'])] });
+    for (const r of hourly) {
+      const gb = num(r['Gb(i)']), gd = num(r['Gd(i)']), gr = num(r['Gr(i)']);
+      recP.push({ ms: parsePvgisTime(r.time), vals: [num(r.T2m), gb + gd + gr, gb, gd, gr] });
+    }
   }
-  const mP = meanByMdh(recP, 2, tz, dropFeb29);
+  const mP = meanByMdh(recP, COLS_PVGIS.length, tz, dropFeb29);
   COLS_PVGIS.forEach((c, j) => { cols[c] = keys.map((k) => (mP.has(k) ? mP.get(k)[j] : NaN)); });
 
   const recO = [];

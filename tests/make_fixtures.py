@@ -32,7 +32,9 @@ def irr(t):
 
 
 for y in (REF_YEAR,):
-    hourly = [{"time": t.strftime("%Y%m%d:%H10"), "G(i)": round(irr(t), 2), "H_sun": 0, "T2m": round(temp(t), 2), "WS10m": 2.0, "Int": 0}
+    def comps(g):  # wie PVGIS mit components=1: direkt, diffus, reflektiert
+        return {"Gb(i)": round(0.6 * g, 2), "Gd(i)": round(0.38 * g, 2), "Gr(i)": round(0.02 * g, 2)}
+    hourly = [{"time": t.strftime("%Y%m%d:%H10"), **comps(irr(t)), "H_sun": 0, "T2m": round(temp(t), 2), "WS10m": 2.0, "Int": 0}
               for t in hours(y)]
     json.dump({"outputs": {"hourly": hourly}}, open(f"{OUT}/pvgis_{y}.json", "w"))
 

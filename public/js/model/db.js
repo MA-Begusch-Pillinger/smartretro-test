@@ -1,8 +1,11 @@
 // Gerätedaten, 1:1 aus database_*.py (Prozentwerte bereits dezimal).
+// Systemverluste DC [%] ohne Temperatur, Reflexion und Wechselrichter, wie database_pv.PV_LOSSES; eta_PV_sys = Produkt.
+export const PV_LOSSES = { Verschmutzung: 2.0, Schnee: 2.0, Mismatch: 2.0, 'DC-Kabel': 1.5, 'Erstdegradation (LID)': 1.5 };
+const ETA_PV_SYS = Object.values(PV_LOSSES).reduce((p, v) => p * (1 - v / 100), 1.0);
 // price_eur: Richtwert brutto pro Stück (Annahme, nicht aus Python, fließt nicht in die Simulation ein).
 export const PV_MODULES = {
   jinko_435: {
-    name: 'Jinko JKM435N-54HL4R-V', P_MPP: 435, G_STC: 1000, T_STC: 25, eta_PV_stc: 0.2177, eta_PV_sys: 0.9, gamma: -0.0029, G_NOCT: 800, T_NOCT: 45, T_a_NOCT: 20,
+    name: 'Jinko JKM435N-54HL4R-V', P_MPP: 435, G_STC: 1000, T_STC: 25, eta_PV_stc: 0.2177, eta_PV_sys: ETA_PV_SYS, gamma: -0.0029, G_NOCT: 800, T_NOCT: 45, T_a_NOCT: 20,
     // Datenblatt JKM435-460N-54HL4R-(V), 435 W: elektrische Werte (STC) für die Stringprüfung
     U_oc: 39.16, U_mpp: 32.59, I_sc: 13.80, I_mpp: 13.35, beta_U: -0.0025, alpha_I: 0.00045, area: 1.762 * 1.134,
     price_eur: 200,
@@ -83,7 +86,9 @@ Object.assign(HEATPUMPS, {
 
 // Lade-/Entladeleistung 0,3 C, mindestens 3 kW (wie database_storage.py). Richtpreis inkl. Einbau: 1.500 € + 550 €/kWh
 // (10 kWh = 7.000 € wie bisher).
-const bat = (cap) => { const pw = Math.max(3000, 0.3 * cap); return { storage_capacity: cap, eta_charge: 0.9, eta_discharge: 0.9, self_discharge_rate: 0.001, max_charge_power: pw, max_discharge_power: pw, price_eur: cap ? 1500 + 0.55 * cap : 0, kwh: cap / 1000 }; };
+// Wirkungsgrad je Richtung 95 % (Round-Trip ca. 90 %), Selbstentladung 2 %/Monat, Eigenverbrauch Elektronik 10 W (wie database_storage.py).
+const SELF_DISCHARGE = 2.0 / 730 / 100, STANDBY_W = 10.0;
+const bat = (cap) => { const pw = Math.max(3000, 0.3 * cap); return { storage_capacity: cap, eta_charge: 0.95, eta_discharge: 0.95, self_discharge_rate: SELF_DISCHARGE, P_standby: cap ? STANDBY_W : 0.0, max_charge_power: pw, max_discharge_power: pw, price_eur: cap ? 1500 + 0.55 * cap : 0, kwh: cap / 1000 }; };
 export const BATTERIES = { no_storage: bat(0), storage_5k: bat(5000), storage_7_5k: bat(7500), default_storage: bat(10000), storage_15k: bat(15000) };
 
 // Montage & Material der PV-Anlage (Unterkonstruktion, Kabel, Elektriker), Richtwert brutto.
