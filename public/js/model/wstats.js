@@ -30,7 +30,7 @@ export const VARS = [
   },
   {
     key: 'GTI [W/m²]', name: 'Einstrahlung Modulebene (PVGIS)', unit: 'W/m²', kind: 'G', color: '#FF6F00',
-    src: 'PVGIS 5.3 seriescalc, Feld G(i), mit Neigung (angle), Ausrichtung (aspect) und Geländehorizont',
+    src: 'PVGIS 5.3 seriescalc, G(i) = Gb(i) + Gd(i) + Gr(i), mit Neigung (angle), Ausrichtung (aspect) und Geländehorizont',
     data: 'PVGIS-SARAH3 (Satellit, EUMETSAT CM SAF), Jahr 2023',
     time: 'Momentanwert zur Satellitenzeit (HH:10 UTC), als Stundenmittel HH:00–HH:59 verwendet',
     what: 'Globalstrahlung (direkt + diffus + reflektiert) auf die geneigte Modulfläche. Die wichtigste Größe für den PV-Ertrag.',
@@ -152,11 +152,12 @@ export function checks(raw, weather, year) {
     const ms = ph.map((r) => Date.UTC(+r.time.slice(0, 4), +r.time.slice(4, 6) - 1, +r.time.slice(6, 8), +r.time.slice(9, 11), +r.time.slice(11, 13)));
     const gaps = stepsNot1h(ms);
     add('PVGIS', 'Zeitschritte ≠ 1 h', String(gaps), gaps ? 'err' : 'ok', 'Lücken oder doppelte Stunden.');
-    const nul = ph.filter((r) => !isNum(r['G(i)']) || !isNum(r.T2m)).length;
+    const gi = (r) => Number(r['Gb(i)']) + Number(r['Gd(i)']) + Number(r['Gr(i)']); // Komponenten (components=1)
+    const nul = ph.filter((r) => !isNum(gi(r)) || !isNum(r.T2m)).length;
     add('PVGIS', 'Fehlende Werte G(i), T2m', String(nul), nul ? 'err' : 'ok', 'Leere oder ungültige Felder.');
     const rec = ph.filter((r) => Number(r.Int) === 1).length;
     add('PVGIS', 'Rekonstruierte Stunden (Int = 1)', String(rec), rec > expH * 0.02 ? 'warn' : 'ok', 'Von PVGIS aufgefüllte Satellitenlücken. Unter 2 % unkritisch.');
-    const night = ph.filter((r) => Number(r.H_sun) <= 0 && Number(r['G(i)']) > 20).length;
+    const night = ph.filter((r) => Number(r.H_sun) <= 0 && gi(r) > 20).length;
     add('PVGIS', 'Einstrahlung bei Sonne unter Horizont', String(night), night ? 'warn' : 'ok', 'G(i) > 20 W/m² bei Sonnenhöhe ≤ 0°. Sollte 0 sein (Dämmerung ausgenommen).');
   }
 

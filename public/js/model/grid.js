@@ -5,7 +5,8 @@ export function compareGrid(df) {
   const c = df.cols;
   // Fehlende Wärme (Direktstrom) zählt vorher A und nachher zum Netzbezug, vorher B heizt fossil (wie GRID.py)
   const un = c['W_unmet [Wh]'] || c['W_total [Wh]'].map(() => 0.0);
-  c['Grid_import_before_A [Wh]'] = c['W_total [Wh]'].map((v, i) => v + un[i]);
+  const sb = c['W_bat_standby [Wh]'] || c['W_total [Wh]'].map(() => 0.0); // ohne Speicher kein Standby
+  c['Grid_import_before_A [Wh]'] = c['W_total [Wh]'].map((v, i) => v - sb[i] + un[i]);
   c['Grid_import_before_B [Wh]'] = c['W_H25 [Wh]'].slice();
   c['Grid_export_before [Wh]'] = c['W_total [Wh]'].map(() => 0.0);
   c['Grid_import_after [Wh]'] = c['Grid_to_load [Wh]'].map((v, i) => v + un[i]);

@@ -4,17 +4,20 @@ import { pyMin, pyMax, round9 } from './npx.js';
 
 export function simulateLOGIC(df, { storage_id, feed_in_limit, initial_SoC, SoC_min, SoC_max }) {
   const c = df.cols, N = df.time.length;
+  const bat = BATTERIES[storage_id];
+  if (!bat) throw new Error(`Unbekannter Speicher: ${storage_id}`);
+  // Eigenverbrauch des Speichersystems als Dauerlast (wie LOGIC.py)
+  c['W_bat_standby [Wh]'] = new Array(N).fill(bat.P_standby);
   const Wt = new Array(N);
   for (let i = 0; i < N; i++) {
-    Wt[i] = c['W_H25 [Wh]'][i] + c['W_heat_HP [Wh]'][i] + c['W_heat_HR [Wh]'][i] + c['W_DHW [Wh]'][i] + c['W_cp [Wh]'][i] + c['W_cool [Wh]'][i];
+    Wt[i] = c['W_H25 [Wh]'][i] + c['W_heat_HP [Wh]'][i] + c['W_heat_HR [Wh]'][i] + c['W_DHW [Wh]'][i] + c['W_cp [Wh]'][i] + c['W_cool [Wh]'][i]
+      + c['W_bat_standby [Wh]'][i];
   }
   c['W_total [Wh]'] = Wt;
   // Fehlende Wärme als Direktstrom aus dem Netz (1 kWh je kWh Wärme), nicht in W_total (wie LOGIC.py)
   const qh = c['Q_heat_unmet [Wh]'], qd = c['Q_DHW_unmet [Wh]'];
   c['W_unmet [Wh]'] = Array.from({ length: N }, (_, i) => (qh ? qh[i] : 0) + (qd ? qd[i] : 0));
 
-  const bat = BATTERIES[storage_id];
-  if (!bat) throw new Error(`Unbekannter Speicher: ${storage_id}`);
   let SoC = bat.storage_capacity * initial_SoC; // Anteil 0..1 wie SoC_min/SoC_max
 
   const names = ['SoC [Wh]', 'PV_used [Wh]', 'PV_to_load [Wh]', 'PV_to_storage [Wh]', 'PV_to_grid [Wh]', 'PV_unused [Wh]', 'Storage_to_load [Wh]', 'Grid_to_load [Wh]'];

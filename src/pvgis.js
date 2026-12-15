@@ -28,10 +28,11 @@ export async function handlePvgis(request, ctx) {
   // Gleiche Abfrage wie weather.py
   const target = `${UPSTREAM}?lat=${q.lat}&lon=${q.lon}&startyear=${q.year}&endyear=${q.year}`
     + `&angle=${q.angle}&aspect=${q.aspect}&usehorizon=1&outputformat=json&browser=1`
-    + '&raddatabase=PVGIS-SARAH3&pvcalculation=0';
+    + '&raddatabase=PVGIS-SARAH3&pvcalculation=0&components=1';
 
   const cache = caches.default;
-  const key = new Request(`${u.origin}/api/pvgis?lat=${q.lat}&lon=${q.lon}&year=${q.year}&angle=${q.angle}&aspect=${q.aspect}`);
+  // c=1: Antwort mit Strahlungskomponenten (eigener Cache-Eintrag, ältere Einträge ohne Komponenten werden nicht genutzt)
+  const key = new Request(`${u.origin}/api/pvgis?lat=${q.lat}&lon=${q.lon}&year=${q.year}&angle=${q.angle}&aspect=${q.aspect}&c=1`);
   const hit = await cache.match(key);
   if (hit) return hit;
 
