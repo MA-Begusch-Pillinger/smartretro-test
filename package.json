@@ -4,7 +4,7 @@
   "type": "module",
   "description": "SmartRetro-Simulation clientseitig (Cloudflare Pages)",
   "scripts": {
-    "test": "node tests/parity.mjs && node tests/wetter.mjs",
+    "test": "node tests/parity.mjs && node tests/matrix.mjs && node tests/wetter.mjs",
     "fixtures": "python3 tests/make_fixtures.py",
     "test:wetter": "node tests/wetter.mjs"
   }

@@ -9,6 +9,7 @@ import { compareGrid, gridKpis } from './grid.js';
 import { aggregateDf } from './aggregate.js';
 import { exportDex } from './dex.js';
 import { isoLocal } from './time.js';
+import { runMatrix } from './matrix.js';
 
 /** Modell auf fertigen Wetterdaten rechnen (rein, ohne Netzwerk). */
 export function runModel(weather, p, year) {
@@ -50,6 +51,15 @@ export async function simulate(p, opts = {}) {
   const year = opts.year ?? SIM_YEAR;
   const weather = await getWeather(p, { ...opts, year });
   return toApiShape(runModel(weather, p, year));
+}
+
+/** Eigene Variante voll rechnen und dazu die Variantenmatrix auf denselben Wetterdaten (siehe matrix.js). */
+export async function simulateWithMatrix(p, spec, opts = {}) {
+  const year = opts.year ?? SIM_YEAR;
+  const weather = await getWeather(p, { ...opts, year });
+  const data = toApiShape(runModel(weather, p, year));
+  data.matrix = runMatrix(weather, p, year, spec);
+  return data;
 }
 
 export { buildWeather };
