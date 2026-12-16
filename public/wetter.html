@@ -5,44 +5,52 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="pictures/favicon.png">
 <link href="fonts/fonts.css" rel="stylesheet">
+<link href="css/theme.css" rel="stylesheet">
+<script src="js/theme.js"></script>
 <script defer src="js/vendor/plotly-2.35.2.min.js"></script>
 <style>
-:root{--bg:#EEF2F4;--line:#D8E1E6;--text:#17272F;--muted:#586C77;--pri:#003366;--pri-d:#021B33;--pri-s:#E8F0FA;--sun:#FF6F00;--sun-s:#FFF3E8;--good:#2E7D32;--warn:#A15C00;--bad:#B3261E;--h:60px;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--card:#fff;--soft:#F6F9FA;--bg:#EEF2F4;--line:#D8E1E6;--text:#17272F;--muted:#586C77;--pri:#003366;--pri-d:#021B33;--pri-s:#E8F0FA;--sun:#FF6F00;--sun-s:#FFF3E8;--good:#2E7D32;--warn:#A15C00;--bad:#B3261E;--h:60px;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);line-height:1.5}
-header{height:var(--h);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 1rem}
+header{height:var(--h);background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 1rem}
 header a{display:flex;align-items:center;gap:.6rem;color:var(--pri-d);font-weight:800;text-decoration:none}
 header img{height:34px}header span{margin-left:auto;color:var(--muted);font-size:.9rem}
 main{max-width:1100px;margin:0 auto;padding:1rem}
 h1{font-size:1.5rem;font-weight:800;line-height:1.25;margin-bottom:.4rem}h3{margin-bottom:.6rem}
-.pn{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}
+.pn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}
 .info{background:var(--sun-s);border-left:4px solid var(--sun);border-radius:8px;padding:.7rem 1rem;font-size:.92rem;margin-top:.6rem}
 .frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;align-items:end;margin-top:.8rem}
 label{display:block;font-weight:700;font-size:.85rem;margin-bottom:.2rem}
-input{width:100%;min-height:42px;padding:.5rem .7rem;font:inherit;border:1.5px solid var(--line);border-radius:10px}
+input{width:100%;min-height:42px;padding:.5rem .7rem;font:inherit;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:10px}
 input:focus,button:focus-visible{outline:3px solid rgba(0,51,102,.3);border-color:var(--pri)}
 .btn{min-height:42px;padding:0 1rem;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;background:var(--sun);color:#fff}.btn:hover{background:#E86400}
-.btn.s{background:#fff;color:var(--pri-d);border:1.5px solid var(--line)}.btn.s:hover{background:var(--pri-s)}
+.btn.s{background:var(--card);color:var(--pri-d);border:1.5px solid var(--line)}.btn.s:hover{background:var(--pri-s)}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:.3rem .8rem;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}.chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:.3rem .8rem;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}.chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 1rem}
 .ch{width:100%;height:420px}
 .tw{overflow-x:auto}.tw.max{max-height:520px;overflow-y:auto}
 table{border-collapse:collapse;width:100%;font-size:.86rem}#src{min-width:900px}#src td:nth-child(4){min-width:220px}
 th,td{border-bottom:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top}
-th{background:#F6F9FA;font-weight:700;position:sticky;top:0;z-index:1}
+th{background:var(--soft);font-weight:700;position:sticky;top:0;z-index:1}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sw{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
 .st{font-weight:700;white-space:nowrap}.st.ok{color:var(--good)}.st.warn{color:var(--warn)}.st.err{color:var(--bad)}
-.sum{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}.sum div{background:#F6F9FA;border-radius:10px;padding:.4rem .8rem;font-size:.9rem}
+.sum{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}.sum div{background:var(--soft);border-radius:10px;padding:.4rem .8rem;font-size:.9rem}
 small{display:block;color:var(--muted);font-size:.82rem;margin-top:.4rem}
 #ov{display:flex;align-items:center;gap:.75rem;color:var(--muted)}.spin{width:28px;height:28px;border:4px solid var(--pri-s);border-top-color:var(--pri);border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 .err{color:var(--bad);font-weight:700}
 .legal{text-align:center;font-size:.85rem;padding:.75rem 0}.legal a{color:var(--muted)}
 @media(max-width:640px){main{padding:.5rem}header span{display:none}.ch{height:360px}}
+/* Dunkler Modus */
+[data-theme=dark]{--card:#17242E;--soft:#1D2C37;--bg:#0F1A22;--line:#2C3E4A;--text:#E3EAEE;--muted:#9DB0BA;--pri:#2F6FB0;--pri-d:#D3E3F3;--pri-s:#1E3550;--sun-s:#3A2614;--good:#6FCF8E;--warn:#F0B44C;--bad:#F28B82}
+[data-theme=dark] header a,[data-theme=dark] header a:not([class]){color:#fff}
+[data-theme=dark] a:not([class]){color:#8EBBE8}
+[data-theme=dark] .legal a{color:#8EBBE8}
+[data-theme=dark] input:focus,[data-theme=dark] button:focus-visible{outline-color:rgba(142,187,232,.45)}
 </style></head>
 <body>
-<header><a href="index.html"><img src="logo.png" alt="" onerror="this.remove()">SMART RETRO</a><span>Wetterdaten am Standort</span></header>
+<header><a href="index.html"><img src="logo.png" alt="" onerror="this.remove()">SMART RETRO</a><span>Wetterdaten am Standort</span><button type="button" class="thm"></button></header>
 <main>
 <div class="pn">
   <h1>Wetterdaten am Standort</h1>
@@ -121,16 +129,20 @@ function chips(el, items, cur, on) {
 }
 const agg = (r) => (S.agg[r] ??= aggregate(S.W, r));
 
+const TC = () => (window.SRTheme && SRTheme.dark()
+  ? { ink: '#E3EAEE', grid: '#2C3E4A', zero: '#4A5D68', ann: 'rgba(23,36,46,.85)', map: { '#7A5C3E': '#B08860', '#7B61A8': '#A48FD0' } }
+  : { ink: '#17272F', grid: '#E6ECEF', zero: '#C9D5DA', ann: 'rgba(255,255,255,.85)', map: {} });
 function drawChart() {
+  const C = TC(), col = (c) => C.map[c] || c;
   const g = GROUPS.find((x) => x.id === S.grp), a = agg(S.res), x = a.x;
   const T = S.res === 'h' ? 'scattergl' : 'scatter';
   const traces = [], shapes = [], ann = [];
   g.keys.forEach((k, i) => {
     const v = V[k], m = S.st[k].mean;
-    traces.push({ x, y: a.cols[k], type: T, mode: S.res === 'm' ? 'lines+markers' : 'lines', name: v.name, line: { color: v.color, width: S.res === 'h' ? 1 : 2 } });
-    shapes.push({ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: m, y1: m, line: { color: v.color, width: 2, dash: 'dash' } });
+    traces.push({ x, y: a.cols[k], type: T, mode: S.res === 'm' ? 'lines+markers' : 'lines', name: v.name, line: { color: col(v.color), width: S.res === 'h' ? 1 : 2 } });
+    shapes.push({ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: m, y1: m, line: { color: col(v.color), width: 2, dash: 'dash' } });
     const extra = v.kind === 'G' ? ` (= ${fmt(S.st[k].kwh, 0)} kWh/m² im Jahr)` : '';
-    ann.push({ xref: 'paper', x: 0.01, y: m, yshift: 12 + i * 2, xanchor: 'left', showarrow: false, text: `<b>Jahresmittel ${fmt(m)} ${v.unit}</b>${extra}`, font: { color: v.color, size: 13 }, bgcolor: 'rgba(255,255,255,.85)' });
+    ann.push({ xref: 'paper', x: 0.01, y: m, yshift: 12 + i * 2, xanchor: 'left', showarrow: false, text: `<b>Jahresmittel ${fmt(m)} ${v.unit}</b>${extra}`, font: { color: col(v.color), size: 13 }, bgcolor: C.ann });
   });
   if (ann.length === 2 && Math.abs(ann[0].y - ann[1].y) < 0.08 * (Math.max(...traces.flatMap((t) => t.y.filter(Number.isFinite))) - Math.min(...traces.flatMap((t) => t.y.filter(Number.isFinite))))) {
     ann[1].yshift = -14; // Beschriftungen nicht übereinander
@@ -139,9 +151,9 @@ function drawChart() {
   const unit = V[g.keys[0]].unit;
   Plotly.react('chart', traces, {
     title: { text: `${g.name}: ${{ h: 'Stundenwerte', d: 'Tagesmittel', w: 'Wochenmittel', m: 'Monatsmittel' }[S.res]} 2023`, font: { size: 16 }, x: 0.02, xanchor: 'left' },
-    font: { family: 'Montserrat,system-ui,sans-serif', color: '#17272F' }, margin: { l: 60, r: 20, t: 50, b: 60 },
+    font: { family: 'Montserrat,system-ui,sans-serif', color: C.ink }, margin: { l: 60, r: 20, t: 50, b: 60 },
     legend: { orientation: 'h', y: -0.15, traceorder: 'reversed' }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-    xaxis: { type: 'date', gridcolor: '#E6ECEF', tickformat: S.res === 'm' ? '%b' : '%d.%m.' }, yaxis: { title: unit, gridcolor: '#E6ECEF', zerolinecolor: '#C9D5DA' },
+    xaxis: { type: 'date', gridcolor: C.grid, tickformat: S.res === 'm' ? '%b' : '%d.%m.' }, yaxis: { title: unit, gridcolor: C.grid, zerolinecolor: C.zero },
     shapes, annotations: ann, hovermode: 'x unified',
   }, { responsive: true, displaylogo: false });
   $('#chNote').textContent = 'Gestrichelte Linie = Jahresmittel aller 8.760 Stunden. Strahlung: Mittel über Tag und Nacht. '
@@ -188,6 +200,7 @@ async function load(e) {
   } finally { $('#ov').hidden = true; }
 }
 
+document.addEventListener('sr-theme', () => { if (document.querySelector('#chart.js-plotly-plot')) drawChart(); });
 chips($('#grp'), GROUPS.map((g) => [g.id, g.name]), S.grp, (id) => { S.grp = id; drawChart(); });
 chips($('#resC'), Object.entries(RES), S.res, (id) => { S.res = id; drawChart(); });
 chips($('#resT'), Object.entries(RES), S.resT, (id) => { S.resT = id; drawTable(); });

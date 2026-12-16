@@ -3,16 +3,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMART RETRO – Ihr Energieprojekt</title>
 <link href="fonts/fonts.css" rel="stylesheet">
+<link href="css/theme.css" rel="stylesheet">
+<script src="js/theme.js"></script>
 <script defer src="js/vendor/plotly-2.35.2.min.js"></script>
 <style>
-:root{--bg:#EEF2F4;--line:#D8E1E6;--text:#17272F;--muted:#586C77;--pri:#003366;--pri-d:#021B33;--pri-s:#E8F0FA;--sun:#FF6F00;--sun-s:#FFF3E8;--good:#2E8B57;--h:60px;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--card:#fff;--soft:#F6F9FA;--ink:#17272F;--bg:#EEF2F4;--line:#D8E1E6;--text:#17272F;--muted:#586C77;--pri:#003366;--pri-d:#021B33;--pri-s:#E8F0FA;--sun:#FF6F00;--sun-s:#FFF3E8;--good:#2E8B57;--h:60px;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
-header{height:var(--h);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 1rem}
+header{height:var(--h);background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 1rem}
 header a{display:flex;align-items:center;gap:.6rem;color:var(--pri-d);font-weight:800;text-decoration:none}
 header img{height:34px}header span{margin-left:auto;color:var(--muted);font-size:.9rem}
 main{max-width:720px;margin:0 auto;padding:1rem}
-.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;height:min(760px,calc(100vh - var(--h) - 2rem));height:min(760px,calc(100dvh - var(--h) - 2rem));min-height:480px;overflow:hidden}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;height:min(760px,calc(100vh - var(--h) - 2rem));height:min(760px,calc(100dvh - var(--h) - 2rem));min-height:480px;overflow:hidden}
 .prog{padding:1rem 1.25rem .8rem;border-bottom:1px solid var(--line)}
 .prog div:first-child{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:.5rem}
 .bar{height:6px;background:var(--pri-s);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
@@ -23,34 +25,34 @@ h2{font-size:1.4rem;line-height:1.25;font-weight:800;margin-bottom:.6rem}
 .f{margin-bottom:1.1rem}
 label,.lb{display:block;font-weight:700;font-size:.95rem;margin-bottom:.35rem}
 small{display:block;color:var(--muted);font-size:.85rem;margin-top:.3rem}
-input[type=text],input[type=number],select{width:100%;min-height:46px;padding:.65rem .85rem;font:inherit;color:var(--text);background:#fff;border:1.5px solid var(--line);border-radius:10px}
+input[type=text],input[type=number],select{width:100%;min-height:46px;padding:.65rem .85rem;font:inherit;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:10px}
 input:focus,select:focus,button:focus-visible,#dial:focus-visible{outline:3px solid rgba(0,51,102,.3);border-color:var(--pri)}
-input[readonly]{background:#F3F6F7;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--pri)}
+input[readonly]{background:var(--soft);color:var(--muted)}input[type=range]{width:100%;accent-color:var(--pri)}
 .u{position:relative}.u input{padding-right:4.5rem}.u em{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-weight:600;pointer-events:none}
 .row{display:flex;gap:.5rem}
 .btn{min-height:50px;padding:0 1rem;border:1.5px solid transparent;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
 .p{background:var(--sun);color:#fff}.p:hover{background:#E86400}.p:disabled{background:#9DB0B7;cursor:not-allowed}
-.s{background:#fff;color:var(--pri-d);border-color:var(--line)}.s:hover{background:var(--pri-s)}
+.s{background:var(--card);color:var(--pri-d);border-color:var(--line)}.s:hover{background:var(--pri-s)}
 .foot{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;padding:1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .inv{visibility:hidden}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:.35rem .8rem;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:.35rem .8rem;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 #map{height:300px;border-radius:10px;border:1px solid var(--line);margin-bottom:.6rem}
 #locInfo{color:var(--good);font-weight:700;font-size:.9rem}
 .sw{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 1rem;border:1.5px solid var(--line);border-radius:10px;margin-bottom:1rem;cursor:pointer}
 .sw small{margin:0}.sw input{position:absolute;opacity:0}
 .tr{width:46px;height:26px;border-radius:99px;background:#B9C7CE;position:relative;flex:none;transition:background .2s}
-.tr:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.tr:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--card);transition:transform .2s}
 .sw input:checked+.tr{background:var(--pri)}.sw input:checked+.tr:after{transform:translateX(20px)}
 .sw input:focus-visible+.tr{outline:3px solid rgba(0,51,102,.3)}
-.pro{display:none;background:#F6F9FA;border:1px solid var(--line);border-radius:10px;padding:1rem 1rem .1rem;margin-bottom:1rem}.pro.open{display:block}
-.stp2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.stp{display:grid;grid-template-columns:52px 1fr 52px;gap:.5rem}.stp button{border:1.5px solid var(--line);background:#fff;border-radius:10px;font-size:1.5rem;font-weight:700;color:var(--pri-d);cursor:pointer}.stp input{text-align:center;font-weight:700}
-.cost .ok{color:#2E7D32;font-weight:700}.cost .bad{color:#B3261E;font-weight:700}.cost .hint{color:var(--mut,#5B6B73)}.cost button{margin-top:.4rem;border:1px solid var(--pri,#003366);background:#fff;color:var(--pri,#003366);border-radius:8px;padding:.35rem .7rem;font-weight:700;cursor:pointer}
-.cost{background:#F6F9FA;border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;margin-top:.6rem;font-size:.9rem}.cost div{display:flex;justify-content:space-between;gap:1rem}.cost b{white-space:nowrap}.cost div.sum{border-top:1px solid var(--line);margin-top:.3rem;padding-top:.3rem;font-weight:800}.cost small{margin-top:.3rem}
+.pro{display:none;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:1rem 1rem .1rem;margin-bottom:1rem}.pro.open{display:block}
+.stp2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.stp{display:grid;grid-template-columns:52px 1fr 52px;gap:.5rem}.stp button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-size:1.5rem;font-weight:700;color:var(--pri-d);cursor:pointer}.stp input{text-align:center;font-weight:700}
+.cost .ok{color:#2E7D32;font-weight:700}.cost .bad{color:#B3261E;font-weight:700}.cost .hint{color:var(--mut,#5B6B73)}.cost button{margin-top:.4rem;border:1px solid var(--pri,#003366);background:var(--card);color:var(--pri,#003366);border-radius:8px;padding:.35rem .7rem;font-weight:700;cursor:pointer}
+.cost{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;margin-top:.6rem;font-size:.9rem}.cost div{display:flex;justify-content:space-between;gap:1rem}.cost b{white-space:nowrap}.cost div.sum{border-top:1px solid var(--line);margin-top:.3rem;padding-top:.3rem;font-weight:800}.cost small{margin-top:.3rem}
 .hero{background:var(--pri);color:#fff;border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1rem}.hero p{opacity:.92}.hero .big{font-size:2rem;font-weight:800;line-height:1.2;margin:.2rem 0}
-.kpis4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;margin-bottom:1rem}.kpis4 .kpi{background:#fff;border:1px solid var(--line)}.kpis4 .kpi span{display:block;font-weight:700;font-size:.9rem}.kpis4 .kpi b{display:block;font-size:1.35rem}
+.kpis4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;margin-bottom:1rem}.kpis4 .kpi{background:var(--card);border:1px solid var(--line)}.kpis4 .kpi span{display:block;font-weight:700;font-size:.9rem}.kpis4 .kpi b{display:block;font-size:1.35rem}
 .legal{text-align:center;font-size:.85rem;padding:.75rem 0}.legal a{color:var(--muted)}
-.mapgate{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;text-align:center;padding:1.25rem;background:#F6F9FA;border-radius:10px;font-size:.92rem;color:var(--muted)}.mapgate b{display:block;color:var(--text);font-size:1rem;margin-bottom:.25rem}
+.mapgate{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;text-align:center;padding:1.25rem;background:var(--soft);border-radius:10px;font-size:.92rem;color:var(--muted)}.mapgate b{display:block;color:var(--text);font-size:1rem;margin-bottom:.25rem}
 #kwp.warn{background:#FDECEA;color:#B3261E}
 .chipbox{background:var(--pri-s);color:var(--pri-d);border-radius:10px;padding:.6rem .9rem;font-weight:700;margin-top:.6rem}
 .dial-w{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin-bottom:1.25rem}
@@ -58,13 +60,13 @@ input[readonly]{background:#F3F6F7;color:var(--muted)}input[type=range]{width:10
 .ov{position:absolute;inset:0;background:rgba(255,255,255,.97);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;text-align:center;padding:2rem}
 .spin{width:44px;height:44px;border:4px solid var(--pri-s);border-top-color:var(--pri);border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 .rg{border:1px solid var(--line);border-radius:12px;margin-bottom:.75rem;overflow:hidden}
-.rh{display:flex;justify-content:space-between;background:#F6F9FA;padding:.55rem 1rem;font-weight:800}
+.rh{display:flex;justify-content:space-between;background:var(--soft);padding:.55rem 1rem;font-weight:800}
 .rh button{background:none;border:0;color:var(--pri);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .rr{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 1rem;border-top:1px solid var(--line);font-size:.95rem}.rr span:first-child{color:var(--muted)}.rr span:last-child{font-weight:700;text-align:right}
 #res{display:none;max-width:1000px;margin:0 auto;padding:1rem}
 .rtop{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;margin-bottom:1rem}.rtop .btn{min-height:44px}
-.pn{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.pn h3{margin-bottom:.75rem}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.75rem}.kpi{background:#F6F9FA;border-radius:12px;padding:.7rem 1rem}.kpi small{margin:0}.kpi b{font-size:1.2rem}
+.pn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.pn h3{margin-bottom:.75rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.75rem}.kpi{background:var(--soft);border-radius:12px;padding:.7rem 1rem}.kpi small{margin:0}.kpi b{font-size:1.2rem}
 .ch{width:100%;height:380px}.sec{margin:1.5rem 0 .75rem;font-size:1.25rem}
 .ta{font-size:1.1rem;line-height:1.35;margin-bottom:.25rem}.how{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
 .verdict{display:flex;gap:.9rem;align-items:center;border-radius:14px;padding:1rem 1.25rem;margin-bottom:.75rem;border:1.5px solid}.verdict i{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.7) inset}.verdict b{display:block;font-size:1.35rem;line-height:1.25}.verdict span{font-size:.95rem}
@@ -75,15 +77,15 @@ input[readonly]{background:#F3F6F7;color:var(--muted)}input[type=range]{width:10
 .scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem;margin-top:.5rem}.sc{border:1.5px solid var(--line);border-radius:12px;padding:.7rem .9rem}.sc.on{border-color:var(--pri);background:var(--pri-s)}.sc b{display:block}.sc .n{font-size:1.25rem;font-weight:800;margin-top:.3rem}.sc small{margin:0}
 details.more{margin-top:1rem}details.more>summary,#more>summary,#fach>summary{padding:.3rem 0}
 #heatK b{font-size:1.05rem}#finPro .stp2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.gl{font-size:.85rem;color:var(--muted);margin:-.25rem 0 1rem}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 1rem}.g2 .ch{height:340px}.tb{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.75rem}.tb th,.tb td{padding:.45rem .5rem;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left}.tb thead th{color:var(--muted);font-weight:700;white-space:normal}.tbw{overflow-x:auto}.tb tr.on td{font-weight:800}.tb input{width:5.2rem;min-height:36px;padding:.3rem .4rem;text-align:right}.src{font-size:.85rem;color:var(--muted);margin-top:.6rem}.src li{margin:.2rem 0 .2rem 1.1rem}.src a{color:var(--pri)}summary{cursor:pointer;font-weight:700}
-.ls{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:#F6F8FB;margin-left:.75rem}.ls button{border:0;background:none;font:inherit;font-size:.8rem;font-weight:700;padding:.35rem .75rem;border-radius:99px;cursor:pointer;color:var(--muted)}.ls button[aria-pressed=true]{background:var(--pri);color:#fff}
+.ls{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--soft);margin-left:.75rem}.ls button{border:0;background:none;font:inherit;font-size:.8rem;font-weight:700;padding:.35rem .75rem;border-radius:99px;cursor:pointer;color:var(--muted)}.ls button[aria-pressed=true]{background:var(--pri);color:#fff}
 /* Einheitliche Zahlenfelder: große −/+ Knöpfe, keine Browser-Pfeile */
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23021B33' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .95rem center/14px 9px}
+select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;cursor:pointer;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23021B33' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .95rem center/14px 9px}
 .num{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:.5rem}
-.num>button{min-height:46px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:1.6rem;font-weight:700;line-height:1;color:var(--pri-d);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.num>button{min-height:46px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font:inherit;font-size:1.6rem;font-weight:700;line-height:1;color:var(--pri-d);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .num>button:hover{background:var(--pri-s)}.num>button:active{background:var(--pri);border-color:var(--pri);color:#fff}
-.num .u{display:flex;align-items:center;min-height:46px;background:#fff;border:1.5px solid var(--line);border-radius:10px}
+.num .u{display:flex;align-items:center;min-height:46px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
 .num .u:focus-within{outline:3px solid rgba(0,51,102,.3);border-color:var(--pri)}
 .num .u input{flex:1 1 0;min-width:0;min-height:0;border:0;outline:0;background:none;padding:.6rem .3rem .6rem .5rem;text-align:right;font-weight:700}
 .num .u em{position:static;transform:none;flex:1 1 0;min-width:0;padding-right:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -93,7 +95,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;cursor:point
 .clk-w{display:flex;flex-direction:column;align-items:center;gap:.5rem}
 #clk{width:min(100%,300px);height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #clk .hd{cursor:grab}#clk .hd:focus{outline:none}#clk .hd:focus-visible circle{stroke-width:5}
-.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1rem;font-size:.85rem;color:var(--muted)}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+.lg i.lg-n{background:var(--night,#1F3A5F)}.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1rem;font-size:.85rem;color:var(--muted)}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
 /* PV-Modul 3D */
 .pv3d{position:relative;width:min(100%,360px);height:270px;perspective:820px;perspective-origin:50% 30%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:14px;background:linear-gradient(#E4EEF6,#F6F9FA 55%);overflow:hidden}
 .pv3d:focus-visible{outline:3px solid rgba(0,51,102,.3)}
@@ -108,9 +110,33 @@ select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;cursor:point
 .w3 .bk{transform:rotateY(180deg);background:#E9EDEF}.w3 .bk:after{content:"";position:absolute;left:50%;top:18%;width:18px;height:10px;margin-left:-9px;background:#2A2F33;border-radius:2px}
 .w3 .leg{position:absolute;width:4px;background:#8E9BA3;transform-origin:50% 100%;transform:rotateX(-90deg)}
 @media(max-width:640px){.ls{margin-left:auto}main{padding:0}.card{border-radius:0;border-width:1px 0;height:calc(100vh - var(--h));height:calc(100dvh - var(--h));min-height:0}#map{height:240px}header span{display:none}.ch{height:340px}}
+
+/* Dunkler Modus */
+[data-theme=dark]{--night:#5B86C2;--card:#17242E;--soft:#1D2C37;--ink:#E3EAEE;--bg:#0F1A22;--line:#2C3E4A;--text:#E3EAEE;--muted:#9DB0BA;--pri:#2F6FB0;--pri-d:#D3E3F3;--pri-s:#1E3550;--sun-s:#3A2614;--good:#5CC08A}
+[data-theme=dark] header a,[data-theme=dark] header a:not([class]){color:#fff}
+[data-theme=dark] a:not([class]){color:#8EBBE8}
+[data-theme=dark] .rh button,[data-theme=dark] .src a,[data-theme=dark] .legal a,[data-theme=dark] .cost button{color:#8EBBE8}
+[data-theme=dark] .cost button{border-color:#8EBBE8;background:transparent}
+[data-theme=dark] .cost .ok{color:#6FCF8E}[data-theme=dark] .cost .bad{color:#F28B82}
+[data-theme=dark] .p:disabled{background:#3A4C57;color:#9DB0BA}
+[data-theme=dark] .tr{background:#4A5D68}
+[data-theme=dark] .ov{background:rgba(15,26,34,.97)}
+[data-theme=dark] #kwp.warn{background:#4A1D1A;color:#F28B82}
+[data-theme=dark] .v-g{background:#16362A}[data-theme=dark] .v-y{background:#3A3015}[data-theme=dark] .v-r{background:#3D1D1B}
+[data-theme=dark] .verdict i{box-shadow:0 0 0 5px rgba(0,0,0,.25) inset}
+[data-theme=dark] .warn{background:#3A3015}
+[data-theme=dark] .chip.on,[data-theme=dark] .sw input:checked+.tr{background:var(--pri);border-color:var(--pri)}
+[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%23D3E3F3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+[data-theme=dark] input:focus,[data-theme=dark] select:focus,[data-theme=dark] button:focus-visible,[data-theme=dark] .num .u:focus-within{outline-color:rgba(142,187,232,.45)}
+[data-theme=dark] .pv3d{background:linear-gradient(#1E3242,#17242E 55%)}
+[data-theme=dark] .w3 .sh{background:rgba(0,0,0,.35)}
+[data-theme=dark] .w3 .bk{background:#56636B}
+[data-theme=dark] #dial circle[fill="#fff"]{fill:var(--card);stroke:#3B5160}
+[data-theme=dark] #dial g[fill="#17272F"]{fill:var(--text)}
+[data-theme=dark] #map .gm-style{color-scheme:light}
 </style></head>
 <body>
-<header><a href="index.html"><img src="logo.png" alt="" onerror="this.remove()">SMART RETRO</a><span>Ihr Energieprojekt planen</span><div class="ls" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></header>
+<header><a href="index.html"><img src="logo.png" alt="" onerror="this.remove()">SMART RETRO</a><span>Ihr Energieprojekt planen</span><div class="ls" role="group" aria-label="Sprache / Language"><button type="button" data-l="de" aria-pressed="true">DE</button><button type="button" data-l="en" aria-pressed="false">EN</button></div><button type="button" class="thm"></button></header>
 
 <main id="wiz"><div class="card">
 <div class="prog"><div><span id="pt"></span><span id="pn"></span></div><div class="bar"><i id="pb"></i></div></div>
@@ -162,7 +188,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;cursor:point
 <div class="pro" id="proTBox">
 <div class="f" id="clkBox"><span class="lb">Heizzeiten der Wärmepumpe</span><div class="clk-w">
 <svg id="clk" viewBox="0 0 300 300" aria-label="Heizzeiten-Uhr"><g id="cSeg"></g><g id="cTxt"></g><g id="cHd"></g></svg>
-<div class="lg"><span><i style="background:#FF6F00"></i>Wärmepumpe darf heizen</span><span><i style="background:#1F3A5F"></i>Nacht (abgesenkte Temperatur)</span></div></div>
+<div class="lg"><span><i style="background:#FF6F00"></i>Wärmepumpe darf heizen</span><span><i class="lg-n"></i>Nacht (abgesenkte Temperatur)</span></div></div>
 <input id="heat_start" type="hidden" value="0"><input id="heat_hours" type="hidden" value="24"><input id="night_start" type="hidden" value="22"><input id="night_end" type="hidden" value="6">
 <div class="chips" id="heatChips" style="justify-content:center"><button type="button" class="chip" data-hs="0" data-hh="24">Durchgehend</button><button type="button" class="chip" data-hs="9" data-hh="3">Vormittag 9–12</button><button type="button" class="chip" data-hs="10" data-hh="5">PV-Mittag 10–15</button></div><small>Ziehen Sie die Punkte an der Uhr: außen die Heizzeit, innen die Nacht. Den Wärmeverlust des ganzen Tages muss die Wärmepumpe in der Heizzeit nachliefern. Reicht ihre Leistung nicht, zeigen die Ergebnisse die fehlende Wärme.</small></div>
 <div class="f"><label for="T_night">Temperatur in der Nacht</label><div class="u"><input id="T_night" type="number" inputmode="decimal" step="0.5" value="15" min="10" max="30" required><em>°C</em></div></div>
@@ -278,6 +304,8 @@ select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;cursor:point
 
 <!-- Hinweis: API-Key in der Google Cloud Console auf eure Domain (HTTP-Referrer) beschränken! -->
 <script>
+/* Farben für Diagramme/SVG je nach Hell/Dunkel */
+const TC=()=>window.SRTheme&&SRTheme.dark()?{ink:'#E3EAEE',muted:'#9DB0BA',card:'#17242E',grid:'#2C3E4A',zero:'#4A5D68',navy:'#7FB2E5',night:'#5B86C2',day:'#6B5A2A',off:'#2C3E4A',heat:'#FF9A4D'}:{ink:'#17272F',muted:'#586C77',card:'#fff',grid:'#E6ECEF',zero:'#C9D5DA',navy:'#003366',night:'#1F3A5F',day:'#FFE7A3',off:'#E3EAEE',heat:'#C25400'};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const getVal=id=>document.getElementById(id).value,getNum=id=>parseFloat(getVal(id))||0;
 const fmt=(n,d=1)=>Number(n).toLocaleString(loc(),{maximumFractionDigits:d});
@@ -586,20 +614,21 @@ function arcSeg(h0,h1,r){const p=cpol(h0,r),b=cpol(h1,r);return`M${p[0].toFixed(
 const inWin=(h,s,n)=>((h-s+24)%24)<n;
 function clkGet(){return{s:parseInt(getVal('heat_start'))||0,h:Math.min(24,Math.max(1,parseInt(getVal('heat_hours'))||24)),ns:parseInt(getVal('night_start')),ne:parseInt(getVal('night_end'))}}
 function clkDraw(){
+  const T=TC();
   const k=clkGet(),nl=(k.ne-k.ns+24)%24;let seg='',txt='',hd='';
   for(let h=0;h<24;h++){
     const on=inWin(h,k.s,k.h),nt=inWin(h,k.ns,nl);
-    seg+=`<path d="${arcSeg(h+.04,h+.96,CK.ro)}" stroke="${on?'#FF6F00':'#E3EAEE'}" stroke-width="${CK.wo}" fill="none"/>`;
-    seg+=`<path d="${arcSeg(h+.04,h+.96,CK.ri)}" stroke="${nt?'#1F3A5F':'#FFE7A3'}" stroke-width="${CK.wi}" fill="none"/>`;
+    seg+=`<path d="${arcSeg(h+.04,h+.96,CK.ro)}" stroke="${on?'#FF6F00':T.off}" stroke-width="${CK.wo}" fill="none"/>`;
+    seg+=`<path d="${arcSeg(h+.04,h+.96,CK.ri)}" stroke="${nt?T.night:T.day}" stroke-width="${CK.wi}" fill="none"/>`;
   }
-  for(let h=0;h<24;h+=3){const p=cpol(h,67);txt+=`<text x="${p[0]}" y="${p[1]}" font-size="${h%6?12:14}" font-weight="${h%6?600:800}" fill="${h%6?'#586C77':'#17272F'}">${h}</text>`}
+  for(let h=0;h<24;h+=3){const p=cpol(h,67);txt+=`<text x="${p[0]}" y="${p[1]}" font-size="${h%6?12:14}" font-weight="${h%6?600:800}" fill="${h%6?T.muted:T.ink}">${h}</text>`}
   const e=(k.s+k.h)%24,main=k.h>=24?L('durchgehend','all day'):`${k.s}–${e}`;
-  txt+=`<text x="150" y="128" font-size="11" fill="#586C77">${L('Heizen','Heating')}</text><text x="150" y="147" font-size="${k.h>=24?13:18}" font-weight="800" fill="#C25400">${main}</text>`;
-  txt+=`<text x="150" y="167" font-size="11" fill="#586C77">${k.h>=24?'24 h':k.h+' h'}</text><text x="150" y="182" font-size="10" fill="#1F3A5F" font-weight="700">${L('Nacht','Night')} ${k.ns}–${k.ne}</text>`;
-  const H=(id,h,r,col,rad,lab)=>{const p=cpol(h,r);return`<g class="hd" data-k="${id}" tabindex="0" role="slider" aria-label="${lab}" aria-valuemin="0" aria-valuemax="23" aria-valuenow="${h%24}"><circle cx="${p[0]}" cy="${p[1]}" r="${rad}" fill="#fff" stroke="${col}" stroke-width="3.5"/><circle cx="${p[0]}" cy="${p[1]}" r="${rad*.35}" fill="${col}"/></g>`};
+  txt+=`<text x="150" y="128" font-size="11" fill="${T.muted}">${L('Heizen','Heating')}</text><text x="150" y="147" font-size="${k.h>=24?13:18}" font-weight="800" fill="${T.heat}">${main}</text>`;
+  txt+=`<text x="150" y="167" font-size="11" fill="${T.muted}">${k.h>=24?'24 h':k.h+' h'}</text><text x="150" y="182" font-size="10" fill="${T.night}" font-weight="700">${L('Nacht','Night')} ${k.ns}–${k.ne}</text>`;
+  const H=(id,h,r,col,rad,lab)=>{const p=cpol(h,r);return`<g class="hd" data-k="${id}" tabindex="0" role="slider" aria-label="${lab}" aria-valuemin="0" aria-valuemax="23" aria-valuenow="${h%24}"><circle cx="${p[0]}" cy="${p[1]}" r="${rad}" fill="${T.card}" stroke="${col}" stroke-width="3.5"/><circle cx="${p[0]}" cy="${p[1]}" r="${rad*.35}" fill="${col}"/></g>`};
   if(k.h<24)hd+=H('s',k.s,CK.ro,'#FF6F00',14,L('Heizbeginn','Heating start'))+H('e',e,CK.ro,'#FF6F00',14,L('Heizende','Heating end'));
   else hd+=H('se',k.s,CK.ro,'#FF6F00',14,L('Heizzeit','Heating time'));
-  hd+=H('ns',k.ns,CK.ri,'#1F3A5F',11,L('Beginn der Nacht','Night starts'))+H('ne',k.ne,CK.ri,'#1F3A5F',11,L('Ende der Nacht','Night ends'));
+  hd+=H('ns',k.ns,CK.ri,T.night,11,L('Beginn der Nacht','Night starts'))+H('ne',k.ne,CK.ri,T.night,11,L('Ende der Nacht','Night ends'));
   $('#cSeg').innerHTML=seg;$('#cTxt').innerHTML=txt;$('#cTxt').setAttribute('text-anchor','middle');$('#cTxt').setAttribute('dominant-baseline','central');$('#cTxt').setAttribute('font-family','inherit');
   $('#cHd').innerHTML=hd;
   $$('#heatChips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.hs===k.s&&+c.dataset.hh===k.h));
@@ -786,7 +815,7 @@ function showFin(v,m){
 }
 let FD=null;
 const SCN=()=>({low:L('Energie bleibt günstig','Energy stays cheap'),base:L('Wie bisher','As before'),high:L('Energie wird teuer','Energy gets expensive')});
-const SCC={low:'#2B8FB3',base:'#003366',high:'#FF6F00'};
+const SCC={low:'#2B8FB3',get base(){return TC().navy},high:'#FF6F00'};
 const pct=(x,d=1)=>(x>0?'+':'')+fmt(x*100,d)+' %';
 function finState(){
   if(!FS&&FIN)FS={years:FIN.FIN_PARAMS.years,rate:FIN.FIN_PARAMS.rate,degr:FIN.FIN_PARAMS.degr,om_pct:FIN.FIN_PARAMS.om_pct,repl_year:FIN.FIN_PARAMS.inv_repl_year,sc:JSON.parse(JSON.stringify(FIN.SCENARIOS))};
@@ -835,8 +864,8 @@ function renderFin(){
   // Kumulierter Cashflow (abgezinst) je Szenario
   const x=[0,...B.rows.map(r=>r.year)],tr=[];
   for(const k of ['low','base','high']){const r=R[k];tr.push({x,y:[-inp.invest,...r.rows.map(q=>q.cum_disc)],mode:'lines',name:`${N[k]}: ${r.payback_dyn!=null?fmt(r.payback_dyn,1)+' '+L('Jahre','yrs'):L('nicht amortisiert','no payback')}`,line:{color:SCC[k],width:k==='base'?3.5:2,dash:k==='base'?'solid':'dot'},hovertemplate:'%{y:,.0f} €<extra>'+N[k]+'</extra>'});
-    if(r.payback_dyn!=null)tr.push({x:[r.payback_dyn],y:[0],mode:'markers',marker:{color:SCC[k],size:11,line:{color:'#fff',width:2}},showlegend:false,hovertemplate:L('Bezahlt nach ','Paid back after ')+fmt(r.payback_dyn,1)+L(' Jahren',' years')+'<extra></extra>'})}
-  Plotly.newPlot('cfin',tr,{...lay('','€',{dtick:5,title:L('Jahre nach Kauf','Years after purchase')}),margin:{l:60,r:20,t:15,b:60},legend:{orientation:'h',y:-.25},shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:0,y1:0,line:{color:'#17272F',width:1}}],hovermode:'x unified'},CFG);
+    if(r.payback_dyn!=null)tr.push({x:[r.payback_dyn],y:[0],mode:'markers',marker:{color:SCC[k],size:11,line:{color:TC().card,width:2}},showlegend:false,hovertemplate:L('Bezahlt nach ','Paid back after ')+fmt(r.payback_dyn,1)+L(' Jahren',' years')+'<extra></extra>'})}
+  Plotly.newPlot('cfin',tr,{...lay('','€',{dtick:5,title:L('Jahre nach Kauf','Years after purchase')}),margin:{l:60,r:20,t:15,b:60},legend:{orientation:'h',y:-.25},shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:0,y1:0,line:{color:TC().ink,width:1}}],hovermode:'x unified'},CFG);
   // Szenario-Tabelle
   const ft=FD.elHeat?'':` / ${L({gas:'Gas',oil:'Öl',pellets:'Pellets',district:'Fernwärme'}[FD.fuel],{gas:'gas',oil:'oil',pellets:'pellets',district:'district heating'}[FD.fuel])}`;
   const th=[L('Szenario','Scenario'),L('Strom','Electricity')+ft.replace(' / ',' / '),L('Einspeisung','Feed-in'),L('Inflation','Inflation'),L(`Übrig nach ${J} J.`,`Left after ${J} yrs`),L('in heutiger Kaufkraft','in today\'s money'),L('Kapitalwert','Net present value'),L('Bezahlt nach (mit Zinsen)','Payback (with interest)'),L('Rendite','Return (IRR)')];
@@ -875,19 +904,19 @@ ${L('Die Raten sind unsere Ableitung aus diesen Quellen, keine amtliche Prognose
   const wfy=[FD.hh*p,FD.heatOld,0,FD.keep?0:-FD.heatOld,FD.keep?FD.after*p-FD.hh*p-(FD.keepFuel?0:FD.heatOld):(FD.after-FD.hh)*p,-FD.fe].concat(FD.unmet>0.5?[FD.unmet*p]:[]).concat([0]);
   const wfm=['relative','relative','total','relative','relative','relative'].concat(FD.unmet>0.5?['relative']:[]).concat(['total']);
   wfx[4]=wfy[4]>=0?(FD.keep?L('Mehr Netz-<br>bezug','More grid<br>power'):L('Mehr Netz-<br>bezug (WP)','More grid<br>power (HP)')):L('Weniger Netz-<br>bezug (PV)','Less grid<br>power (PV)');if(FD.keep)[wfx,wfy,wfm].forEach(a=>a.splice(3,1));let wfc=0;const wfTop=Math.max(...wfy.map((y,i)=>wfm[i]==='total'?wfc:(wfc+=y)),FD.costNow,FD.costNew)*1.15;
-  Plotly.newPlot('cwf',[{type:'waterfall',x:wfx,y:wfy,measure:wfm,text:wfy.map((y,i)=>wfm[i]==='total'?'':(y>=0?'+':'−')+eur(Math.abs(y))),textposition:'outside',connector:{line:{color:'#C9D5DA'}},increasing:{marker:{color:'#C8553D'}},decreasing:{marker:{color:'#2E8B57'}},totals:{marker:{color:'#003366'}},hovertemplate:'%{x}: %{y:,.0f} €<extra></extra>'}],{...lay('','€',{tickangle:0}),yaxis:{title:'€',gridcolor:'#E6ECEF',range:[0,wfTop]},showlegend:false,margin:{l:60,r:20,t:15,b:70}},CFG);
+  Plotly.newPlot('cwf',[{type:'waterfall',x:wfx,y:wfy,measure:wfm,text:wfy.map((y,i)=>wfm[i]==='total'?'':(y>=0?'+':'−')+eur(Math.abs(y))),textposition:'outside',connector:{line:{color:TC().zero}},increasing:{marker:{color:'#C8553D'}},decreasing:{marker:{color:'#2E8B57'}},totals:{marker:{color:TC().navy}},hovertemplate:'%{x}: %{y:,.0f} €<extra></extra>'}],{...lay('','€',{tickangle:0}),yaxis:{title:'€',gridcolor:TC().grid,range:[0,wfTop]},showlegend:false,margin:{l:60,r:20,t:15,b:70}},CFG);
   $('#tWf').textContent=FD.costNew<=FD.costNow?L(`Ihre Energiekosten sinken von ${ca(FD.costNow)} auf ${ca(FD.costNew)} im Jahr`,`Your energy costs fall from ${ca(FD.costNow)} to ${ca(FD.costNew)} per year`):L(`Ihre Energiekosten steigen von ${ca(FD.costNow)} auf ${ca(FD.costNew)} im Jahr`,`Your energy costs rise from ${ca(FD.costNow)} to ${ca(FD.costNew)} per year`);
   $('#howWf').textContent=L('So lesen Sie die Grafik: Links Ihre Kosten heute, rechts künftig. Grüne Balken senken die Kosten, rote erhöhen sie. Gerechnet für das erste Jahr mit heutigen Preisen.','How to read it: left your costs today, right in future. Green bars lower costs, red bars raise them. Calculated for the first year at today\'s prices.');
 }
 const CFG={responsive:true,displaylogo:false};
-const lay=(title,y,x={})=>({title:title?{text:title,font:{size:16},x:.02,xanchor:'left'}:undefined,font:{family:'Montserrat,system-ui,sans-serif',color:'#17272F'},margin:{l:60,r:20,t:title?50:15,b:70},legend:{orientation:'h',y:-.22},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',xaxis:Object.assign({gridcolor:'#E6ECEF'},x),yaxis:{title:y,gridcolor:'#E6ECEF',zerolinecolor:'#C9D5DA'}});
+const lay=(title,y,x={})=>({title:title?{text:title,font:{size:16},x:.02,xanchor:'left'}:undefined,font:{family:'Montserrat,system-ui,sans-serif',color:TC().ink},margin:{l:60,r:20,t:title?50:15,b:70},legend:{orientation:'h',y:-.22},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',xaxis:Object.assign({gridcolor:TC().grid},x),yaxis:{title:y,gridcolor:TC().grid,zerolinecolor:TC().zero}});
 function lines(id,title,x,rows,keys,xax){Plotly.newPlot(id,keys.map(k=>({x,y:rows.map(r=>r[k]),mode:'lines',name:lb(k)})),lay(title,'',xax),CFG)}
 function donut(id,title,labels,vals,colors){const t=vals.reduce((a,b)=>a+b,0),k=vals.map((v,i)=>v>=Math.max(1,t*.001)?i:-1).filter(i=>i>=0);labels=k.map(i=>labels[i]);vals=k.map(i=>vals[i]);colors=k.map(i=>colors[i]);Plotly.newPlot(id,[{type:'pie',hole:.55,labels,values:vals,marker:{colors},sort:false,textinfo:'percent',texttemplate:'%{percent:.0%}',hovertemplate:'%{label}: %{value:,.0f} kWh<extra></extra>'}],{...lay(title,''),annotations:[{text:fmt(t,0)+'<br>kWh',showarrow:false,font:{size:15}}],legend:{orientation:'h',y:-.1}},CFG)}
 function dayProfile(id,df,mon,title){
   const keys=['PV_AC [Wh]','W_total [Wh]','Grid_to_load [Wh]','PV_to_grid [Wh]','Storage_to_load [Wh]'],acc=keys.map(()=>Array(24).fill(0)),cnt=Array(24).fill(0);
   for(const r of df){if(+String(r.time).slice(5,7)!==mon)continue;const h=+String(r.time).slice(11,13);cnt[h]++;keys.forEach((k,i)=>acc[i][h]+=+r[k]||0)}
   const hrs=[...Array(24).keys()],y=i=>acc[i].map((v,h)=>cnt[h]?v/cnt[h]/1000:0);
-  const nm=[L('PV-Erzeugung','PV generation'),FD&&FD.keep&&!FD.elHeat?L('Verbrauch (Haushalt)','Consumption (household)'):L('Verbrauch (Haushalt + Heizung)','Consumption (household + heating)'),L('Netzbezug','Grid import'),L('Einspeisung','Feed-in'),L('Aus dem Speicher','From storage')],col=['#FF6F00','#17272F','#2B8FB3','#F2B37A','#2E8B57'];
+  const nm=[L('PV-Erzeugung','PV generation'),FD&&FD.keep&&!FD.elHeat?L('Verbrauch (Haushalt)','Consumption (household)'):L('Verbrauch (Haushalt + Heizung)','Consumption (household + heating)'),L('Netzbezug','Grid import'),L('Einspeisung','Feed-in'),L('Aus dem Speicher','From storage')],col=['#FF6F00',TC().ink,'#2B8FB3','#F2B37A','#2E8B57'];
   const tr=keys.map((k,i)=>({x:hrs,y:y(i),name:nm[i],mode:'lines',line:{color:col[i],width:i===1?3:2,shape:'spline'},fill:i===0?'tozeroy':undefined,fillcolor:i===0?'rgba(255,111,0,.15)':undefined})).filter((t,i)=>i!==4||t.y.some(v=>v>0.001));
   Plotly.newPlot(id,tr,{...lay(title,'kW',{dtick:3,ticksuffix:':00'}),hovermode:'x unified'},CFG);
 }
@@ -960,7 +989,7 @@ function renderMore(){
     const old=FD&&FD.keep,tr=[{x,y:old?qHP.map((v,i)=>v+(+qHR[i]||0)):qHP,type:'bar',name:old?L('Wärme der bisherigen Heizung (Heizung + Warmwasser)','Heat from current heating (heating + hot water)'):L('Wärme von der Wärmepumpe (Heizung + Warmwasser)','Heat from heat pump (heating + hot water)'),marker:{color:'#C8553D'}}];
     if(!old&&qHR.some(v=>v>0.5))tr.push({x,y:qHR,type:'bar',name:L('Heizstab','Electric heater'),marker:{color:'#F2B37A'}});
     if(qU.some(v=>v>0.5))tr.push({x,y:qU,type:'bar',name:L('Fehlende Wärme','Missing heat'),marker:{color:'#B3261E',pattern:{shape:'/'}}});
-    if(!old||FD.elHeat)tr.push({x,y:wHP,type:'scatter',mode:'lines+markers',name:L('Strom dafür','Electricity for it'),line:{color:'#003366'}});
+    if(!old||FD.elHeat)tr.push({x,y:wHP,type:'scatter',mode:'lines+markers',name:L('Strom dafür','Electricity for it'),line:{color:TC().navy}});
     Plotly.newPlot('ch1',tr,{...lay('','kWh'),barmode:'stack'},CFG);
   }
 }
@@ -1008,6 +1037,9 @@ function setLang(l){
   if($('#res').style.display==='block'&&lastData)showResults(lastData);
 }
 $$('.ls button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+document.addEventListener('sr-theme',()=>{clkDraw();
+  if($('#res').style.display==='block'&&lastData){showResults(lastData);
+    const T=TC();$$('#dm.js-plotly-plot,#dh.js-plotly-plot').forEach(el=>Plotly.relayout(el,{'font.color':T.ink,'xaxis.gridcolor':T.grid,'yaxis.gridcolor':T.grid,'yaxis.zerolinecolor':T.zero}))}});
 let l0=new URLSearchParams(location.search).get('lang');
 try{l0=l0||localStorage.getItem('sr_lang')}catch(e){}
 if(l0!=='de'&&l0!=='en')l0=navigator.language.toLowerCase().startsWith('de')?'de':'en';

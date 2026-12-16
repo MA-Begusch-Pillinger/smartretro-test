@@ -6,6 +6,8 @@
   <title>Impressum – Smart Retro</title>
   <link rel="icon" type="image/png" href="pictures/favicon.png">
   <link href="fonts/fonts.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+  <script src="js/theme.js"></script>
   <style>
     :root {
       --primary-blue: #003366;
@@ -58,9 +60,17 @@
       font-weight: 700;
     }
     .btn-back:hover { text-decoration: underline; }
+    /* Dunkler Modus */
+    [data-theme=dark] body { background: linear-gradient(135deg, #070F17 0%, #0F2236 100%); color: #E3EAEE; }
+    [data-theme=dark] .container { background: rgba(23, 36, 46, 0.98); }
+    [data-theme=dark] h1 { color: #D3E3F3; }
+    [data-theme=dark] h2, [data-theme=dark] .btn-back, [data-theme=dark] a { color: #8EBBE8; }
+    [data-theme=dark] p, [data-theme=dark] ul { color: #C5D1D8; }
+    [data-theme=dark] .thm { --line: #2C3E4A; color: #E3EAEE; }
   </style>
 </head>
 <body>
+  <button type="button" class="thm thm-fix"></button>
   <main class="container">
     <span class="badge">Testversion</span>
     <h1>Impressum</h1>
