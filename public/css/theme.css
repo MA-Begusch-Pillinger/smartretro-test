@@ -1,0 +1,7 @@
+/* Umschaltknopf Hell/Dunkel (alle Seiten) */
+.thm{display:inline-grid;place-items:center;flex:none;width:38px;height:38px;padding:0;border:1px solid var(--line,#D8E1E6);border-radius:50%;background:transparent;color:inherit;cursor:pointer;margin-left:.6rem}
+.thm:hover{border-color:currentColor}
+.thm:focus-visible{outline:3px solid rgba(0,80,158,.45);outline-offset:2px}
+.thm-fix{position:fixed;top:.75rem;right:.75rem;z-index:50;background:var(--thm-bg,#fff)}
+[data-theme=dark] .thm-fix{--thm-bg:#17242E}
+[data-theme=dark] img[src="logo.png"]{content:url(../logo-dark.png)}

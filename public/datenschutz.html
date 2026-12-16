@@ -6,6 +6,8 @@
   <title>Datenschutz – Smart Retro</title>
   <link rel="icon" type="image/png" href="pictures/favicon.png">
   <link href="fonts/fonts.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+  <script src="js/theme.js"></script>
   <style>
     :root {
       --primary-blue: #003366;
@@ -49,9 +51,17 @@
       font-weight: 700;
     }
     .btn-back:hover { text-decoration: underline; }
+    /* Dunkler Modus */
+    [data-theme=dark] body { background: linear-gradient(135deg, #070F17 0%, #0F2236 100%); color: #E3EAEE; }
+    [data-theme=dark] .container { background: rgba(23, 36, 46, 0.98); }
+    [data-theme=dark] h1 { color: #D3E3F3; }
+    [data-theme=dark] h2, [data-theme=dark] .btn-back, [data-theme=dark] a { color: #8EBBE8; }
+    [data-theme=dark] p, [data-theme=dark] ul { color: #C5D1D8; }
+    [data-theme=dark] .thm { --line: #2C3E4A; color: #E3EAEE; }
   </style>
 </head>
 <body>
+  <button type="button" class="thm thm-fix"></button>
   <main class="container">
     <span class="badge">Testversion</span>
     <h1>Datenschutzerklärung</h1>
@@ -70,7 +80,7 @@
       <li>Kein Konto, keine Anmeldung, kein Tracking, keine Werbung. Wir setzen keine Cookies.</li>
       <li>Die Simulation läuft vollständig in Ihrem Browser. Ihre Eingaben (Adresse, Gebäudedaten, Verbrauch, Preise) werden nicht an unseren Server übertragen und nicht von uns gespeichert.</li>
       <li>Für Karte, Wetter- und Sonnendaten werden Dienste Dritter aufgerufen. An die Wetterdienste geben wir den Standort nur gerundet weiter (auf etwa 1 km bzw. 100 m). Was genau übertragen wird, steht unten.</li>
-      <li>In Ihrem Browser speichern wir nur Ihre Sprachwahl und die abgerufenen Wetterdaten (Punkt 7). Beides verlässt Ihr Gerät nicht.</li>
+      <li>In Ihrem Browser speichern wir nur Ihre Sprach- und Darstellungswahl und die abgerufenen Wetterdaten (Punkt 7). Beides verlässt Ihr Gerät nicht.</li>
     </ul>
 
     <h2>3. Hosting (Cloudflare)</h2>
@@ -87,7 +97,7 @@
 
     <h2>7. Speicherung in Ihrem Browser</h2>
     <ul>
-      <li><b>Sprachwahl</b> (DE/EN) im lokalen Speicher, bis Sie sie löschen.</li>
+      <li><b>Sprachwahl</b> (DE/EN) und <b>Darstellung</b> (hell/dunkel) im lokalen Speicher, bis Sie sie löschen.</li>
       <li><b>Wetter- und Sonnendaten</b> im Browser-Cache, damit sie nicht bei jeder Simulation neu abgerufen werden. Gespeichert werden die Antworten von Open-Meteo und PVGIS mit den gerundeten Koordinaten, Neigung und Ausrichtung. Einträge werden nach 90 Tagen neu geladen. Es bleiben höchstens die 64 neuesten Einträge, ältere werden automatisch gelöscht.</li>
     </ul>
     <p>Diese Daten werden nicht an uns übertragen. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich und braucht daher keine Einwilligung (§ 165 Abs. 3 TKG 2021). Sie können sie jederzeit über die Browsereinstellungen löschen („Websitedaten löschen“).</p>
