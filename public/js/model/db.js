@@ -77,7 +77,7 @@ const scaledAir = (base, kw, baseKw, price_eur) => {
   return { ...base, kw, price_eur, Qmax65_pts: base.Qmax65_pts.map((q) => q * s), Qmax35_pts: base.Qmax35_pts.map((q) => q * s),
     Qmin35_pts: base.Qmin35_pts.map((q) => q * s), P_cp: base.P_cp * s };
 };
-// Richtpreise Gerät brutto (Annahme)
+// Richtpreise nur Gerät brutto (Luft/Wasser 8–12 kW laut verhandelt.at 8.000–13.000 €); Einbau siehe HP_INSTALL
 Object.assign(HEATPUMPS, {
   air_6k: scaledAir(AIR_08, 6, 8.4, 10000), air_8k: { ...AIR_08, kw: 8, price_eur: 11500 },
   air_10k: scaledAir(AIR_13, 10, 12.9, 13000), air_13k: { ...AIR_13, kw: 13, price_eur: 14500 },
@@ -85,20 +85,40 @@ Object.assign(HEATPUMPS, {
 });
 
 // Lade-/Entladeleistung 0,3 C, mindestens 3 kW (wie database_storage.py). Richtpreis inkl. Einbau: 1.500 € + 550 €/kWh
-// (10 kWh = 7.000 € wie bisher).
+// (Markt 12/2026: 700–1.000 €/kWh installiert, stromliste.at; 10 kWh = 7.000 € liegt am unteren Ende).
 // Wirkungsgrad je Richtung 95 % (Round-Trip ca. 90 %), Selbstentladung 2 %/Monat, Eigenverbrauch Elektronik 10 W (wie database_storage.py).
 const SELF_DISCHARGE = 2.0 / 730 / 100, STANDBY_W = 10.0;
 const bat = (cap) => { const pw = Math.max(3000, 0.3 * cap); return { storage_capacity: cap, eta_charge: 0.95, eta_discharge: 0.95, self_discharge_rate: SELF_DISCHARGE, P_standby: cap ? STANDBY_W : 0.0, max_charge_power: pw, max_discharge_power: pw, price_eur: cap ? 1500 + 0.55 * cap : 0, kwh: cap / 1000 }; };
 export const BATTERIES = { no_storage: bat(0), storage_5k: bat(5000), storage_7_5k: bat(7500), default_storage: bat(10000), storage_15k: bat(15000) };
 
-// Montage & Material der PV-Anlage (Unterkonstruktion, Kabel, Elektriker), Richtwert brutto.
-export const PV_INSTALL = { base_eur: 1500, per_module_eur: 150 };
+// Montage & Material der PV-Anlage (Unterkonstruktion, Kabel, Elektriker), Richtwert brutto (Stand 12/2026).
+// Ergibt mit Modulen und Wechselrichter ca. 1.500 €/kWp bei 10 kWp, 1.600 €/kWp bei 8 kWp, 1.300 €/kWp bei 16 kWp.
+// Quellen: solar-mate.at (271 Angebote 2026: 8 kWp 1.580, 11 kWp 1.255, 16,5 kWp 1.020 €/kWp netto), infina.at (1.000–1.800 €/kWp).
+export const PV_INSTALL = { base_eur: 4000, per_module_eur: 200 };
+// Einbau der Wärmepumpe zusätzlich zum Gerätepreis: Hydraulik, Puffer-/Warmwasserspeicher, Elektrik, Demontage alte Heizung,
+// Inbetriebnahme. Richtwert brutto. Quelle: verhandelt.at (Steiermark 9/2026): Luft/Wasser komplett 18.000–28.000 €, Gerät 8–12 kW 8.000–13.000 €.
+export const HP_INSTALL = { eur: 9000 };
 // Flächenkollektor (Sole-WP): spez. Entzugsleistung 25 W/m² (feuchter Lehm, VDI 4640: 10–35 W/m²), 25 €/m² inkl. Erdarbeiten
 // (Anbieter 15–25 €/m², ADAC 3.000–10.000 € je Kollektor; Quelle 42watt.de, Stand 2026). Nur Kosten, fließt nicht in die Simulation ein.
 export const GROUND_COLLECTOR = { W_per_m2: 25, eur_per_m2: 25 };
 // Finanz-Standardwerte (Richtwerte, im Rechner änderbar).
+// Stand 12/2026, brutto, Arbeitspreis ohne Grundgebühr. Quellen:
+//   Strom: E-Control (3.500 kWh: 846–1.062 €/a inkl. Grundgebühr, ORF 11/2026), Eurostat H1/2026 32,6 ct → 30 ct.
+//   Einspeisung: OeMAG-Marktpreis PV 2026 Jan–Nov Ø 8,9 ct, Sommer 5,7–6,8 ct → 7 ct.
+//   Gas: Eurostat H1/2026 12,4 ct, Biomasse-Verband 15,4 ct, +16 % ggü. Vorjahr (Energiepreisindex 10/2026) → 14 ct.
+//   Heizöl: 1,61 €/l (EU Oil Bulletin 7.12.2026) bei 10 kWh/l → 16 ct. Pellets: 451 €/t lose (heizpellets24, 15.12.2026)
+//   bei 4,8 kWh/kg + Einblaspauschale → 9,5 ct. Fernwärme: Graz Höchstpreis 12,7 ct (Preisbehörde, seit 1.10.2024),
+//   Fernwärme +6,5 % ggü. Vorjahr → 13 ct.
+//   Gas-Grundgebühr (Energie-Grundpauschale ca. 57 €/a, Beispieltarif Steiermark 2026, + Netz-/Messentgelt): Richtwert 150 €/a,
+//   entfällt nur, wenn die Gasheizung ganz wegfällt.
 export const FIN_DEFAULTS = {
-  price_ct_kwh: 39.2, feed_in_ct_kwh: 7,
+  price_ct_kwh: 30, feed_in_ct_kwh: 7, gas_fixed_eur: 150,
   // Heutige Heizung: Brennstoffpreis brutto (Richtwert) und Jahresnutzungsgrad der alten Heizung
-  fuels: { gas: { ct: 12, eta: 0.9 }, oil: { ct: 11, eta: 0.85 }, pellets: { ct: 7, eta: 0.85 }, district: { ct: 13, eta: 1.0 } }, // Fernwärme: Arbeitspreis-Richtwert (ungeprüft), Übergabestation ohne Verluste
+  fuels: { gas: { ct: 14, eta: 0.9 }, oil: { ct: 16, eta: 0.85 }, pellets: { ct: 9.5, eta: 0.85 }, district: { ct: 13, eta: 1.0 } }, // Fernwärme: Übergabestation ohne Verluste
 };
+// Förderung (Stand 12/2026). Bund „Kesseltausch“: 5.000 € je Wärmepumpe, wenn sie Öl, Gas, Kohle oder eine Stromheizung
+// ersetzt (Registrierung bis 31.12.2026, ab 4.1.2027 gleiche Beträge angekündigt; Energieberatung, Vorlauf ≤ 55 °C, GWP ≤ 750,
+// Luft-WP mit GWP 150–750 −20 %, Fernwärme hat Vorrang). +5.000 € nur bei Tiefenbohrung/Brunnen (nicht Flächenkollektor).
+// PV/Speicher: EAG-Calls 2026 beendet, Sätze 2027 per Verordnung im Jänner 2027 → noch nicht vorbelegt.
+// Land Steiermark: fossil → WP derzeit nicht gefördert. Quellen: verbund.com (Wärmepumpe-/PV-Förderung, 12/2026), steiermark.biz.
+export const SUBSIDY = { boiler_swap_eur: 5000, boiler_swap_from: ['gas', 'oil', 'direct'] };
