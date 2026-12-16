@@ -75,7 +75,7 @@ input[readonly]{background:var(--soft);color:var(--muted)}input[type=range]{widt
 .rg{border:1px solid var(--line);border-radius:12px;margin-bottom:.75rem;overflow:hidden}
 .rh{display:flex;justify-content:space-between;background:var(--soft);padding:.55rem 1rem;font-weight:800}
 .rh button{background:none;border:0;color:var(--pri);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
-.rr{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 1rem;border-top:1px solid var(--line);font-size:.95rem}.rr span:first-child{color:var(--muted)}.rr span:last-child{font-weight:700;text-align:right}
+.rr{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 1rem;border-top:1px solid var(--line);font-size:.95rem}.rr span:first-child{color:var(--muted)}.rr span:last-child{white-space:nowrap;font-weight:700;text-align:right}
 #res{display:none;max-width:1000px;margin:0 auto;padding:1rem}
 .rtop{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;margin-bottom:1rem}.rtop .btn{min-height:44px}
 .pn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.pn h3{margin-bottom:.75rem}
@@ -957,8 +957,14 @@ ${L('Die Raten sind unsere Ableitung aus diesen Quellen, keine amtliche Prognose
   $('#howWf').textContent=L('So lesen Sie die Grafik: Links Ihre Kosten heute, rechts künftig. Grüne Balken senken die Kosten, rote erhöhen sie. Gerechnet für das erste Jahr mit heutigen Preisen.','How to read it: left your costs today, right in future. Green bars lower costs, red bars raise them. Calculated for the first year at today\'s prices.');
 }
 const CFG={responsive:true,displaylogo:false};
-const lay=(title,y,x={})=>({title:title?{text:title,font:{size:16},x:.02,xanchor:'left'}:undefined,font:{family:'Montserrat,system-ui,sans-serif',color:TC().ink},margin:{l:60,r:20,t:title?50:15,b:70},legend:{orientation:'h',y:-.22},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',xaxis:Object.assign({gridcolor:TC().grid},x),yaxis:{title:y,gridcolor:TC().grid,zerolinecolor:TC().zero}});
-function lines(id,title,x,rows,keys,xax){Plotly.newPlot(id,keys.map(k=>({x,y:rows.map(r=>r[k]),mode:'lines',name:lb(k)})),lay(title,'',xax),CFG)}
+// Diagrammtitel auf schmalen Bildschirmen umbrechen (Plotly bricht nicht selbst um).
+const wrapT=(t,n)=>{if(!t||innerWidth>=600)return t;const out=[];let cur='';for(const w of t.split(' ')){if(cur&&(cur+' '+w).length>n){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}out.push(cur);return out.join('<br>')};
+const lay=(title,y,x={})=>{const tt=wrapT(title,30),nl=tt?tt.split('<br>').length:0;return{title:tt?{text:tt,font:{size:16},x:.02,xanchor:'left',yref:'container',y:1,yanchor:'top',pad:{t:14}}:undefined,font:{family:'Montserrat,system-ui,sans-serif',color:TC().ink},margin:{l:60,r:20,t:tt?28+20*nl:15,b:70},legend:{orientation:'h',y:-.22},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',xaxis:Object.assign({gridcolor:TC().grid},x),yaxis:{title:y,gridcolor:TC().grid,zerolinecolor:TC().zero}}};
+function lines(id,title,x,rows,keys,xax,o={}){Plotly.newPlot(id,keys.map((k,i)=>({x,y:rows.map(r=>o.f?o.f*(+r[k]||0):r[k]),mode:'lines',name:lb(k),line:o.col?{color:o.col[i],width:1}:undefined})),(l=>(o.tAdd&&(l.margin.t+=o.tAdd),l))({...lay(title,o.y||'',xax),...(o.lay||{})}),CFG)}
+// Datumsachse nur mit Monatsnamen: Die Simulation läuft im Wetter-Referenzjahr (REF_YEAR), die Jahreszahl wäre für Laien irreführend.
+// Zeitachse in Ortszeit (Wanduhr) aus dem ISO-String, unabhängig von der Zeitzone des Browsers.
+const wall=df=>df.map(r=>String(r.time).slice(0,16).replace('T',' '));
+const monAx=(x)=>{const y=x[0].slice(0,4),v=[...Array(12).keys()].map(i=>`${y}-${String(i+1).padStart(2,'0')}-01`);return{type:'date',tickvals:v,ticktext:v.map((_,i)=>new Date(2026,i,15).toLocaleDateString(loc(),{month:'short'})),hoverformat:'%d.%m. %H:00'}};
 function donut(id,title,labels,vals,colors){const t=vals.reduce((a,b)=>a+b,0),k=vals.map((v,i)=>v>=Math.max(1,t*.001)?i:-1).filter(i=>i>=0);labels=k.map(i=>labels[i]);vals=k.map(i=>vals[i]);colors=k.map(i=>colors[i]);Plotly.newPlot(id,[{type:'pie',hole:.55,labels,values:vals,marker:{colors},sort:false,textinfo:'percent',texttemplate:'%{percent:.0%}',hovertemplate:'%{label}: %{value:,.0f} kWh<extra></extra>'}],{...lay(title,''),annotations:[{text:fmt(t,0)+'<br>kWh',showarrow:false,font:{size:15}}],legend:{orientation:'h',y:-.1}},CFG)}
 function dayProfile(id,df,mon,title){
   const keys=['PV_AC [Wh]','W_total [Wh]','Grid_to_load [Wh]','PV_to_grid [Wh]','Storage_to_load [Wh]'],acc=keys.map(()=>Array(24).fill(0)),cnt=Array(24).fill(0);
@@ -1034,7 +1040,7 @@ function renderMore(){
   if(m&&m.length){
     const x=m.map(r=>new Date(`${r.month}-15`).toLocaleDateString(loc(),{month:'short'})),g=k=>m.map(r=>r[k]);
     const qHP=m.map(r=>(+r['Q_heat_HP [kWh]']||0)+(+r['Q_DHW [kWh]']||0)),qHR=g('Q_heat_HR [kWh]'),qU=m.map(r=>(+r['Q_heat_unmet [kWh]']||0)+(+r['Q_DHW_unmet [kWh]']||0)),wHP=m.map(r=>(+r['W_heat_HP [kWh]']||0)+(+r['W_DHW [kWh]']||0)+(+r['W_cp_h [kWh]']||0)+(+r['W_heat_HR [kWh]']||0));
-    const old=FD&&FD.keep,tr=[{x,y:old?qHP.map((v,i)=>v+(+qHR[i]||0)):qHP,type:'bar',name:old?L('Wärme der bisherigen Heizung (Heizung + Warmwasser)','Heat from current heating (heating + hot water)'):L('Wärme von der Wärmepumpe (Heizung + Warmwasser)','Heat from heat pump (heating + hot water)'),marker:{color:'#C8553D'}}];
+    const old=FD&&FD.keep,tr=[{x,y:old?qHP.map((v,i)=>v+(+qHR[i]||0)):qHP,type:'bar',name:old?L('Wärme für Heizen und Warmwasser','Heat for space and water'):L('Wärme für Heizen und Warmwasser','Heat for space and water'),marker:{color:TC().heat}}];
     if(!old&&qHR.some(v=>v>0.5))tr.push({x,y:qHR,type:'bar',name:L('Heizstab','Electric heater'),marker:{color:'#F2B37A'}});
     if(qU.some(v=>v>0.5))tr.push({x,y:qU,type:'bar',name:L('Fehlende Wärme','Missing heat'),marker:{color:'#B3261E',pattern:{shape:'/'}}});
     if(!old||FD.elHeat)tr.push({x,y:wHP,type:'scatter',mode:'lines+markers',name:L('Strom dafür','Electricity for it'),line:{color:TC().navy}});
@@ -1045,12 +1051,13 @@ $('#more').ontoggle=e=>{if(e.target.open)renderMore()};
 function renderFach(){
   if(fachDone||!lastData)return;fachDone=true;
   const {df,df_monthly_agg:m}=lastData;
-  if(Array.isArray(df)&&df.length)lines('cf',L('Wichtige Energieflüsse im Jahresverlauf','Key energy flows over the year'),df.map(r=>new Date(r.time)),df,Object.keys(LB).filter(k=>k.endsWith('[Wh]')&&k in df[0]),{type:'date'});
+  if(Array.isArray(df)&&df.length){const x=wall(df),ks=Object.keys(LB).filter(k=>k.endsWith('[Wh]')&&k in df[0]),C={'Grid_to_load [Wh]':'#2B8FB3','PV_to_grid [Wh]':'#FF6F00','PV_to_load [Wh]':'#2E8B57','PV_to_storage [Wh]':'#F2B37A','Storage_to_load [Wh]':TC().navy};
+    lines('cf',L('Wichtige Energieflüsse im Jahresverlauf','Key energy flows over the year'),x,df,ks,monAx(x),{f:.001,y:'kW',tAdd:18,col:ks.map(k=>C[k]||TC().muted),lay:{annotations:[{text:L(`Wetter des Referenzjahrs ${x[0].slice(0,4)}`,`Weather of reference year ${x[0].slice(0,4)}`),xref:'paper',yref:'paper',x:0,y:1.02,xanchor:'left',yanchor:'bottom',showarrow:false,font:{size:12,color:TC().muted}}]}});}
   if(m&&m.length){
     const x=m.map(r=>new Date(`${r.month}-15`).toLocaleDateString(loc(),{month:'short'})),g=k=>m.map(r=>r[k]);
     Plotly.newPlot('c1',[{x,y:g('PV_to_grid [kWh]'),type:'bar',name:lb('PV_to_grid [kWh]'),marker:{color:'#FF6F00'}},{x,y:g('PV_to_load [kWh]'),type:'bar',name:lb('PV_to_load [kWh]'),marker:{color:'#2E8B57'}}],{...lay(L('Monatliche PV-Energieflüsse','Monthly PV energy flows'),'kWh'),barmode:'group'},CFG);
     const sG=k=>g(k).reduce((a,b)=>a+(+b||0),0),dev=sG('GTI_openmeteo [kWh/m²]')/sG('GTI [kWh/m²]')*100-100;
-    Plotly.newPlot('c2',[{x,y:g('GTI [kWh/m²]'),type:'bar',name:L('Einstrahlung PVGIS (Berechnung)','Irradiance PVGIS (used)'),marker:{color:'#FF6F00'}},{x,y:g('GTI_openmeteo [kWh/m²]'),type:'bar',name:L('Einstrahlung Open-Meteo (Vergleich)','Irradiance Open-Meteo (comparison)'),marker:{color:'#F2B37A'}},{x,y:g('T_2m_pvgis [°C]'),type:'scatter',mode:'lines+markers',name:L('Temperatur PVGIS','Temperature PVGIS'),yaxis:'y2',line:{color:'#C8553D'}},{x,y:g('T_2m [°C]'),type:'scatter',mode:'lines+markers',name:L('Temperatur Open-Meteo','Temperature Open-Meteo'),yaxis:'y2',line:{color:'#2B8FB3',dash:'dot'}}],{...lay(L(`Wettervergleich 2023: Einstrahlung auf Modulebene (Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % ggü. PVGIS)`,`Weather comparison 2023: plane-of-array irradiance (Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % vs. PVGIS)`),'kWh/m²'),barmode:'group',yaxis2:{title:'°C',overlaying:'y',side:'right',showgrid:false}},CFG);
+    Plotly.newPlot('c2',[{x,y:g('GTI [kWh/m²]'),type:'bar',name:L('Einstrahlung PVGIS (Berechnung)','Irradiance PVGIS (used)'),marker:{color:'#FF6F00'}},{x,y:g('GTI_openmeteo [kWh/m²]'),type:'bar',name:L('Einstrahlung Open-Meteo (Vergleich)','Irradiance Open-Meteo (comparison)'),marker:{color:'#F2B37A'}},{x,y:g('T_2m_pvgis [°C]'),type:'scatter',mode:'lines+markers',name:L('Temperatur PVGIS','Temperature PVGIS'),yaxis:'y2',line:{color:'#C8553D'}},{x,y:g('T_2m [°C]'),type:'scatter',mode:'lines+markers',name:L('Temperatur Open-Meteo','Temperature Open-Meteo'),yaxis:'y2',line:{color:'#2B8FB3',dash:'dot'}}],(o=>({...o,margin:{...o.margin,r:55}}))({...lay(L(`Wettervergleich ${m[0].month.slice(0,4)}: Einstrahlung auf Modulebene (Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % ggü. PVGIS)`,`Weather comparison ${m[0].month.slice(0,4)}: plane-of-array irradiance (Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % vs. PVGIS)`),'kWh/m²'),barmode:'group',yaxis2:{title:{text:'°C',standoff:6},overlaying:'y',side:'right',showgrid:false}}),CFG);
   }
 }
 $('#fach').ontoggle=e=>{if(e.target.open)renderFach()};
@@ -1058,7 +1065,7 @@ $('#dbg').ontoggle=e=>{
   if(!e.target.open||!lastData||$('#dm').dataset.done)return;$('#dm').dataset.done=1;
   const {df,df_monthly_agg:m}=lastData,num=(r)=>Object.keys(r).filter(k=>k!=='month'&&k!=='time'&&typeof r[k]==='number');
   if(m&&m.length)lines('dm',L('Monatswerte (Debug)','Monthly values (debug)'),m.map(r=>r.month),m,num(m[0]));
-  if(df&&df.length)lines('dh',L('Stundenwerte (Debug)','Hourly values (debug)'),df.map(r=>new Date(r.time)),df,num(df[0]),{type:'date'});
+  if(df&&df.length){const x=wall(df);lines('dh',L('Stundenwerte (Debug)','Hourly values (debug)'),x,df,num(df[0]),monAx(x))}
 };
 
 /* ---------- Start ---------- */
