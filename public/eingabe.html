@@ -369,7 +369,8 @@ function valid(){
 }
 nextBtn.onclick=()=>{if(valid())cur===TOTAL?startSim(getVal('sim_mode')):goTo(cur+1)};
 function modeSet(m){$('#sim_mode').value=m;$$('#modeChips .mode').forEach(x=>x.classList.toggle('on',x.dataset.m===m));document.body.classList.toggle('mx',m==='mx');newHpUpdate()}
-$$('#modeChips .mode').forEach(b=>b.onclick=()=>{modeSet(b.dataset.m);goTo(cur+1)});
+// Klick wählt nur aus (Schrittzahl wird aktualisiert); weiter geht es mit „Weiter“
+$$('#modeChips .mode').forEach(b=>b.onclick=()=>{modeSet(b.dataset.m);goTo(cur)});
 backBtn.onclick=()=>goTo(cur-1,-1);
 $$('.proSw').forEach(s=>s.onchange=()=>document.getElementById(s.dataset.t).classList.toggle('open',s.checked));
 /* ---------- Gebäude schätzen (ohne Energieausweis) ---------- */
