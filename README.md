@@ -20,6 +20,7 @@ js/model/      (unter public/) 1:1-Port der Python-Module
   ti.js        ← Ti.py
   hp.js        ← HP.py        (Heizfenster einstellbar: heat_start, heat_hours)
   slp.js       ← SLP.py       (H25.xlsx → h25.js, AT-Feiertage → holidays.js)
+  ev.js        ← EV.py        (E-Auto mit Wallbox: sofort, nachts, PV-Überschuss)
   logic.js     ← LOGIC.py
   grid.js      ← GRID.py      (Referenz A und B)
   aggregate.js ← DA.py
@@ -41,6 +42,7 @@ Voraussetzung: Node ≥ 18, Python 3 mit den Paketen aus `smartretro/requirement
 
 ```bash
 npm test          # Parität + Wetteransicht
+node tests/ev.mjs     # nur E-Auto (Energiebilanz, Handrechnung; ohne Python)
 npm run test:wetter   # nur Wetteransicht (ohne Python)
 ```
 
@@ -69,3 +71,4 @@ Wenn `smartretro.pages.dev` später auf diese Version umgestellt werden soll: do
 - DC-Systemverluste als Produkt aus Verschmutzung 2 %, Schnee 2 %, Mismatch 2 %, DC-Kabel 1,5 %, Erstdegradation 1,5 % (= 91,3 %).
 - Wechselrichter: AC-Leistung als Fixpunkt P_AC = η(P_AC/P_r) · P_DC (exakt, kein Raster).
 - Speicher: 95 % Lade- und Entladewirkungsgrad, Selbstentladung 2 %/Monat, Eigenverbrauch 10 W als Dauerlast (`W_bat_standby`, nicht in „vorher A“).
+- E-Auto (`ev_km` = 0: keines): Fahrstrom je Tag nach Temperatur verteilt (+1,25 %/K unter 20 °C, Jahressumme bleibt `ev_km × ev_kwh100`), Ladeverlust 240 W + 4,2 %, Laden bis 80 %, Überschussladen ab 1,4 kW vor dem Hausspeicher, nachts Reserve aus dem Netz. Zählt vorher A, vorher B und nachher; vorher mit voller Leistung geladen (`W_EV_ref`). Stundenmittel: Der Solaranteil ist bei wechselnder Bewölkung real etwas kleiner.

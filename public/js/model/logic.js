@@ -12,6 +12,7 @@ export function simulateLOGIC(df, { storage_id, feed_in_limit, initial_SoC, SoC_
   for (let i = 0; i < N; i++) {
     Wt[i] = c['W_H25 [Wh]'][i] + c['W_heat_HP [Wh]'][i] + c['W_heat_HR [Wh]'][i] + c['W_DHW [Wh]'][i] + c['W_cp [Wh]'][i] + c['W_cool [Wh]'][i]
       + c['W_bat_standby [Wh]'][i];
+    if (c['W_EV [Wh]']) Wt[i] += c['W_EV [Wh]'][i]; // Ladestrom E-Auto (ev.js)
   }
   c['W_total [Wh]'] = Wt;
   // Fehlende Wärme als Direktstrom aus dem Netz (1 kWh je kWh Wärme), nicht in W_total (wie LOGIC.py)

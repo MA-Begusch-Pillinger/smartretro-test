@@ -24,6 +24,7 @@ const p = {
   T_HL_base: 15, T_CL_base: 24, n_modules: 10, tilt: 30, azim: 0, feed_in_limit: 4000, storage_id: 'storage_5k', initial_SoC: 0.5,
   SoC_min: 0.1, SoC_max: 0.9, heat_start: 0, heat_hours: 24, inverter_id: 'default_inverter', hp_id: 'air_8k', pv_id: 'jinko_435',
   living_area: 150, T_flow: 55, persons: 3, dhw_mode: 'demand', cooling: false, heater: 'hp',
+  ev_km: 12000, ev_kwh100: 18, ev_battery: 60, ev_power: 11, ev_profile: 'commute', ev_mode: 'pv',
 };
 const weather = await getWeather(p, { year: SIM_YEAR, fetch: fixtureFetch('Europe/Vienna') });
 const pv = [0, 7, 14, 21, 28].map((n) => ({ n, inverter_id: n ? suggestInverter(n).suggested : 'default_inverter' }));

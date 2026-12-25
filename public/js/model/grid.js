@@ -6,8 +6,10 @@ export function compareGrid(df) {
   // Fehlende Wärme (Direktstrom) zählt vorher A und nachher zum Netzbezug, vorher B heizt fossil (wie GRID.py)
   const un = c['W_unmet [Wh]'] || c['W_total [Wh]'].map(() => 0.0);
   const sb = c['W_bat_standby [Wh]'] || c['W_total [Wh]'].map(() => 0.0); // ohne Speicher kein Standby
-  c['Grid_import_before_A [Wh]'] = c['W_total [Wh]'].map((v, i) => v - sb[i] + un[i]);
-  c['Grid_import_before_B [Wh]'] = c['W_H25 [Wh]'].slice();
+  // E-Auto: vorher dieselbe Energie mit voller Leistung (W_EV_ref), wie GRID.py
+  const ev = c['W_EV [Wh]'], er = c['W_EV_ref [Wh]'];
+  c['Grid_import_before_A [Wh]'] = c['W_total [Wh]'].map((v, i) => v - sb[i] + un[i] - (ev ? ev[i] : 0) + (er ? er[i] : 0));
+  c['Grid_import_before_B [Wh]'] = c['W_H25 [Wh]'].map((v, i) => v + (er ? er[i] : 0));
   c['Grid_export_before [Wh]'] = c['W_total [Wh]'].map(() => 0.0);
   c['Grid_import_after [Wh]'] = c['Grid_to_load [Wh]'].map((v, i) => v + un[i]);
   c['Grid_export_after [Wh]'] = c['PV_to_grid [Wh]'].slice();
