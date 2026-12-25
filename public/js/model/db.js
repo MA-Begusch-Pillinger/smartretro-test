@@ -122,3 +122,7 @@ export const FIN_DEFAULTS = {
 // PV/Speicher: EAG-Calls 2026 beendet, Sätze 2027 per Verordnung im Jänner 2027 → noch nicht vorbelegt.
 // Land Steiermark: fossil → WP derzeit nicht gefördert. Quellen: verbund.com (Wärmepumpe-/PV-Förderung, 12/2026), steiermark.biz.
 export const SUBSIDY = { boiler_swap_eur: 5000, boiler_swap_from: ['gas', 'oil', 'direct'] };
+// E-Auto: Wallbox 11 kW inkl. Installation, Richtwert brutto (infina.at 8/2026: 900–2.500 €, smartes Gerät 900–1.500 €).
+// Kein Bundeszuschuss mehr für Private; Land Steiermark bis 30 %. Reichweite, Verbrauch, Ladeverluste: siehe EV.py.
+// Vergleich Benziner: Eurosuper 1,64 €/l (WKO, 21.12.2026), 7 l/100 km (Annahme).
+export const EV_DEFAULTS = { wallbox_eur: 1800, petrol_eur_l: 1.64, petrol_l_100: 7 };
