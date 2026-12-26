@@ -54,14 +54,14 @@ export function toApiShape({ df, agg, grid, values, heat, ev }) {
 export async function simulate(p, opts = {}) {
   const year = opts.year ?? SIM_YEAR;
   const weather = await getWeather(p, { ...opts, year });
-  return toApiShape(runModel(weather, p, year));
+  return { ...toApiShape(runModel(weather, p, year)), pvSource: weather.pvSource };
 }
 
 /** Eigene Variante voll rechnen und dazu die Variantenmatrix auf denselben Wetterdaten (siehe matrix.js). */
 export async function simulateWithMatrix(p, spec, opts = {}) {
   const year = opts.year ?? SIM_YEAR;
   const weather = await getWeather(p, { ...opts, year });
-  const data = toApiShape(runModel(weather, p, year));
+  const data = { ...toApiShape(runModel(weather, p, year)), pvSource: weather.pvSource };
   data.matrix = runMatrix(weather, p, year, spec);
   return data;
 }

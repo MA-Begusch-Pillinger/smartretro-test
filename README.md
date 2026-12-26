@@ -67,6 +67,7 @@ Wenn `smartretro.pages.dev` später auf diese Version umgestellt werden soll: do
 - Fehlende Wärme (Heizfenster oder WP zu klein) wird als Direktstrom aus dem Netz bewertet (`W_unmet`): Sie zählt zum Netzbezug vorher A und nachher und zum Bedarf in der Autarkie, aber nicht zu `W_total`.
 - Speicher: `initial_SoC`, `SoC_min`, `SoC_max` als Anteil 0..1. Eingabeseite: 10–100 %, einstellbar.
 - Einspeise-Limit: immer sichtbar, frei wählbar (Standard 4 kW).
+- PVGIS-Ausfall (5xx, Netzwerkfehler, Wartungsseite): Einstrahlung ersatzweise aus Open-Meteo (DNI, DHI, GHI) nach Hay-Davies (`openMeteoAsPvgis`/`openmeteo_as_pvgis`), ohne Geländehorizont, mit Hinweis im Ergebnis. Vergleich Graz 2023 mit PVGIS: S30 +1,3 %, O30 +1,0 %, N30 −4,1 %, S90 −1,6 %, N90 +16,1 % Jahreseinstrahlung.
 - PVGIS mit `components=1` (direkt, diffus, reflektiert). Reflexionsverluste am Modulglas nach Martin & Ruiz wie PVGIS (`solar.js`/`solar.py`, Sonnenstand zum PVGIS-Zeitpunkt HH:10 UTC). Graz S30: ca. 3 %.
 - DC-Systemverluste als Produkt aus Verschmutzung 2 %, Schnee 2 %, Mismatch 2 %, DC-Kabel 1,5 %, Erstdegradation 1,5 % (= 91,3 %).
 - Wechselrichter: AC-Leistung als Fixpunkt P_AC = η(P_AC/P_r) · P_DC (exakt, kein Raster).
