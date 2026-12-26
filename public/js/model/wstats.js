@@ -54,6 +54,13 @@ export const VARS = [
   },
 ];
 
+/** Beschreibung passend zur Quelle: Bei PVGIS-Ausfall kommen Einstrahlung und Modultemperatur ersatzweise aus Open-Meteo. */
+export const varsFor = (weather) => (weather?.pvSource !== 'openmeteo' ? VARS : VARS.map((v) => {
+  if (v.key === 'GTI [W/m²]') return { ...v, name: 'Einstrahlung Modulebene (Ersatz)', src: 'Open-Meteo Historical Weather API, Parameter direct_normal_irradiance, diffuse_radiation, shortwave_radiation', data: 'Reanalyse ERA5, Umrechnung auf die Modulebene nach Hay-Davies, ohne Geländehorizont', time: 'Mittel der Vorstunde, auf den Stundenbeginn verschoben' };
+  if (v.key === 'T_2m_pvgis [°C]') return { ...v, name: 'Lufttemperatur 2 m (Ersatz)', src: 'Open-Meteo Historical Weather API, Parameter temperature_2m', data: 'Reanalyse ERA5 / ERA5-Land', time: 'Momentanwert zur vollen Stunde', what: 'Gleiche Werte wie Open-Meteo, weil PVGIS nicht erreichbar ist. Daraus folgt die Modultemperatur.' };
+  return v;
+}));
+
 export const RES = { h: 'Stunde', d: 'Tag', w: 'Woche', m: 'Monat' };
 
 /** ISO-Kalenderwoche eines Datums → {wy, w, monday:'YYYY-MM-DD'} */
@@ -145,8 +152,9 @@ export function checks(raw, weather, year) {
   const expH = (((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) ? 366 : 365) * 24;
 
   // --- PVGIS ---
-  const ph = raw.pvgis[year]?.outputs?.hourly || [];
-  add('PVGIS', 'Stunden geliefert', `${ph.length} von ${expH}`, ph.length === expH ? 'ok' : 'err', 'Ein volles Jahr in UTC.');
+  const sub = raw.pvgis[year]?.source === 'openmeteo', ph = sub ? [] : raw.pvgis[year]?.outputs?.hourly || [];
+  if (sub) add('PVGIS', 'Erreichbarkeit', 'nicht erreichbar', 'warn', 'Einstrahlung ersatzweise aus Open-Meteo berechnet. Vergleiche zwischen den Quellen entfallen.');
+  else add('PVGIS', 'Stunden geliefert', `${ph.length} von ${expH}`, ph.length === expH ? 'ok' : 'err', 'Ein volles Jahr in UTC.');
   if (ph.length) {
     add('PVGIS', 'Zeitraum (UTC)', `${ph[0].time} … ${ph[ph.length - 1].time}`, ph[0].time.startsWith(`${year}0101`) && ph[ph.length - 1].time.startsWith(`${year}1231`) ? 'ok' : 'err', 'Erster und letzter Zeitstempel.');
     const ms = ph.map((r) => Date.UTC(+r.time.slice(0, 4), +r.time.slice(4, 6) - 1, +r.time.slice(6, 8), +r.time.slice(9, 11), +r.time.slice(11, 13)));
@@ -183,7 +191,7 @@ export function checks(raw, weather, year) {
 
   // --- Aufbereitete Stundenreihe (wie im Modell) ---
   const st = annualStats(weather);
-  for (const v of VARS) {
+  for (const v of varsFor(weather)) {
     const s = st[v.key], okR = s.min >= v.range[0] && s.max <= v.range[1];
     add('Plausibilität', `${v.name}: Min / Max`, `${fmtN(s.min)} / ${fmtN(s.max)} ${v.unit}`, okR ? 'ok' : 'warn', `Erwarteter Bereich ${v.range[0]} bis ${v.range[1]} ${v.unit}.`);
   }
@@ -191,6 +199,8 @@ export function checks(raw, weather, year) {
   add('Plausibilität', 'Globalstrahlung horizontal, Jahressumme', `${fmtN(g, 0)} kWh/m²`, g >= 900 && g <= 1600 ? 'ok' : 'warn', 'Österreich typisch 1.100–1.350 kWh/m², Mitteleuropa 900–1.600.');
   const ta = st['T_2m [°C]'].mean;
   add('Plausibilität', 'Lufttemperatur, Jahresmittel', `${fmtN(ta)} °C`, ta >= -2 && ta <= 16 ? 'ok' : 'warn', 'Österreich: Tallagen 9–12 °C (2023 warmes Jahr), Gebirge tiefer.');
+
+  if (sub) return out; // nur eine Quelle, kein Vergleich möglich
 
   // Zeitbezug: Tagesgang-Maximum der Strahlung sollte um den Sonnenmittag liegen und in beiden Quellen gleich sein.
   const pk = { p: peakHour(weather, 'GTI [W/m²]'), o: peakHour(weather, 'GTI_openmeteo [W/m²]'), g: peakHour(weather, 'GHI [W/m²]') };
@@ -209,9 +219,9 @@ export function checks(raw, weather, year) {
 }
 
 /** CSV (Semikolon, Dezimalkomma) für Excel in Österreich. */
-export function toCsv(agg, res) {
-  const head = [RES[res] === 'Stunde' ? 'Zeit (Ortszeit)' : RES[res], 'Stunden', ...VARS.map((v) => `${v.name} [${v.unit}]`)];
-  const rows = agg.label.map((l, i) => [l, agg.n[i], ...VARS.map((v) => {
+export function toCsv(agg, res, vars = VARS) {
+  const head = [RES[res] === 'Stunde' ? 'Zeit (Ortszeit)' : RES[res], 'Stunden', ...vars.map((v) => `${v.name} [${v.unit}]`)];
+  const rows = agg.label.map((l, i) => [l, agg.n[i], ...vars.map((v) => {
     const x = agg.cols[v.key][i]; return Number.isFinite(x) ? x.toFixed(2).replace('.', ',') : '';
   })]);
   return [head, ...rows].map((r) => r.join(';')).join('\r\n');

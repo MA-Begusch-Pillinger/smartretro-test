@@ -68,6 +68,7 @@ small{display:block;color:var(--muted);font-size:.82rem;margin-top:.4rem}
 </div>
 
 <div id="out" hidden>
+<div class="info" id="sub" role="status" style="margin-bottom:1rem" hidden><b>PVGIS ist derzeit nicht erreichbar.</b> Die Einstrahlung für die PV kommt ersatzweise aus Open-Meteo, ohne Verschattung durch umliegende Berge. Sobald PVGIS wieder antwortet, werden diese Daten automatisch verwendet.</div>
 <div class="pn">
   <div class="bar">
     <div class="chips" id="grp" role="group" aria-label="Größe"></div>
@@ -103,12 +104,14 @@ small{display:block;color:var(--muted);font-size:.82rem;margin-top:.4rem}
 
 <script type="module">
 import { loadWeatherRaw, buildWeather, REF_YEAR } from './js/model/weather.js';
-import { VARS, RES, aggregate, annualStats, checks, toCsv } from './js/model/wstats.js';
+import { varsFor, RES, aggregate, annualStats, checks, toCsv } from './js/model/wstats.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n, d = 1) => (Number.isFinite(n) ? n.toLocaleString('de-AT', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
-const V = Object.fromEntries(VARS.map((v) => [v.key, v]));
+let VARS = varsFor(null), V;
+const setVars = (W) => { VARS = varsFor(W); V = Object.fromEntries(VARS.map((v) => [v.key, v])); };
+setVars(null);
 const GROUPS = [
   { id: 'air', name: 'Lufttemperatur', keys: ['T_2m [°C]', 'T_2m_pvgis [°C]'] },
   { id: 'soil', name: 'Bodentemperatur', keys: ['T_soil_100to255cm [°C]'] },
@@ -190,7 +193,7 @@ async function load(e) {
   $('#msg').hidden = true; $('#ov').hidden = false;
   try {
     const raw = await loadWeatherRaw(p, { year: REF_YEAR });
-    S.W = buildWeather(REF_YEAR, raw.tz, raw.pvgis, raw.om); S.agg = {}; S.st = annualStats(S.W);
+    S.W = buildWeather(REF_YEAR, raw.tz, raw.pvgis, raw.om); setVars(S.W); $('#sub').hidden = S.W.pvSource !== 'openmeteo'; S.agg = {}; S.st = annualStats(S.W);
     $('#where').textContent = `Standort ${fmt(p.lat, 4)}° N, ${fmt(p.lng, 4)}° O · Neigung ${fmt(p.tilt, 0)}°, Ausrichtung ${fmt(+$('#az').value, 0)}° · Zeitzone ${raw.tz} · Referenzjahr ${REF_YEAR}, stündlich in Ortszeit. Genau diese Werte verwendet der Rechner.`;
     history.replaceState(null, '', `${location.pathname}#lat=${p.lat}&lng=${p.lng}&tilt=${p.tilt}&az=${$('#az').value}`);
     $('#out').hidden = false;
@@ -205,7 +208,7 @@ chips($('#grp'), GROUPS.map((g) => [g.id, g.name]), S.grp, (id) => { S.grp = id;
 chips($('#resC'), Object.entries(RES), S.res, (id) => { S.res = id; drawChart(); });
 chips($('#resT'), Object.entries(RES), S.resT, (id) => { S.resT = id; drawTable(); });
 $('#csv').onclick = () => {
-  const blob = new Blob(['﻿' + toCsv(agg(S.resT), S.resT)], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob(['﻿' + toCsv(agg(S.resT), S.resT, VARS)], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wetter_${REF_YEAR}_${RES[S.resT].toLowerCase()}.csv`; a.click(); URL.revokeObjectURL(a.href);
 };
 $('#frm').onsubmit = load;

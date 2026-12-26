@@ -1,5 +1,6 @@
 // Test: PVGIS-Wartungsseite (HTML mit Status 200) wird erkannt, nie gecacht und verdrängt keine guten Daten.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const HTML = '<!DOCTYPE html><html><body>temporarily unavailable</body></html>';
 const GOOD = JSON.stringify({ outputs: { hourly: [] } });
@@ -57,11 +58,27 @@ calls = 0;
 await cachedFetch()(url);
 assert.equal(calls, 0, 'guter Eintrag kommt aus dem Cache');
 
-// --- Fehlermeldung ---
-const { loadWeatherRaw } = await import('../public/js/model/weather.js');
-const p = { lat: 47.07, lng: 15.44, tilt: 30, azim: 0 };
-const load = (bad) => loadWeatherRaw(p, { fetch: async (u) => (u.includes(bad) ? new Response(HTML) : new Response('{}')) });
-await assert.rejects(load('/api/pvgis'), { code: 'PVGIS_DOWN' });
-await assert.rejects(load('archive-api'), { code: 'WEATHER_DOWN' });
+// --- Ersatzrechnung und Fehlermeldung ---
+const { buildWeather, loadWeatherRaw, openMeteoAsPvgis } = await import('../public/js/model/weather.js');
+const { checks } = await import('../public/js/model/wstats.js');
+const fix = (n) => JSON.parse(readFileSync(new URL(`./fixtures/${n}_2023.json`, import.meta.url), 'utf8'));
+const p = { lat: 47.07, lng: 15.44, tilt: 30, azim: 0 }, J = (d) => new Response(JSON.stringify(d));
+const net = (pvgis) => async (u) => (u.includes('/api/pvgis') ? pvgis() : u.includes('direct_normal') ? J(fix('openmeteo_rad')) : u.includes('archive') ? J(fix('openmeteo')) : J({ timezone: 'Europe/Vienna' }));
+const raw = await loadWeatherRaw(p, { fetch: net(() => new Response(HTML)) });
+const W = buildWeather(raw.Y, raw.tz, raw.pvgis, raw.om);
+assert.equal(W.pvSource, 'openmeteo');
+assert.ok(W.cols['GTI [W/m²]'].every(Number.isFinite));
+assert.ok(checks(raw, W, raw.Y).some((c) => c.group === 'PVGIS' && c.status === 'warn'));
+assert.equal(buildWeather(2023, raw.tz, { 2023: fix('pvgis') }, raw.om).pvSource, 'pvgis');
+// Abgelehnte Abfrage (z. B. Ort außerhalb der Abdeckung) ist kein Ausfall
+await assert.rejects(loadWeatherRaw(p, { fetch: net(() => new Response('{}', { status: 502 })) }), /HTTP 502/);
+await assert.rejects(loadWeatherRaw(p, { fetch: async (u) => (u.includes('archive-api') ? new Response(HTML) : new Response('{}')) }), { code: 'WEATHER_DOWN' });
 
-console.log('✓ Ausfall Wetterdienst: Wartungsseite erkannt, nicht gecacht, verständlicher Fehlercode');
+// Waagrechte Fläche: Direkt + diffus = DNI·cos(Zenit) + DHI, keine Bodenreflexion
+const flat = openMeteoAsPvgis({ ...p, tilt: 0 }, { hourly: { time: ['2023-06-21T11:00', '2023-06-21T12:00'], temperature_2m: [20, 21], shortwave_radiation: [0, 700] } },
+  { hourly: { direct_normal_irradiance: [0, 600], diffuse_radiation: [0, 150] } }).outputs.hourly[0];
+assert.equal(flat.time, '20230621:1110');
+assert.ok(Math.abs(flat['Gd(i)'] - 150) < 1e-9 && flat['Gr(i)'] === 0);
+assert.ok(Math.abs(flat['Gb(i)'] - 600 * Math.sin(66 * Math.PI / 180)) < 8, 'Sonnenhöhe Graz 21.6. mittags ≈ 66°');
+
+console.log('✓ Ausfall Wetterdienst: Wartungsseite erkannt, nicht gecacht, Ersatzrechnung mit Open-Meteo');

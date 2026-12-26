@@ -22,21 +22,28 @@ class FixedDT(_dt.datetime):
 
 
 shim = types.SimpleNamespace(datetime=FixedDT, date=_dt.date, timedelta=_dt.timedelta)
-current_tz = {"tz": "Europe/Vienna"}
+current_tz = {"tz": "Europe/Vienna", "down": False}
 
 
 class Resp:
-    def __init__(self, data): self._d = data
+    def __init__(self, data): self._d, self.status_code = data, 200
     def raise_for_status(self): pass
-    def json(self): return self._d
+    def json(self):
+        if self._d is None:  # Wartungsseite statt JSON
+            raise ValueError("Expecting value")
+        return self._d
 
 
 def fake_get(url, params=None, timeout=None):
     if "forecast" in url:
         return Resp({"timezone": current_tz["tz"]})
     m = re.search(r"startyear=(\d+)", url)
+    if m and current_tz["down"]:
+        return Resp(None)
     if m:
         return Resp(json.load(open(f"{FIX}/pvgis_{m.group(1)}.json")))
+    if "direct_normal_irradiance" in url:
+        return Resp(json.load(open(f"{FIX}/openmeteo_rad_{re.search(r'start_date=(\d{4})', url).group(1)}.json")))
     assert "azimuth=" in url and "&azim=" not in url, f"Open-Meteo ohne azimuth: {url}"
     m = re.search(r"start_date=(\d{4})", url)
     return Resp(json.load(open(f"{FIX}/openmeteo_{m.group(1)}.json")))
@@ -51,7 +58,7 @@ import app as flask_app  # noqa: E402
 client = flask_app.app.test_client()
 results = {}
 for case in CASES:
-    current_tz["tz"] = case["tz"]
+    current_tz.update(tz=case["tz"], down=case.get("pvgis_down", False))
     r = client.post("/api/convert", json=case["payload"])
     assert r.status_code == 200, r.data[:500]
     results[case["name"]] = json.loads(r.data)

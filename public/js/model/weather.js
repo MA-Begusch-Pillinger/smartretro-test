@@ -2,6 +2,7 @@
 // PV rechnet mit PVGIS, Open-Meteo dient als Wettervergleich (+ Temperatur/Boden für die WP).
 import { hourlyCalendar, localParts, mdhKey, isLeap } from './time.js';
 import { cachedFetch } from './wcache.js';
+import { cosIncidence } from './solar.js';
 
 // GTI = Summe der Komponenten direkt, diffus, reflektiert (für die Reflexionsverluste, pv.js)
 export const COLS_PVGIS = ['T_2m_pvgis [°C]', 'GTI [W/m²]', 'Gb_i [W/m²]', 'Gd_i [W/m²]', 'Gr_i [W/m²]'];
@@ -36,6 +37,42 @@ export function openMeteoUrl({ lat, lng, tilt, azim }, year) {
     + `&start_date=${year}-01-01&end_date=${year}-12-31`
     + '&hourly=temperature_2m,soil_temperature_100_to_255cm,shortwave_radiation,global_tilted_irradiance'
     + `&tilt=${tilt}&azimuth=${normAzim(azim)}&timezone=UTC`;
+}
+
+/** Direkt- und Diffusstrahlung für die Ersatzrechnung (nur bei PVGIS-Ausfall abgefragt). */
+export function openMeteoRadUrl({ lat, lng }, year) {
+  return 'https://archive-api.open-meteo.com/v1/archive'
+    + `?latitude=${roundOM(lat)}&longitude=${roundOM(lng)}`
+    + `&start_date=${year}-01-01&end_date=${year}-12-31`
+    + '&hourly=direct_normal_irradiance,diffuse_radiation&timezone=UTC';
+}
+
+const ALBEDO = 0.2;          // Bodenreflexion (wie PVGIS)
+const COS_Z_MIN = 0.0872;    // Sonnenhöhe ≥ 5°: darunter keine zirkumsolare Umrechnung (Rb wird sonst beliebig groß)
+/**
+ * Ersatz bei PVGIS-Ausfall (Port von weather.py openmeteo_as_pvgis): Einstrahlung auf die Modulebene aus Open-Meteo (ERA5)
+ * nach Hay-Davies, im Format der PVGIS-Antwort. Sonnenstand zur Stundenmitte, ohne Geländehorizont.
+ */
+export function openMeteoAsPvgis({ lat, lng, tilt, azim }, om, rad) {
+  const h = om?.hourly, q = rad?.hourly;
+  if (!h || !q) throw new Error("Open-Meteo Antwort enthält kein 'hourly' Feld.");
+  const n = h.time.length, az = normAzim(azim), cosB = Math.cos(tilt * Math.PI / 180);
+  const sky = (1.0 + cosB) / 2.0, ground = ALBEDO * (1.0 - cosB) / 2.0;
+  // Mittel der Vorstunde → auf den Stundenbeginn umlegen (wie buildWeather)
+  const next = (arr, i) => (i + 1 < n ? num(arr[i + 1]) : 0.0);
+  const hourly = h.time.map((t, i) => {
+    const ms = Date.parse(t + 'Z'), mid = ms + 1800000;
+    const dni = next(q.direct_normal_irradiance, i), dhi = next(q.diffuse_radiation, i), ghi = next(h.shortwave_radiation, i);
+    const ct = Math.max(cosIncidence(mid, lat, lng, tilt, az), 0.0), cz = cosIncidence(mid, lat, lng, 0.0, 0.0);
+    const doy = Math.floor((ms - Date.UTC(new Date(ms).getUTCFullYear(), 0, 1)) / 86400000) + 1;
+    const I0 = 1361.0 * (1.0 + 0.033 * Math.cos(2.0 * Math.PI * doy / 365.0));
+    const high = cz >= COS_Z_MIN, A = high ? Math.min(dni / I0, 1.0) : 0.0, Rb = high ? ct / cz : 0.0;
+    return {
+      time: `${t.slice(0, 10).replaceAll('-', '')}:${t.slice(11, 13)}10`, T2m: num(h.temperature_2m[i]),
+      'Gb(i)': dni * ct, 'Gd(i)': dhi * (A * Rb + (1.0 - A) * sky), 'Gr(i)': ghi * ground,
+    };
+  });
+  return { source: 'openmeteo', outputs: { hourly } };
 }
 
 export function timezoneUrl({ lat, lng }) {
@@ -109,7 +146,8 @@ export function buildWeather(Y, tz, pvgis, om) {
 
   // Einzelne Lücken (fehlende Stunden, DST-Sprung) linear füllen wie pandas interpolate(limit_direction='both')
   for (const c of Object.keys(cols)) cols[c] = fillLinear(cols[c]);
-  return { time, tz, cols };
+  // pvSource: 'pvgis' oder 'openmeteo' (Ersatz bei PVGIS-Ausfall), für den Hinweis in der Oberfläche
+  return { time, tz, cols, pvSource: pvgisYears(Y).some((y) => pvgis[y].source === 'openmeteo') ? 'openmeteo' : 'pvgis' };
 }
 
 function fillLinear(a) {
@@ -151,10 +189,14 @@ export async function loadWeatherRaw(p, opts = {}) {
   let tz = 'Europe/Vienna';
   try { tz = (await getJson(f, timezoneUrl(p), 'Zeitzone')).timezone || tz; } catch (e) { /* Fallback wie Python */ }
 
+  const down = (e) => { if (e.code === 'PVGIS_DOWN') return null; throw e; }; // Ausfall → Ersatz, andere Fehler melden
   const [pv, om] = await Promise.all([
-    Promise.all(pvgisYears(Y).map((y) => getJson(f, pvgisUrl(p, y, opts.pvgisBase), `PVGIS ${y}`))),
+    Promise.all(pvgisYears(Y).map((y) => getJson(f, pvgisUrl(p, y, opts.pvgisBase), `PVGIS ${y}`).catch(down))),
     Promise.all(openMeteoYears(Y).map((y) => getJson(f, openMeteoUrl(p, y), `Open-Meteo ${y}`))),
   ]);
+  await Promise.all(pvgisYears(Y).map(async (y, i) => {
+    if (!pv[i]) pv[i] = openMeteoAsPvgis(p, om[openMeteoYears(Y).indexOf(y)], await getJson(f, openMeteoRadUrl(p, y), `Open-Meteo ${y}`));
+  }));
   const pvgis = Object.fromEntries(pvgisYears(Y).map((y, i) => [y, pv[i]]));
   const omj = Object.fromEntries(openMeteoYears(Y).map((y, i) => [y, om[i]]));
   return { Y, tz, pvgis, om: omj };
