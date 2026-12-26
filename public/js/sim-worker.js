@@ -7,6 +7,6 @@ self.onmessage = async (e) => {
     const data = e.data && e.data.matrix ? await simulateWithMatrix(e.data.payload, e.data.matrix) : await simulate(e.data);
     self.postMessage({ ok: true, data });
   } catch (err) {
-    self.postMessage({ ok: false, error: err.message || String(err) });
+    self.postMessage({ ok: false, error: err.message || String(err), code: err.code });
   }
 };

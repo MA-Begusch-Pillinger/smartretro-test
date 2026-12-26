@@ -126,10 +126,19 @@ function fillLinear(a) {
   return out;
 }
 
+/** Wetterdienst antwortet nicht oder nicht mit Daten (Ausfall, Wartungsseite). Die Oberfläche erkennt den Fall am code. */
+function serviceDown(what) {
+  const e = new Error(`${what}: Der Wetterdienst ist derzeit nicht erreichbar.`);
+  e.code = what.startsWith('PVGIS') ? 'PVGIS_DOWN' : 'WEATHER_DOWN';
+  return e;
+}
+
 async function getJson(fetchFn, url, what) {
-  const r = await fetchFn(url);
+  let r;
+  try { r = await fetchFn(url); } catch (e) { throw serviceDown(what); }
+  if (r.status >= 500 && r.status !== 502) throw serviceDown(what); // 502 = Worker meldet abgelehnte PVGIS-Abfrage
   if (!r.ok) throw new Error(`${what} API-Abfrage fehlgeschlagen (HTTP ${r.status})`);
-  return r.json();
+  try { return await r.json(); } catch (e) { throw serviceDown(what); }
 }
 
 /** Lädt die Rohantworten (Zeitzone, PVGIS, Open-Meteo) ohne Aufbereitung. opts: {year, fetch, pvgisBase} */

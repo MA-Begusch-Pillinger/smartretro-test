@@ -865,7 +865,7 @@ async function startSim(mode='one'){
     // Rechnung läuft komplett im Browser (Web Worker), kein Server nötig
     lastData=await new Promise((ok,fail)=>{
       const w=new Worker('js/sim-worker.js',{type:'module'});
-      w.onmessage=e=>{w.terminate();e.data.ok?ok(e.data.data):fail(new Error(e.data.error))};
+      w.onmessage=e=>{w.terminate();e.data.ok?ok(e.data.data):fail(Object.assign(new Error(e.data.error),{code:e.data.code}))};
       w.onerror=e=>{w.terminate();fail(new Error(e.message||'Worker-Fehler'))};
       w.postMessage(mx?{payload,matrix:mx}:payload);
     });
@@ -873,7 +873,10 @@ async function startSim(mode='one'){
     $('#ov').hidden=true;showResults(lastData);
     // Matrix-Weg ohne eigene Anlage: die Variante mit dem größten Gewinn gleich im Detail rechnen
     if(mx&&isMx()&&MXB&&!mxSame(MXB.v,MXB.own)){ov(L('Fast fertig …','Almost done …'),L('Wir rechnen die beste Variante im Detail.','We are calculating the best option in detail.'),true,false);return mxApply(MXB.v)}
-  }catch(err){ov(L('Das hat leider nicht geklappt','That did not work'),L('Fehler bei der Simulation: ','Simulation error: ')+err.message+L('. Bitte versuche es noch einmal.','. Please try again.'),false,true)}
+  }catch(err){
+    if(err.code==='PVGIS_DOWN')ov(L('Solardaten derzeit nicht verfügbar','Solar data currently unavailable'),L('Der EU-Dienst PVGIS liefert für diesen Standort gerade keine Strahlungsdaten. Ihre Eingaben sind in Ordnung. Bitte versuchen Sie es später noch einmal.','The EU service PVGIS is not providing solar data for this location right now. Your entries are fine. Please try again later.'),false,true);
+    else if(err.code==='WEATHER_DOWN')ov(L('Wetterdaten derzeit nicht verfügbar','Weather data currently unavailable'),L('Der Wetterdienst Open-Meteo antwortet gerade nicht. Ihre Eingaben sind in Ordnung. Bitte versuchen Sie es später noch einmal.','The weather service Open-Meteo is not responding right now. Your entries are fine. Please try again later.'),false,true);
+    else ov(L('Das hat leider nicht geklappt','That did not work'),L('Fehler bei der Simulation: ','Simulation error: ')+err.message+L('. Bitte versuche es noch einmal.','. Please try again.'),false,true)}
   finally{clearTimeout(slow)}
 }
 $('#retry').onclick=()=>startSim(getVal('sim_mode'));$('#ovX').onclick=()=>{$('#ov').hidden=true};

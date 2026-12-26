@@ -5,6 +5,15 @@
 const UPSTREAM = 'https://re.jrc.ec.europa.eu/api/v5_3/seriescalc';
 const YEAR_MIN = 2005, YEAR_MAX = 2023; // PVGIS-SARAH3
 
+// PVGIS liefert bei Wartung eine HTML-Seite mit Status 200. Nur echte Zeitreihen gelten als Antwort und dürfen in den Cache.
+const isSeries = (text) => text.trimStart().startsWith('{') && text.includes('"hourly"');
+const unavailable = (detail) => new Response(JSON.stringify({ error: 'PVGIS nicht erreichbar', detail }),
+  { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const series = (text) => new Response(text, {
+  status: 200,
+  headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=31536000, immutable' },
+});
+
 function param(u, name, min, max) {
   const raw = u.searchParams.get(name);
   const v = Number(raw);
@@ -34,17 +43,22 @@ export async function handlePvgis(request, ctx) {
   // c=1: Antwort mit Strahlungskomponenten (eigener Cache-Eintrag, ältere Einträge ohne Komponenten werden nicht genutzt)
   const key = new Request(`${u.origin}/api/pvgis?lat=${q.lat}&lon=${q.lon}&year=${q.year}&angle=${q.angle}&aspect=${q.aspect}&c=1`);
   const hit = await cache.match(key);
-  if (hit) return hit;
+  if (hit) {
+    const text = await hit.text();
+    if (isSeries(text)) return series(text);
+    await cache.delete(key); // früher gespeicherte Wartungsseite verwerfen
+  }
 
-  const up = await fetch(target, { headers: { accept: 'application/json' } });
+  let up;
+  try { up = await fetch(target, { headers: { accept: 'application/json' } }); } catch (e) { return unavailable('Netzwerkfehler'); }
+  if (up.status >= 500) return unavailable(`HTTP ${up.status}`);
   if (!up.ok) {
     return new Response(JSON.stringify({ error: `PVGIS HTTP ${up.status}`, detail: (await up.text()).slice(0, 300) }),
       { status: 502, headers: { 'content-type': 'application/json' } });
   }
-  const res = new Response(up.body, {
-    status: 200,
-    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=31536000, immutable' },
-  });
+  const text = await up.text();
+  if (!isSeries(text)) return unavailable('Antwort ist keine Zeitreihe (Wartung?)');
+  const res = series(text);
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
