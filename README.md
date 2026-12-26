@@ -29,6 +29,8 @@ js/model/      (unter public/) 1:1-Port der Python-Module
   wcache.js    Wetter-Cache im Browser (Cache Storage, Schlüssel = Abfrage-URL, max. 64 Einträge)
   wstats.js    Wetteransicht: Beschreibung je Größe, Mittel Stunde/Tag/Woche/Monat/Jahr, Prüfungen des Abrufs
 wetter.html  (unter public/) eigene Wetterseite: Diagramm, Quellen-Tabelle, Prüftabelle, Wertetabelle + CSV
+tipps.html   (unter public/) Energiespartipps mit Überschlag in € je Haus-Profil, Merkliste, Schätzspiel
+js/tips-model.js   (unter public/) Rechnung dazu, Preise aus db.js; Quellen: klimaaktiv, Umweltbundesamt, eigene Annahmen
 js/sim-worker.js   (unter public/) Web Worker, damit die Seite während der Rechnung bedienbar bleibt
 src/worker.js      Worker-Einstieg: /api/* hier, alles andere aus public/
 src/pvgis.js       PVGIS-Weiterleitung (PVGIS erlaubt keine Browser-Abfragen)
@@ -43,6 +45,7 @@ Voraussetzung: Node ≥ 18, Python 3 mit den Paketen aus `smartretro/requirement
 ```bash
 npm test          # Parität + Wetteransicht
 node tests/ev.mjs     # nur E-Auto (Energiebilanz, Handrechnung; ohne Python)
+node tests/tips.mjs   # nur Energiespartipps (ohne Python)
 npm run test:wetter   # nur Wetteransicht (ohne Python)
 ```
 
