@@ -19,6 +19,10 @@ assert.equal(save({ ...p, heating: 'hp' }, 'pump'), undefined);
 // zwei Heiztipps zusammen: 1 − 0,94·0,95
 near(combined(p, ['temp', 'air']), base(p).heat * (1 - 0.94 * 0.95));
 assert.equal(combined(p, []), 0);
+// bekannte Heizkosten ersetzen die Schätzung, Strom bleibt
+near(base({ ...p, bill: 2000 }).heat + base({ ...p, bill: 2000 }).dhw, 2000);
+assert.equal(base({ ...p, bill: 2000 }).el, base(p).el);
+near(save({ ...p, bill: 2000 }, 'temp') / save(p, 'temp'), 2000 / (base(p).heat + base(p).dhw));
 
 let n = 0;
 for (const persons of [1, 2, 3, 4, 5, 6]) for (const area of [40, 140, 400]) for (const age of Object.keys(HEAT_M2))
