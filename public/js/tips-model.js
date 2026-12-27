@@ -36,16 +36,22 @@ export const TIPS = [
   { id: 'noon', g: 'eur', eur: () => 208 * (F.price_ct_kwh - F.feed_in_ct_kwh) / 100, effort: 0, src: '/geraetekauf/intelligent-strom-nutzen', if: (p) => p.pv },
 ];
 
+/** Wärmepreis [€/kWh]. Mit bekannten Heizkosten (p.bill, €/a inkl. Warmwasser) so skaliert, dass die Summe stimmt. */
+const warm = (p) => {
+  const c = heatPrice(p.heating);
+  return p.bill > 0 ? c * p.bill / ((p.area * HEAT_M2[p.age] + DHW_KWH_P * p.persons) * c) : c;
+};
+
 /** Energiekosten heute [€/a]: Heizung, Warmwasser, Haushaltsstrom (ohne Grundgebühren und E-Auto). */
 export function base(p) {
-  const c = heatPrice(p.heating);
+  const c = warm(p);
   const heat = p.area * HEAT_M2[p.age] * c, dhw = DHW_KWH_P * p.persons * c, el = HH_KWH[p.persons] * PRICE;
   return { heat, dhw, el, total: heat + dhw + el };
 }
 
 /** Passende Tipps mit Ersparnis [€/a], größte zuerst. */
 export function rank(p) {
-  const heat = base(p).heat, sh = showers(p) * heatPrice(p.heating);
+  const heat = base(p).heat, sh = showers(p) * warm(p);
   return TIPS.filter((t) => !t.if || t.if(p)).map((t) => ({ ...t,
     save: t.g === 'heat' ? heat * t.f : t.g === 'shower' ? sh * t.f : t.g === 'el' ? t.kwh(p) * PRICE : t.eur(p) }))
     .sort((a, b) => b.save - a.save);
@@ -55,7 +61,7 @@ export function rank(p) {
 export function combined(p, ids) {
   const list = rank(p).filter((t) => ids.includes(t.id));
   const left = (g) => list.filter((t) => t.g === g).reduce((a, t) => a * (1 - t.f), 1);
-  return base(p).heat * (1 - left('heat')) + showers(p) * heatPrice(p.heating) * (1 - left('shower'))
+  return base(p).heat * (1 - left('heat')) + showers(p) * warm(p) * (1 - left('shower'))
     + list.filter((t) => t.g === 'el' || t.g === 'eur').reduce((a, t) => a + t.save, 0);
 }
 

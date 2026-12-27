@@ -47,32 +47,47 @@
     .btn-ghost { background: transparent; color: var(--navy); border: 2px solid var(--line); }
     .btn-ghost:hover { background: transparent; border-color: var(--navy); }
 
-    h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); line-height: 1.15; color: var(--navy); letter-spacing: -.5px; max-width: 18em; }
+    h1 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); line-height: 1.15; color: var(--navy); letter-spacing: -.5px; max-width: 26em; }
     h2 { font-size: clamp(1.45rem, 3vw, 2rem); color: var(--navy); line-height: 1.25; }
-    .lead { font-size: 1.1rem; color: var(--muted); max-width: 38em; margin-top: .9rem; }
-    .intro { padding: 3rem 0 2rem; }
+    .lead { font-size: 1.1rem; color: var(--muted); max-width: 46em; margin-top: .7rem; }
+    .intro { padding: 2rem 0 1.5rem; }
     section { padding: 3.5rem 0 0; }
     .sub { color: var(--muted); max-width: 42em; margin-top: .4rem; }
 
-    /* Profil */
-    .profile { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem 1.5rem; }
-    .profile > div { grid-column: span 4; min-width: 0; }
-    .profile > .wide { grid-column: span 6; }
-    .lb { display: block; font-weight: 700; font-size: .92rem; margin-bottom: .45rem; }
-    .stepper { display: flex; align-items: center; gap: .5rem; }
-    .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); font-size: 1.3rem; font-weight: 700; line-height: 1; }
-    .stepper button:hover { border-color: var(--navy); }
-    .stepper output { min-width: 5.2em; text-align: center; font-weight: 700; }
-    select { width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 0 .7rem; }
-    .seg { display: flex; gap: .4rem; }
-    .seg button, .chip { min-height: 44px; border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 0 1.1rem; font-weight: 600; font-size: .92rem; }
-    :is(.seg button, .chip)[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: #fff; }
+    /* Aufbau: Eingaben links (bleiben stehen), Tipps rechts */
+    .layout { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .profile { position: sticky; top: 84px; max-height: calc(100vh - 96px); overflow-y: auto; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; display: grid; gap: .7rem; }
+    .profile > div:not(:first-child, .now), .profile > details { order: 2; }
+    .profile > .now { order: 1; }
+    .profile h2 { font-size: 1.15rem; }
+    .profile .eg { font-size: .82rem; color: var(--muted); }
+    .lb { display: flex; justify-content: space-between; font-weight: 700; font-size: .88rem; margin-bottom: .35rem; }
+    .lb output { color: var(--orange-ink); }
+    .opts { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: .35rem; }
+    .opts button { min-height: 44px; border: 1.5px solid var(--line); background: var(--bg); border-radius: 10px; padding: .2rem .15rem; font-weight: 600; font-size: .8rem; line-height: 1.25; }
+    .opts button:hover { border-color: var(--navy); }
+    .opts button[aria-pressed=true], .chip[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: #fff; }
+    input[type=range] { width: 100%; height: 32px; -webkit-appearance: none; appearance: none; background: none; cursor: pointer; display: block; }
+    input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--orange) var(--pos, 40%), var(--line) var(--pos, 40%)); }
+    input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+    input[type=range]::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--orange); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: var(--orange); border: 3px solid var(--white); box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+    input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--orange); border: 3px solid var(--white); box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+    .profile details { margin: 0; }
+    .money { display: flex; align-items: center; gap: .5rem; margin-top: .3rem; font-weight: 600; }
+    .money input { width: 8.5rem; min-height: 44px; font: inherit; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 0 .7rem; }
+    .now { background: var(--bg); border-radius: 10px; padding: .5rem .8rem; font-size: .88rem; color: var(--muted); }
+    .now b { color: var(--navy); font-size: 1.15rem; white-space: nowrap; } .now .free b { color: var(--good); }
+    .now div { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+    .now .btn { display: none; }
+    .strip { display: none; }
+    .chip { min-height: 40px; border: 1.5px solid var(--line); background: var(--white); border-radius: 999px; padding: 0 1rem; font-weight: 600; font-size: .88rem; }
 
     /* Tippliste + Merkzettel */
-    .cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; margin-top: 1.5rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
-    .tips { list-style: none; display: grid; gap: .75rem; }
-    .tip { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0; }
+    .tips { list-style: none; display: grid; gap: .6rem; }
+    .morebtn { width: 100%; margin-top: .6rem; }
+    .tip { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius); padding: .9rem 1.1rem; }
     .tip.on { border-color: var(--good); }
     .tip.done { opacity: .6; }
     .top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: start; }
@@ -81,19 +96,21 @@
     .tip p { color: var(--muted); font-size: .94rem; margin-top: .2rem; }
     .eur { text-align: right; font-weight: 700; font-size: 1.35rem; color: var(--navy); white-space: nowrap; line-height: 1.2; font-variant-numeric: tabular-nums; }
     .eur small { display: block; font-size: .75rem; font-weight: 500; color: var(--muted); }
-    .bar { height: 6px; border-radius: 3px; background: var(--bg); margin: .8rem 0 .7rem; overflow: hidden; }
+    .bar { height: 5px; border-radius: 3px; background: var(--bg); margin: .6rem 0 .5rem; overflow: hidden; }
     .bar i { display: block; height: 100%; border-radius: 3px; background: var(--orange); transition: width .35s; }
-    .act { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+    .act { position: relative; min-height: 40px; }
+    .act details { margin: 0; } .act summary { padding: .55rem 0; margin-right: 11rem; }
+    .act > button { position: absolute; top: 0; right: 0; }
     .act button { min-height: 40px; border-radius: 999px; font-weight: 700; font-size: .88rem; padding: 0 1rem; border: 1.5px solid var(--line); background: transparent; }
     .act .add { border-color: var(--navy); color: var(--navy); }
     .act .add[aria-pressed=true] { background: var(--good-soft); border-color: var(--good); color: var(--good); }
     .act .have { border-color: transparent; color: var(--muted); padding: 0 .4rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-    .eff { margin-left: auto; font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .eff { display: block; font-size: .82rem; font-weight: 500; color: var(--muted); }
     details { margin-top: .5rem; }
     summary { cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--muted); padding: .3rem 0; }
     details p { font-size: .88rem; }
 
-    .sum { position: sticky; top: 92px; background: linear-gradient(135deg, #021B33 0%, #003366 100%); color: #fff; border-radius: 20px; padding: 1.5rem; }
+    .sum { margin-top: 1.25rem; background: linear-gradient(135deg, #021B33 0%, #003366 100%); color: #fff; border-radius: 20px; padding: 1.5rem; }
     [data-theme=dark] .sum { background: linear-gradient(135deg, #0B2540 0%, #1C4A7A 100%); }
     .sum h2 { color: #fff; font-size: 1.05rem; }
     .big { font-size: 2.5rem; font-weight: 700; line-height: 1.15; margin-top: .4rem; font-variant-numeric: tabular-nums; }
@@ -103,7 +120,8 @@
     .sum ul { list-style: none; margin: .9rem 0; display: grid; gap: .3rem; font-size: .9rem; }
     .sum li { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(255,255,255,.2); padding-top: .3rem; }
     .sum .btn { width: 100%; margin-top: .4rem; }
-    .mini { display: none; }
+    .mini { display: flex; gap: 1.5rem; position: fixed; left: 50%; transform: translateX(-50%); bottom: .9rem; z-index: 40; width: min(30rem, calc(100% - 1.5rem)); background: #003366; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: .7rem 1.4rem; justify-content: space-between; font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
+    [data-theme=dark] .mini { background: #1C4A7A; }
 
     /* Schätzspiel */
     .quiz { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 2rem; margin-top: 1.5rem; }
@@ -132,23 +150,25 @@
     footer ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
     footer a { color: inherit; text-decoration: none; font-weight: 600; }
 
+    @media (min-width: 901px) { .mini { left: auto; transform: none; right: max(1.5rem, calc(50vw - 570px + 1.5rem)); } }
     @media (max-width: 900px) {
-      .cols { grid-template-columns: minmax(0, 1fr); }
-      .sum { position: static; }
-      .profile > div, .profile > .wide { grid-column: span 6; }
-      .mini { display: flex; position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 40; background: #003366; color: #fff; border-radius: 999px; padding: .7rem 1.3rem; justify-content: space-between; font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
-      [data-theme=dark] .mini { background: #1C4A7A; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+      .profile { position: static; max-height: none; }
+      .profile > .now { order: 3; padding: .8rem; }
+      .now .btn { display: flex; margin-top: .8rem; }
+      .strip { position: fixed; top: 72px; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--white); border-bottom: 1px solid var(--line); padding: .3rem 1rem; font-size: .82rem; font-weight: 600; text-decoration: none; color: var(--text); min-height: 44px; }
+      .strip span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .strip span:last-child { color: var(--blue); text-decoration: underline; }
+      html { scroll-padding-top: 130px; }
       footer { padding-bottom: 5rem; }
     }
     @media (max-width: 560px) {
       .wrap { padding: 0 1rem; }
       .nav-cta { display: none; }
-      .intro { padding: 2rem 0 1.5rem; }
-      .profile > div, .profile > .wide { grid-column: 1 / -1; }
-      .top { grid-template-columns: minmax(0, 1fr) auto; }
-      .top .ico { display: none; }
-      .top p { grid-column: 1 / -1; }
-      .eff { margin-left: 0; width: 100%; order: -1; }
+      .intro { padding: 1.4rem 0 1.1rem; }
+      .lead { font-size: 1rem; margin-top: .6rem; }
+      .top { grid-template-columns: 36px minmax(0, 1fr) auto; gap: .2rem .7rem; }
+      .ico { width: 36px; height: 36px; font-size: 1.3rem; }
       .quiz, .lever { padding: 1.25rem; }
       .duel button { padding: 1rem .5rem; font-size: .92rem; }
       .lever .btn { width: 100%; }
@@ -171,29 +191,32 @@
   <main class="wrap">
     <div class="intro">
       <h1 data-t="h1">Was spart in Ihrem Haus wirklich Geld?</h1>
-      <p class="lead" data-t="lead">Die meisten Energiespartipps verraten nicht, wie viel sie bringen. Hier steht bei jedem Tipp ein Betrag, überschlagen für Ihr Haus. Der größte steht oben.</p>
+      <p class="lead" data-t="lead">Die meisten Energiespartipps verraten nicht, wie viel sie bringen. Hier steht bei jedem Tipp ein Betrag, überschlagen für Ihr Haus.</p>
     </div>
 
-    <div class="profile" id="profile">
-      <div><span class="lb" id="lbP" data-t="persons">Personen im Haushalt</span>
-        <div class="stepper" role="group" aria-labelledby="lbP"><button type="button" data-step="persons" data-d="-1">−</button><output id="oP"></output><button type="button" data-step="persons" data-d="1">+</button></div></div>
-      <div><span class="lb" id="lbA" data-t="area">Wohnfläche</span>
-        <div class="stepper" role="group" aria-labelledby="lbA"><button type="button" data-step="area" data-d="-10">−</button><output id="oA"></output><button type="button" data-step="area" data-d="10">+</button></div></div>
-      <div><span class="lb" id="lbV" data-t="pv">Haben Sie eine PV-Anlage?</span>
-        <div class="seg" role="group" aria-labelledby="lbV"><button type="button" data-pv="0" data-t="no">Nein</button><button type="button" data-pv="1" data-t="yes">Ja</button></div></div>
-      <div class="wide"><label class="lb" for="age" data-t="age">Baujahr und Zustand</label><select id="age"></select></div>
-      <div class="wide"><label class="lb" for="heating" data-t="heating">Heizung</label><select id="heating"></select></div>
-    </div>
-
-    <section id="liste">
-      <h2 data-t="listH">Ihre Tipps, nach Ersparnis gereiht</h2>
-      <p class="sub" data-t="listS">Merken Sie sich, was Sie angehen wollen. Ihre Merkliste zeigt, was alles zusammen bringt.</p>
-      <div class="chips" id="filter" role="group"></div>
-      <div class="cols">
-        <ul class="tips" id="tips"></ul>
-        <aside class="sum" id="merkliste" aria-live="polite"></aside>
+    <div class="layout">
+      <div class="profile" id="profile">
+        <div><h2 data-t="houseH">Ihr Haus</h2><p class="eg" id="eg" data-t="example">Das ist ein Beispielhaus. Tippen Sie an, was bei Ihnen anders ist.</p></div>
+        <div><span class="lb" id="lbP" data-t="persons">Personen im Haushalt</span><div class="opts" style="--n:6" role="group" aria-labelledby="lbP" data-k="persons"></div></div>
+        <div><label class="lb" for="area"><span data-t="area">Wohnfläche</span><output id="oA" for="area"></output></label><input type="range" id="area" min="40" max="300" step="5"></div>
+        <div><span class="lb" id="lbB" data-t="age">Baujahr</span><div class="opts" style="--n:2" role="group" aria-labelledby="lbB" data-k="age"></div></div>
+        <div><span class="lb" id="lbH" data-t="heating">Heizung</span><div class="opts" style="--n:3" role="group" aria-labelledby="lbH" data-k="heating"></div></div>
+        <div><span class="lb" id="lbV" data-t="pv">PV-Anlage am Dach?</span><div class="opts" style="--n:2" role="group" aria-labelledby="lbV" data-k="pv"></div></div>
+        <details id="billBox"><summary data-t="billS">Heizkosten bekannt? Dann wird es genauer</summary>
+          <div class="money"><input type="number" id="bill" inputmode="numeric" min="100" max="20000" step="50" aria-describedby="billHint"><label for="bill" data-t="billL">€ pro Jahr</label></div>
+          <p class="eg" id="billHint" data-t="billH">Laut letzter Abrechnung, mit Warmwasser. Leer lassen, dann schätzen wir.</p></details>
+        <div class="now" id="now" aria-live="polite"></div>
       </div>
-    </section>
+      <div>
+        <div id="liste">
+          <h2 data-t="listH">Die größte Ersparnis zuerst</h2>
+          <div class="chips" id="filter" role="group"></div>
+          <ul class="tips" id="tips"></ul>
+          <button type="button" class="btn btn-ghost morebtn" id="more"></button>
+        </div>
+        <aside class="sum" id="merkliste"></aside>
+      </div>
+    </div>
 
     <section id="spiel">
       <h2 data-t="quizH">Was braucht mehr Energie?</h2>
@@ -211,6 +234,7 @@
 
     <section class="src" id="quellen"><h2 data-t="srcH">Quellen und Rechenweg</h2><div id="srcBody"></div></section>
   </main>
+  <a class="strip" href="#profile" id="strip" hidden></a>
   <a class="mini" href="#merkliste" id="mini" hidden></a>
 
   <footer><div class="wrap"><span data-t="copy">© 2026 Smart Retro · Prototyp in der Testphase</span>
@@ -221,10 +245,10 @@
     const T = {
       de: {
         title: 'Energiespartipps: Was spart in Ihrem Haus wie viel? – Smart Retro',
-        ages: { old: 'Vor 1980, nicht saniert', mid: '1980 bis 1999', ren: '2000 bis 2010 oder Altbau thermisch saniert', new: 'Ab 2011' },
-        heats: { gas: 'Gas', oil: 'Öl', pellets: 'Pellets', district: 'Fernwärme', hp: 'Wärmepumpe', direct: 'Strom direkt (z. B. Nachtspeicher)' },
+        ages: { old: 'Vor 1980, unsaniert', mid: '1980 bis 1999', ren: '2000 bis 2010 oder saniert', new: 'Ab 2011' },
+        heats: { gas: 'Gas', oil: 'Öl', pellets: 'Pellets', district: 'Fern&shy;wärme', hp: 'Wärme&shy;pumpe', direct: 'Strom direkt' }, pvs: { false: 'Nein', true: 'Ja' },
         effort: ['Sofort, kostet nichts', 'Kleine Anschaffung', 'Mit Fachbetrieb'], filter: ['Alle', 'Sofort und gratis', 'Kleine Anschaffung', 'Mit Fachbetrieb'], filterL: 'Tipps nach Aufwand filtern',
-        perYear: 'pro Jahr', about: 'ca.', add: 'Vormerken', added: '✓ Vorgemerkt', have: 'Mache ich schon', haveOn: 'Doch noch offen', how: 'So gerechnet', at: 'Mehr dazu bei klimaaktiv', less: 'weniger', more: 'mehr',
+        perYear: 'pro Jahr', about: 'ca.', add: 'Vormerken', added: '✓ Vorgemerkt', have: 'Mache ich schon', haveOn: 'Doch noch offen', tell: 'So geht’s', how: 'So gerechnet:', nowA: 'Energiekosten heute', nowB: 'Mit allen Gratis-Tipps', toTips: 'Meine Tipps ansehen', moreN: (n) => `${n} weitere Tipps zeigen`, fewer: 'Weniger zeigen', change: 'Ändern', pers: (n) => n === '1' ? '1 Person' : `${n} Personen`, at: 'Mehr dazu bei klimaaktiv', less: 'weniger', more: 'mehr',
         sumH: 'Ihre Merkliste', sum0: 'Noch leer. Tippen Sie bei einem Tipp auf „Vormerken“.', sumP: (a, b) => `Energiekosten von ca. ${a} auf ${b} im Jahr`, sumN: 'Zusammen weniger als die Einzelbeträge, wenn sich Heiz- oder Duschtipps überschneiden.',
         share: 'Liste teilen', copied: 'Kopiert', shareT: 'Meine Energiespar-Liste', mini: (n) => `${n} vorgemerkt`, empty: 'Hier gibt es für Ihr Haus keinen Tipp.',
         q: (i) => `Duell ${i} von 5`, score: (s) => `${s} richtig`, right: 'Richtig.', wrong: 'Leider nein.', next: 'Nächstes Duell', end: 'Zum Ergebnis', again: 'Noch einmal',
@@ -255,20 +279,21 @@
         src: `<ul>
           <li><b>klimaaktiv</b>, Initiative des Bundes: <a href="${KA}" target="_blank" rel="noopener">Energiesparen für Private</a>. Von dort stammen die meisten Prozentwerte. Bei jedem Tipp ist die passende Seite verlinkt, dort finden Sie viele weitere Tipps.</li>
           <li><b>Umweltbundesamt (Deutschland)</b>: <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/elektrogeraete/waeschetrockner" target="_blank" rel="noopener">Verbrauch von Wäschetrocknern</a>.</li>
-          <li><b>Eigene Annahmen und Rechnung</b>: Preise (Richtwerte Dezember 2026, wie im Rechner): Strom 30, Gas 14, Öl 16, Pellets 9,5, Fernwärme 13 ct/kWh. Heizwärme je m² und Jahr nach Baujahr: 180, 130, 85 oder 50 kWh. Wärmepumpe mit Jahresarbeitszahl 3,5.</li></ul>
+          <li><b>Eigene Annahmen und Rechnung</b>: Preise (Richtwerte Dezember 2026, wie im Rechner): Strom 30, Gas 14, Öl 16, Pellets 9,5, Fernwärme 13 ct/kWh. Heizwärme je m² und Jahr nach Baujahr: 180, 130, 85 oder 50 kWh. Wärmepumpe mit Jahresarbeitszahl 3,5. Tragen Sie Ihre Heizkosten ein, ersetzt das die Schätzung für Heizung und Warmwasser.</li></ul>
           <p>Texte und Berechnung sind von Smart Retro. Es besteht keine Kooperation mit klimaaktiv oder den Ministerien. Alle Beträge sind ein Überschlag und keine Zusage: Ihr tatsächlicher Verbrauch kann deutlich abweichen. Mit PV-Anlage ist gesparter Strom an sonnigen Tagen weniger wert als hier gerechnet. Ihre Angaben bleiben auf dieser Seite im Browser und werden nicht gespeichert.</p>`,
       },
       en: {
         title: 'Energy saving tips: what saves how much in your home? – Smart Retro',
-        cta: 'Calculate now', h1: 'What really saves money in your home?', lead: 'Most energy saving tips do not say how much they save. Here every tip comes with an amount, estimated for your home. The biggest is at the top.',
-        persons: 'People in the household', area: 'Living area', pv: 'Do you have solar panels?', no: 'No', yes: 'Yes', age: 'Year built and condition', heating: 'Heating',
-        listH: 'Your tips, ranked by savings', listS: 'Pick what you want to do. Your list shows what it all adds up to.', quizH: 'Which one uses more energy?', quizS: 'Five duels. Most people guess wrong on some of them.',
+        cta: 'Calculate now', h1: 'What really saves money in your home?', lead: 'Most energy saving tips do not say how much they save. Here every tip comes with an amount, estimated for your home.',
+        persons: 'People in the household', area: 'Living area', pv: 'Solar panels on the roof?', age: 'Year built', heating: 'Heating', houseH: 'Your home', example: 'This is an example home. Tap whatever is different for you.',
+        billS: 'Know your heating costs? Get a better estimate', billL: '€ per year', billH: 'From your last bill, including hot water. Leave empty and we will estimate.',
+        listH: 'Biggest savings first', quizH: 'Which one uses more energy?', quizS: 'Five duels. Most people guess wrong on some of them.',
         leverH: 'What about solar, storage or a heat pump?', leverP: 'Tips lower your consumption. Whether a new system pays off depends on roof, weather and heating. Our calculator simulates this for your home hour by hour, for a full year.', leverB: 'Calculate for free',
         srcH: 'Sources and method', copy: '© 2026 Smart Retro · Prototype in testing phase', home: 'Home', legal: 'Legal notice', priv: 'Privacy policy',
-        ages: { old: 'Before 1980, not renovated', mid: '1980 to 1999', ren: '2000 to 2010, or older and insulated', new: '2011 or later' },
-        heats: { gas: 'Gas', oil: 'Oil', pellets: 'Pellets', district: 'District heating', hp: 'Heat pump', direct: 'Direct electric (e.g. storage heater)' },
+        ages: { old: 'Before 1980, not insulated', mid: '1980 to 1999', ren: '2000 to 2010 or insulated', new: '2011 or later' },
+        heats: { gas: 'Gas', oil: 'Oil', pellets: 'Pellets', district: 'District heat', hp: 'Heat pump', direct: 'Direct electric' }, pvs: { false: 'No', true: 'Yes' },
         effort: ['Right away, free', 'Small purchase', 'Needs a professional'], filter: ['All', 'Right away, free', 'Small purchase', 'Needs a professional'], filterL: 'Filter tips by effort',
-        perYear: 'per year', about: 'approx.', add: 'Add to list', added: '✓ On my list', have: 'Already doing this', haveOn: 'Not done after all', how: 'How we calculated', at: 'More at klimaaktiv (German)', less: 'less', more: 'more',
+        perYear: 'per year', about: 'approx.', add: 'Add to list', added: '✓ On my list', have: 'Already doing this', haveOn: 'Not done after all', tell: 'How it works', how: 'How we calculated:', nowA: 'Energy costs today', nowB: 'With all free tips', toTips: 'See my tips', moreN: (n) => `Show ${n} more tips`, fewer: 'Show fewer', change: 'Change', pers: (n) => n === '1' ? '1 person' : `${n} people`, at: 'More at klimaaktiv (German)', less: 'less', more: 'more',
         sumH: 'Your list', sum0: 'Still empty. Press “Add to list” on a tip.', sumP: (a, b) => `Energy costs from approx. ${a} to ${b} per year`, sumN: 'Together less than the single amounts if heating or shower tips overlap.',
         share: 'Share list', copied: 'Copied', shareT: 'My energy saving list', mini: (n) => `${n} on my list`, empty: 'No tip of this kind for your home.',
         q: (i) => `Duel ${i} of 5`, score: (s) => `${s} correct`, right: 'Correct.', wrong: 'Not quite.', next: 'Next duel', end: 'See result', again: 'Play again',
@@ -299,7 +324,7 @@
         src: `<ul>
           <li><b>klimaaktiv</b>, an initiative of the Austrian federal government: <a href="${KA}" target="_blank" rel="noopener">Energy saving for households (German)</a>. Most percentages come from there. Each tip links to the matching page, where you will find many more tips.</li>
           <li><b>German Environment Agency</b>: <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/elektrogeraete/waeschetrockner" target="_blank" rel="noopener">Tumble dryer consumption (German)</a>.</li>
-          <li><b>Our own assumptions and calculation</b>: prices (guide values December 2026, as in the calculator): electricity 30, gas 14, oil 16, pellets 9.5, district heating 13 ct/kWh. Space heating per m² and year by age: 180, 130, 85 or 50 kWh. Heat pump with a seasonal performance factor of 3.5.</li></ul>
+          <li><b>Our own assumptions and calculation</b>: prices (guide values December 2026, as in the calculator): electricity 30, gas 14, oil 16, pellets 9.5, district heating 13 ct/kWh. Space heating per m² and year by age: 180, 130, 85 or 50 kWh. Heat pump with a seasonal performance factor of 3.5. If you enter your heating costs, they replace the estimate for heating and hot water.</li></ul>
           <p>Texts and calculation are by Smart Retro. There is no cooperation with klimaaktiv or the ministries. All amounts are rough estimates, not promises: your actual consumption may differ considerably. With solar panels, electricity saved on sunny days is worth less than shown here. Your entries stay on this page in your browser and are not stored.</p>`,
       },
     };
@@ -308,7 +333,10 @@
 
     const $ = (s) => document.querySelector(s);
     const p = { persons: 3, area: 140, age: 'mid', heating: 'gas', pv: false };
-    const LIM = { persons: [1, 6], area: [40, 400] };
+    const SHOW = 5; // so viele Tipps ohne Aufklappen
+    const ownBill = () => p.heating !== 'hp' && p.heating !== 'direct'; // Strom-Heizungen haben meist keine eigene Abrechnung
+    let bill = 0, all = false;
+    const openTips = new Set(), seen = { profile: true, liste: true }; // seen: gerade im Bild
     const picked = new Set(), done = new Set();
     let lang = 'de', t = T.de, filter = -1, qi = 0, score = 0, answer = null;
     const num = (x, d = 0) => x.toLocaleString(lang === 'de' ? 'de-AT' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -318,34 +346,36 @@
     const mine = () => rank(p).filter((x) => picked.has(x.id) && !done.has(x.id));
 
     function drawProfile() {
-      $('#oP').textContent = p.persons === 6 ? '6+' : p.persons;
-      $('#oA').textContent = `${p.area} m²`;
-      document.querySelectorAll('[data-step]').forEach((b) => {
-        const k = b.dataset.step, d = +b.dataset.d; b.disabled = d < 0 ? p[k] <= LIM[k][0] : p[k] >= LIM[k][1];
-        b.setAttribute('aria-label', `${t[k]}: ${d < 0 ? t.less : t.more}`);
-      });
-      document.querySelectorAll('[data-pv]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.pv === '1') === p.pv)));
+      p.bill = ownBill() ? bill : 0;
+      $('#oA').textContent = `${p.area} m²`; $('#area').value = p.area; $('#area').style.setProperty('--pos', `${(p.area - 40) / 2.6}%`); $('#area').setAttribute('aria-valuetext', `${p.area} m²`);
+      document.querySelectorAll('.opts button').forEach((b) => b.setAttribute('aria-pressed', String(String(p[b.parentNode.dataset.k]) === b.dataset.v)));
+      $('#billBox').hidden = !ownBill();
+      const free = rank(p).filter((x) => x.effort === 0 && !done.has(x.id)).map((x) => x.id);
+      $('#now').innerHTML = `<div><span>${t.nowA}</span><b>${t.about} ${eur(r10(base(p).total))}</b></div><div class="free"><span>${t.nowB}</span><b>− ${eur(r10(combined(p, free)))}</b></div><a class="btn btn-sm" href="#liste">${t.toTips}</a>`;
+      $('#strip').innerHTML = `<span>${[t.pers(p.persons === 6 ? '6+' : String(p.persons)), `${p.area} m²`, t.heats[p.heating], t.ages[p.age]].join(' · ')}</span><span>${t.change}</span>`;
     }
     function drawTips() {
-      const all = rank(p), max = all[0].save;
-      const list = all.filter((x) => filter < 0 || x.effort === filter).sort((a, b) => done.has(a.id) - done.has(b.id));
-      $('#tips').innerHTML = list.map((x) => {
+      const ranked = rank(p), max = ranked[0].save;
+      const list = ranked.filter((x) => filter < 0 || x.effort === filter).sort((a, b) => done.has(a.id) - done.has(b.id));
+      $('#tips').innerHTML = list.slice(0, all ? undefined : SHOW).map((x) => {
         const [ico, h, txt, how] = t.tips[x.id], on = picked.has(x.id), dn = done.has(x.id);
         return `<li class="tip${on && !dn ? ' on' : ''}${dn ? ' done' : ''}" data-id="${x.id}">
-          <div class="top"><span class="ico" aria-hidden="true">${ico}</span><div><h3>${h}</h3></div><div class="eur">${eur(r5(x.save))}<small>${t.perYear}</small></div>
-          <p style="grid-column:1/-1">${txt}</p></div>
+          <div class="top"><span class="ico" aria-hidden="true">${ico}</span><div><h3>${h}</h3><span class="eff">${t.effort[x.effort]}</span></div><div class="eur">${eur(r5(x.save))}<small>${t.perYear}</small></div></div>
           <div class="bar" aria-hidden="true"><i style="width:${Math.max(1.5, x.save / max * 100)}%"></i></div>
-          <div class="act">${dn ? '' : `<button type="button" class="add" aria-pressed="${on}">${on ? t.added : t.add}</button>`}<button type="button" class="have" aria-pressed="${dn}">${dn ? t.haveOn : t.have}</button><span class="eff">${t.effort[x.effort]}</span></div>
-          <details><summary>${t.how}</summary><p>${how} <a href="${KA + x.src}" target="_blank" rel="noopener">${t.at}</a></p></details></li>`;
+          <div class="act"><details${openTips.has(x.id) ? ' open' : ''}><summary>${t.tell}</summary><p>${txt}</p><p><b>${t.how}</b> ${how} <a href="${KA + x.src}" target="_blank" rel="noopener">${t.at}</a></p>${dn ? '' : `<button type="button" class="have" aria-pressed="false">${t.have}</button>`}</details>
+          <button type="button" class="${dn ? 'have' : 'add'}" aria-pressed="${dn || on}">${dn ? t.haveOn : on ? t.added : t.add}</button></div></li>`;
       }).join('') || `<li class="tip"><p>${t.empty}</p></li>`;
+      const rest = list.length - SHOW;
+      $('#more').hidden = rest <= 0; $('#more').textContent = all ? t.fewer : t.moreN(rest);
     }
+    const drawMini = () => { $('#mini').hidden = !mine().length || !seen.liste; };
     function drawSum() {
       const m = mine(), b = base(p).total, s = combined(p, m.map((x) => x.id));
       $('#merkliste').innerHTML = `<h2>${t.sumH}</h2>` + (m.length
         ? `<div class="big">${t.about} ${eur(r10(s))}</div><p>${t.perYear}</p><div class="bill" aria-hidden="true"><i style="width:${(1 - s / b) * 100}%"></i></div><p>${t.sumP(eur(r10(b)), eur(r10(b) - r10(s)))}</p>
            <ul>${m.map((x) => `<li><span>${t.tips[x.id][1]}</span><b>${eur(r5(x.save))}</b></li>`).join('')}</ul>${m.length > 1 ? `<p style="font-size:.8rem">${t.sumN}</p>` : ''}<button type="button" class="btn" id="share">${t.share}</button>`
         : `<p style="margin-top:.5rem">${t.sum0}</p>`);
-      const mini = $('#mini'); mini.hidden = !m.length;
+      const mini = $('#mini'); drawMini();
       mini.innerHTML = `<span>${t.mini(m.length)}</span><span>${t.about} ${eur(r10(s))} ${t.perYear}</span>`;
     }
     function drawQuiz() {
@@ -368,29 +398,39 @@
       document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; });
       document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
       document.querySelectorAll('.js-start').forEach((a) => { a.href = `eingabe.html?lang=${lang}`; });
-      for (const [id, o] of [['age', t.ages], ['heating', t.heats]]) { $('#' + id).innerHTML = Object.entries(o).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); $('#' + id).value = p[id]; }
+      const O = { persons: { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6+' }, age: t.ages, heating: t.heats, pv: t.pvs };
+      document.querySelectorAll('.opts').forEach((g) => { g.innerHTML = Object.entries(O[g.dataset.k]).map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join(''); });
       $('#filter').setAttribute('aria-label', t.filterL);
       $('#filter').innerHTML = t.filter.map((f, i) => `<button type="button" class="chip" data-f="${i - 1}" aria-pressed="${filter === i - 1}">${f}</button>`).join('');
       $('#srcBody').innerHTML = t.src;
       draw(); drawQuiz();
     }
 
+    const touched = () => { $('#eg').hidden = true; draw(); };
     $('#profile').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.step) { const k = b.dataset.step, [lo, hi] = LIM[k]; p[k] = Math.min(hi, Math.max(lo, p[k] + +b.dataset.d)); }
-      if (b.dataset.pv) p.pv = b.dataset.pv === '1';
-      draw();
+      const b = e.target.closest('.opts button'); if (!b) return;
+      const k = b.parentNode.dataset.k, v = b.dataset.v;
+      p[k] = k === 'persons' ? +v : k === 'pv' ? v === 'true' : v;
+      touched();
     });
-    for (const id of ['age', 'heating']) $('#' + id).addEventListener('change', (e) => { p[id] = e.target.value; draw(); });
+    $('#area').addEventListener('input', (e) => { p.area = +e.target.value; touched(); });
+    $('#bill').addEventListener('input', (e) => { bill = e.target.value && e.target.checkValidity() ? +e.target.value : 0; touched(); });
+    $('#bill').addEventListener('change', (e) => e.target.reportValidity());
+    $('#more').addEventListener('click', () => { all = !all; drawTips(); if (!all) $('#more').scrollIntoView({ block: 'center' }); else $('#tips').children[SHOW]?.querySelector('summary').focus({ preventScroll: true }); });
+    $('#tips').addEventListener('toggle', (e) => { const id = e.target.closest('.tip').dataset.id; e.target.open ? openTips.add(id) : openTips.delete(id); }, true);
+    // Handy: kurze Zusammenfassung der Eingaben oben, sobald das Formular aus dem Bild ist und solange die Tipps sichtbar sind
+    const io = new IntersectionObserver((es) => { es.forEach((x) => { seen[x.target.id] = x.isIntersecting; }); $('#strip').hidden = seen.profile || !seen.liste; drawMini(); }, { rootMargin: '-120px 0px 0px 0px' });
+    io.observe($('#profile')); io.observe($('#liste'));
     $('#filter').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      filter = +b.dataset.f; document.querySelectorAll('#filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawTips();
+      filter = +b.dataset.f; all = false; document.querySelectorAll('#filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawTips();
     });
     $('#tips').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const id = b.closest('.tip').dataset.id, set = b.classList.contains('add') ? picked : done, cls = b.classList.contains('add') ? '.add' : '.have';
       set.has(id) ? set.delete(id) : set.add(id);
-      drawTips(); drawSum();
+      if (cls === '.have') openTips.delete(id);
+      draw();
       $(`.tip[data-id=${id}] ${cls}`)?.focus({ preventScroll: true });
     });
     $('#merkliste').addEventListener('click', async (e) => {
