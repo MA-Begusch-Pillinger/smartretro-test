@@ -50,4 +50,11 @@ for y in (REF_YEAR,):
     json.dump({"hourly": {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in ts], "temperature_2m": T,
                           "soil_temperature_100_to_255cm": soil, "shortwave_radiation": ghi,
                           "global_tilted_irradiance": gti}}, open(f"{OUT}/openmeteo_{y}.json", "w"))
+    # Direkt normal und diffus für die Ersatzrechnung bei PVGIS-Ausfall (vereinfachte Aufteilung, mit einzelnen Lücken)
+    dni, dhi = [round(0.8 * g, 1) for g in ghi], [round(0.4 * g, 1) for g in ghi]
+    for arr in (dni, dhi):
+        for i in rnd.sample(range(len(ts)), 5):
+            arr[i] = None
+    json.dump({"hourly": {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in ts], "direct_normal_irradiance": dni,
+                          "diffuse_radiation": dhi}}, open(f"{OUT}/openmeteo_rad_{y}.json", "w"))
 print("Fixtures geschrieben:", sorted(os.listdir(OUT)))

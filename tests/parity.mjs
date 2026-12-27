@@ -25,9 +25,11 @@ if (!pyOutPath) {
 }
 const PY = JSON.parse(readFileSync(pyOutPath, 'utf8').replace(/\bNaN\b/g, 'null').replace(/-?Infinity/g, 'null'));
 
-const fixtureFetch = (tz) => async (url) => {
+const fixtureFetch = (tz, down = false) => async (url) => {
   let data;
   if (url.includes('forecast')) data = { timezone: tz };
+  else if (down && url.startsWith('/api/pvgis')) return { ok: false, status: 503 };
+  else if (url.includes('direct_normal_irradiance')) data = JSON.parse(readFileSync(`${FIX}/openmeteo_rad_${url.match(/start_date=(\d{4})/)[1]}.json`, 'utf8'));
   else if (url.startsWith('/api/pvgis')) data = JSON.parse(readFileSync(`${FIX}/pvgis_${new URL(url, 'http://x').searchParams.get('year')}.json`, 'utf8'));
   else data = JSON.parse(readFileSync(`${FIX}/openmeteo_${url.match(/start_date=(\d{4})/)[1]}.json`, 'utf8'));
   return { ok: true, status: 200, json: async () => data };
@@ -68,7 +70,8 @@ function compareRows(label, pyRows, jsRows, skip = new Set()) {
 for (const c of cases) {
   console.log(`Fall ${c.name} (${c.tz})`);
   const t0 = performance.now();
-  const js = await simulate(c.payload, { year: YEAR, fetch: fixtureFetch(c.tz) });
+  const js = await simulate(c.payload, { year: YEAR, fetch: fixtureFetch(c.tz, c.pvgis_down) });
+  if (js.pvSource !== (c.pvgis_down ? 'openmeteo' : 'pvgis')) { failures++; console.log('  ✗ pvSource:', js.pvSource); }
   console.log(`  JS-Rechenzeit: ${(performance.now() - t0).toFixed(0)} ms`);
   const py = PY[c.name];
   compareRows('Stundenwerte', py.df, js.df, new Set(['time']));

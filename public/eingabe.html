@@ -325,6 +325,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;cursor:point
 
 <section id="res">
 <div class="rtop"><h2>Ihre Ergebnisse</h2><div class="row"><button type="button" class="btn s" id="edit">Eingaben ändern</button><button type="button" class="btn p" id="again">Neue Simulation</button></div></div>
+<div class="info" id="pvSub" role="status" hidden></div>
 <div id="mx"></div><div id="fin"></div>
 <h2 class="sec" id="hFin"></h2>
 <div class="pn"><h3 class="ta" id="tFin"></h3><p class="how" id="howFin"></p><div id="cfin" class="ch"></div><div class="scs" id="scCards"></div>
@@ -865,7 +866,7 @@ async function startSim(mode='one'){
     // Rechnung läuft komplett im Browser (Web Worker), kein Server nötig
     lastData=await new Promise((ok,fail)=>{
       const w=new Worker('js/sim-worker.js',{type:'module'});
-      w.onmessage=e=>{w.terminate();e.data.ok?ok(e.data.data):fail(new Error(e.data.error))};
+      w.onmessage=e=>{w.terminate();e.data.ok?ok(e.data.data):fail(Object.assign(new Error(e.data.error),{code:e.data.code}))};
       w.onerror=e=>{w.terminate();fail(new Error(e.message||'Worker-Fehler'))};
       w.postMessage(mx?{payload,matrix:mx}:payload);
     });
@@ -873,7 +874,9 @@ async function startSim(mode='one'){
     $('#ov').hidden=true;showResults(lastData);
     // Matrix-Weg ohne eigene Anlage: die Variante mit dem größten Gewinn gleich im Detail rechnen
     if(mx&&isMx()&&MXB&&!mxSame(MXB.v,MXB.own)){ov(L('Fast fertig …','Almost done …'),L('Wir rechnen die beste Variante im Detail.','We are calculating the best option in detail.'),true,false);return mxApply(MXB.v)}
-  }catch(err){ov(L('Das hat leider nicht geklappt','That did not work'),L('Fehler bei der Simulation: ','Simulation error: ')+err.message+L('. Bitte versuche es noch einmal.','. Please try again.'),false,true)}
+  }catch(err){
+    if(err.code==='WEATHER_DOWN')ov(L('Wetterdaten derzeit nicht verfügbar','Weather data currently unavailable'),L('Der Wetterdienst Open-Meteo antwortet gerade nicht. Ihre Eingaben sind in Ordnung. Bitte versuchen Sie es später noch einmal.','The weather service Open-Meteo is not responding right now. Your entries are fine. Please try again later.'),false,true);
+    else ov(L('Das hat leider nicht geklappt','That did not work'),L('Fehler bei der Simulation: ','Simulation error: ')+err.message+L('. Bitte versuche es noch einmal.','. Please try again.'),false,true)}
   finally{clearTimeout(slow)}
 }
 $('#retry').onclick=()=>startSim(getVal('sim_mode'));$('#ovX').onclick=()=>{$('#ov').hidden=true};
@@ -1161,6 +1164,8 @@ function renderEV(){
 function showResults(data){
   const {df,df_monthly_agg:m,df_yearly_agg:yr,values}=data;
   $('#wiz').style.display='none';$('#res').style.display='block';scrollTo(0,0);
+  const sub=data.pvSource==='openmeteo';$('#pvSub').hidden=!sub;
+  if(sub)$('#pvSub').innerHTML=L('<b>Mit Ersatzdaten gerechnet</b>Der EU-Solardienst PVGIS ist derzeit nicht erreichbar. Die Sonneneinstrahlung kommt deshalb aus Open-Meteo. In unserem Vergleich für Graz wich sie bei Dachflächen um bis zu 5 % ab, bei einer Nordfassade um 16 %. Schatten durch umliegende Berge ist nicht berücksichtigt. Rechnen Sie später noch einmal, um die genaueren Daten zu verwenden.','<b>Calculated with substitute data</b>The EU solar service PVGIS is currently unavailable, so solar radiation comes from Open-Meteo. In our comparison for Graz it differed by up to 5 % on roofs and 16 % on a north façade. Shading by surrounding mountains is not included. Run the calculation again later to use the more accurate data.');
   showFin(values,m);renderMx();renderEV();
   $('#hEn').textContent=L('Strom: Wie viel, woher, wohin?','Electricity: how much, from where, to where?');
   $('#hHeat').textContent=L('Heizung','Heating');
@@ -1240,7 +1245,8 @@ function renderFach(){
     const x=m.map(r=>new Date(`${r.month}-15`).toLocaleDateString(loc(),{month:'short'})),g=k=>m.map(r=>r[k]);
     Plotly.newPlot('c1',[{x,y:g('PV_to_grid [kWh]'),type:'bar',name:lb('PV_to_grid [kWh]'),marker:{color:'#FF6F00'}},{x,y:g('PV_to_load [kWh]'),type:'bar',name:lb('PV_to_load [kWh]'),marker:{color:'#2E8B57'}}],{...lay(L('Monatliche PV-Energieflüsse','Monthly PV energy flows'),'kWh'),barmode:'group'},CFG);
     const sG=k=>g(k).reduce((a,b)=>a+(+b||0),0),dev=sG('GTI_openmeteo [kWh/m²]')/sG('GTI [kWh/m²]')*100-100;
-    Plotly.newPlot('c2',[{x,y:g('GTI [kWh/m²]'),type:'bar',name:L('Einstrahlung PVGIS (Berechnung)','Irradiance PVGIS (used)'),marker:{color:'#FF6F00'}},{x,y:g('GTI_openmeteo [kWh/m²]'),type:'bar',name:L('Einstrahlung Open-Meteo (Vergleich)','Irradiance Open-Meteo (comparison)'),marker:{color:'#F2B37A'}},{x,y:g('T_2m_pvgis [°C]'),type:'scatter',mode:'lines+markers',name:L('Temperatur PVGIS','Temperature PVGIS'),yaxis:'y2',line:{color:'#C8553D'}},{x,y:g('T_2m [°C]'),type:'scatter',mode:'lines+markers',name:L('Temperatur Open-Meteo','Temperature Open-Meteo'),yaxis:'y2',line:{color:'#2B8FB3',dash:'dot'}}],(o=>({...o,margin:{...o.margin,r:55}}))({...lay(L(`Wettervergleich ${m[0].month.slice(0,4)}: Einstrahlung auf Modulebene (Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % ggü. PVGIS)`,`Weather comparison ${m[0].month.slice(0,4)}: plane-of-array irradiance (Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % vs. PVGIS)`),'kWh/m²'),barmode:'group',yaxis2:{title:{text:'°C',standoff:6},overlaying:'y',side:'right',showgrid:false}}),CFG);
+    const sub=lastData.pvSource==='openmeteo',devT=sub?L('Ersatzdaten, PVGIS nicht erreichbar','substitute data, PVGIS unavailable'):null;
+    Plotly.newPlot('c2',[{x,y:g('GTI [kWh/m²]'),type:'bar',name:sub?L('Einstrahlung Ersatz (Berechnung)','Irradiance substitute (used)'):L('Einstrahlung PVGIS (Berechnung)','Irradiance PVGIS (used)'),marker:{color:'#FF6F00'}},{x,y:g('GTI_openmeteo [kWh/m²]'),type:'bar',name:L('Einstrahlung Open-Meteo (Vergleich)','Irradiance Open-Meteo (comparison)'),marker:{color:'#F2B37A'}},{x,y:g('T_2m_pvgis [°C]'),type:'scatter',mode:'lines+markers',name:sub?L('Temperatur Ersatz','Temperature substitute'):L('Temperatur PVGIS','Temperature PVGIS'),yaxis:'y2',line:{color:'#C8553D'}},{x,y:g('T_2m [°C]'),type:'scatter',mode:'lines+markers',name:L('Temperatur Open-Meteo','Temperature Open-Meteo'),yaxis:'y2',line:{color:'#2B8FB3',dash:'dot'}}],(o=>({...o,margin:{...o.margin,r:55}}))({...lay(L(`Wettervergleich ${m[0].month.slice(0,4)}: Einstrahlung auf Modulebene (${devT||`Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % ggü. PVGIS`})`,`Weather comparison ${m[0].month.slice(0,4)}: plane-of-array irradiance (${devT||`Open-Meteo ${dev>=0?'+':''}${fmt(dev,1)} % vs. PVGIS`})`),'kWh/m²'),barmode:'group',yaxis2:{title:{text:'°C',standoff:6},overlaying:'y',side:'right',showgrid:false}}),CFG);
   }
 }
 $('#fach').ontoggle=e=>{if(e.target.open)renderFach()};
