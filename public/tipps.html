@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Energiespartipps: Was spart in Ihrem Haus wie viel? – Smart Retro</title>
+  <meta name="description" content="Energiespartipps mit Euro-Beträgen für Ihr Haus: vier Angaben, dann sehen Sie sofort, was viel bringt und was kaum. Mit Quellen von klimaaktiv.">
+  <link rel="icon" type="image/png" href="pictures/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rechner.smartretro.workers.dev/tipps.html">
+  <meta property="og:title" content="Energiespartipps mit Euro-Beträgen für Ihr Haus">
+  <meta property="og:description" content="Vier Angaben, dann sehen Sie sofort, was viel bringt und was kaum.">
+  <meta property="og:image" content="https://rechner.smartretro.workers.dev/pictures/socialsharing.jpg">
+  <link href="fonts/fonts.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+  <script src="js/theme.js"></script>
+  <style>
+    :root {
+      --navy: #003366; --navy-dark: #021B33; --blue: #00509E; --orange: #FF6F00; --orange-soft: #FFF3E8; --orange-ink: #B34E00;
+      --bg: #F6F8FB; --text: #1A1A1A; --muted: #5B6573; --line: #E3E8EF; --white: #FFFFFF; --good: #1E7B34; --good-soft: #E6F4EA;
+      --fill: #003366; --shadow: 0 10px 30px rgba(0, 35, 70, 0.10); --radius: 16px;
+    }
+    [data-theme=dark] {
+      --navy: #A9CBEE; --navy-dark: #0B2540; --blue: #8EBBE8; --orange-soft: #3A2614; --orange-ink: #FFB27A;
+      --bg: #0F1A22; --text: #E3EAEE; --muted: #9DB0BA; --line: #2C3E4A; --white: #17242E; --good: #6FCF8E; --good-soft: #16362A;
+      --fill: #2F6FB0; --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); --nav-bg: rgba(23,36,46,0.96);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { font-family: 'Montserrat', system-ui, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :is(a, button, summary, input, select):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 1.5rem; }
+
+    .nav { position: sticky; top: 0; z-index: 50; background: var(--nav-bg, rgba(255,255,255,.96)); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 1rem; }
+    .nav-logo img { height: 40px; width: auto; display: block; }
+    .nav-right { display: flex; align-items: center; gap: .75rem; }
+    .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg); }
+    .lang-switch button { border: 0; background: transparent; font-size: .8rem; font-weight: 700; padding: .35rem .75rem; border-radius: 999px; color: var(--muted); }
+    .lang-switch button[aria-pressed=true] { background: var(--fill); color: #fff; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; background: var(--orange); color: #fff; text-decoration: none; border: 0; font-weight: 700; font-size: 1rem; padding: .8rem 1.6rem; border-radius: 999px; }
+    .btn:hover { background: #E86400; }
+    .btn-sm { font-size: .9rem; padding: .6rem 1.2rem; }
+    .btn-ghost { background: transparent; color: var(--navy); border: 2px solid var(--line); }
+    .btn-ghost:hover { background: transparent; border-color: var(--navy); }
+
+    h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); line-height: 1.15; color: var(--navy); letter-spacing: -.5px; max-width: 18em; }
+    h2 { font-size: clamp(1.45rem, 3vw, 2rem); color: var(--navy); line-height: 1.25; }
+    .lead { font-size: 1.1rem; color: var(--muted); max-width: 38em; margin-top: .9rem; }
+    .intro { padding: 3rem 0 2rem; }
+    section { padding: 3.5rem 0 0; }
+    .sub { color: var(--muted); max-width: 42em; margin-top: .4rem; }
+
+    /* Profil */
+    .profile { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem 1.5rem; }
+    .profile > div { grid-column: span 4; min-width: 0; }
+    .profile > .wide { grid-column: span 6; }
+    .lb { display: block; font-weight: 700; font-size: .92rem; margin-bottom: .45rem; }
+    .stepper { display: flex; align-items: center; gap: .5rem; }
+    .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); font-size: 1.3rem; font-weight: 700; line-height: 1; }
+    .stepper button:hover { border-color: var(--navy); }
+    .stepper output { min-width: 5.2em; text-align: center; font-weight: 700; }
+    select { width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 0 .7rem; }
+    .seg { display: flex; gap: .4rem; }
+    .seg button, .chip { min-height: 44px; border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 0 1.1rem; font-weight: 600; font-size: .92rem; }
+    :is(.seg button, .chip)[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: #fff; }
+
+    /* Tippliste + Merkzettel */
+    .cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; margin-top: 1.5rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+    .tips { list-style: none; display: grid; gap: .75rem; }
+    .tip { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+    .tip.on { border-color: var(--good); }
+    .tip.done { opacity: .6; }
+    .top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: start; }
+    .ico { font-size: 1.6rem; line-height: 1.3; width: 44px; height: 44px; display: grid; place-items: center; background: var(--bg); border-radius: 12px; }
+    .tip h3 { font-size: 1.05rem; color: var(--navy); line-height: 1.35; }
+    .tip p { color: var(--muted); font-size: .94rem; margin-top: .2rem; }
+    .eur { text-align: right; font-weight: 700; font-size: 1.35rem; color: var(--navy); white-space: nowrap; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .eur small { display: block; font-size: .75rem; font-weight: 500; color: var(--muted); }
+    .bar { height: 6px; border-radius: 3px; background: var(--bg); margin: .8rem 0 .7rem; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--orange); transition: width .35s; }
+    .act { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+    .act button { min-height: 40px; border-radius: 999px; font-weight: 700; font-size: .88rem; padding: 0 1rem; border: 1.5px solid var(--line); background: transparent; }
+    .act .add { border-color: var(--navy); color: var(--navy); }
+    .act .add[aria-pressed=true] { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+    .act .have { border-color: transparent; color: var(--muted); padding: 0 .4rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .eff { margin-left: auto; font-size: .82rem; font-weight: 600; color: var(--muted); }
+    details { margin-top: .5rem; }
+    summary { cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--muted); padding: .3rem 0; }
+    details p { font-size: .88rem; }
+
+    .sum { position: sticky; top: 92px; background: linear-gradient(135deg, #021B33 0%, #003366 100%); color: #fff; border-radius: 20px; padding: 1.5rem; }
+    [data-theme=dark] .sum { background: linear-gradient(135deg, #0B2540 0%, #1C4A7A 100%); }
+    .sum h2 { color: #fff; font-size: 1.05rem; }
+    .big { font-size: 2.5rem; font-weight: 700; line-height: 1.15; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+    .sum p { font-size: .9rem; color: rgba(255,255,255,.85); }
+    .bill { height: 14px; border-radius: 7px; background: #FF6F00; overflow: hidden; margin: 1rem 0 .4rem; }
+    .bill i { display: block; height: 100%; background: #fff; transition: width .35s; }
+    .sum ul { list-style: none; margin: .9rem 0; display: grid; gap: .3rem; font-size: .9rem; }
+    .sum li { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(255,255,255,.2); padding-top: .3rem; }
+    .sum .btn { width: 100%; margin-top: .4rem; }
+    .mini { display: none; }
+
+    /* Schätzspiel */
+    .quiz { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 2rem; margin-top: 1.5rem; }
+    .qhead { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; font-size: .9rem; color: var(--muted); }
+    .quiz h3 { font-size: 1.25rem; color: var(--navy); margin: .3rem 0 1rem; }
+    .duel { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .duel button { background: var(--bg); border: 2px solid var(--line); border-radius: var(--radius); padding: 1.4rem 1rem; font-weight: 700; display: grid; gap: .5rem; justify-items: center; align-content: start; text-align: center; }
+    .duel button:not(:disabled):hover { border-color: var(--navy); }
+    .duel button:disabled { cursor: default; }
+    .duel .em { font-size: 2.6rem; line-height: 1.2; }
+    .duel .win { border-color: var(--orange); }
+    .duel .q { font-size: .95rem; color: var(--orange-ink); }
+    .meter { width: 100%; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+    .meter i { display: block; height: 100%; background: var(--orange); }
+    .say { min-height: 5.5rem; margin-top: 1rem; }
+    .say b { color: var(--navy); }
+
+    .lever { background: var(--orange-soft); border-radius: 20px; padding: 2rem; display: flex; gap: 1.5rem 2rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .lever div { flex: 1 1 26rem; }
+    .lever p { color: var(--text); margin-top: .4rem; }
+    .src { padding-bottom: 4rem; }
+    .src ul { margin: 1rem 0 0 1.2rem; display: grid; gap: .5rem; color: var(--muted); font-size: .95rem; }
+    .src p { color: var(--muted); margin-top: .8rem; max-width: 46em; }
+    footer { border-top: 1px solid var(--line); background: var(--white); padding: 2rem 0; font-size: .88rem; color: var(--muted); }
+    footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    footer ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    footer a { color: inherit; text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .cols { grid-template-columns: minmax(0, 1fr); }
+      .sum { position: static; }
+      .profile > div, .profile > .wide { grid-column: span 6; }
+      .mini { display: flex; position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 40; background: #003366; color: #fff; border-radius: 999px; padding: .7rem 1.3rem; justify-content: space-between; font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
+      [data-theme=dark] .mini { background: #1C4A7A; }
+      footer { padding-bottom: 5rem; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 1rem; }
+      .nav-cta { display: none; }
+      .intro { padding: 2rem 0 1.5rem; }
+      .profile > div, .profile > .wide { grid-column: 1 / -1; }
+      .top { grid-template-columns: minmax(0, 1fr) auto; }
+      .top .ico { display: none; }
+      .top p { grid-column: 1 / -1; }
+      .eff { margin-left: 0; width: 100%; order: -1; }
+      .quiz, .lever { padding: 1.25rem; }
+      .duel button { padding: 1rem .5rem; font-size: .92rem; }
+      .lever .btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="nav"><div class="wrap">
+    <a href="index.html" class="nav-logo" aria-label="Smart Retro – Startseite"><img src="logo.png" alt="Smart Retro"></a>
+    <div class="nav-right">
+      <div class="lang-switch" role="group" aria-label="Sprache / Language">
+        <button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="thm" style="margin-left:0"></button>
+      <a href="eingabe.html" class="btn btn-sm nav-cta js-start" data-t="cta">Jetzt berechnen</a>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1 data-t="h1">Was spart in Ihrem Haus wirklich Geld?</h1>
+      <p class="lead" data-t="lead">Die meisten Energiespartipps verraten nicht, wie viel sie bringen. Hier steht bei jedem Tipp ein Betrag, überschlagen für Ihr Haus. Der größte steht oben.</p>
+    </div>
+
+    <div class="profile" id="profile">
+      <div><span class="lb" id="lbP" data-t="persons">Personen im Haushalt</span>
+        <div class="stepper" role="group" aria-labelledby="lbP"><button type="button" data-step="persons" data-d="-1">−</button><output id="oP"></output><button type="button" data-step="persons" data-d="1">+</button></div></div>
+      <div><span class="lb" id="lbA" data-t="area">Wohnfläche</span>
+        <div class="stepper" role="group" aria-labelledby="lbA"><button type="button" data-step="area" data-d="-10">−</button><output id="oA"></output><button type="button" data-step="area" data-d="10">+</button></div></div>
+      <div><span class="lb" id="lbV" data-t="pv">Haben Sie eine PV-Anlage?</span>
+        <div class="seg" role="group" aria-labelledby="lbV"><button type="button" data-pv="0" data-t="no">Nein</button><button type="button" data-pv="1" data-t="yes">Ja</button></div></div>
+      <div class="wide"><label class="lb" for="age" data-t="age">Baujahr und Zustand</label><select id="age"></select></div>
+      <div class="wide"><label class="lb" for="heating" data-t="heating">Heizung</label><select id="heating"></select></div>
+    </div>
+
+    <section id="liste">
+      <h2 data-t="listH">Ihre Tipps, nach Ersparnis gereiht</h2>
+      <p class="sub" data-t="listS">Merken Sie sich, was Sie angehen wollen. Ihre Merkliste zeigt, was alles zusammen bringt.</p>
+      <div class="chips" id="filter" role="group"></div>
+      <div class="cols">
+        <ul class="tips" id="tips"></ul>
+        <aside class="sum" id="merkliste" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section id="spiel">
+      <h2 data-t="quizH">Was braucht mehr Energie?</h2>
+      <p class="sub" data-t="quizS">Fünf Duelle. Die meisten verschätzen sich dabei.</p>
+      <div class="quiz" id="quiz"></div>
+    </section>
+
+    <section>
+      <div class="lever">
+        <div><h2 data-t="leverH">Und PV, Speicher oder Wärmepumpe?</h2>
+        <p data-t="leverP">Tipps senken den Verbrauch. Ob sich eine neue Anlage rechnet, hängt von Dach, Wetter und Heizung ab. Unser Rechner simuliert das für Ihr Haus Stunde für Stunde, ein ganzes Jahr lang.</p></div>
+        <a href="eingabe.html" class="btn js-start" data-t="leverB">Jetzt kostenlos berechnen</a>
+      </div>
+    </section>
+
+    <section class="src" id="quellen"><h2 data-t="srcH">Quellen und Rechenweg</h2><div id="srcBody"></div></section>
+  </main>
+  <a class="mini" href="#merkliste" id="mini" hidden></a>
+
+  <footer><div class="wrap"><span data-t="copy">© 2026 Smart Retro · Prototyp in der Testphase</span>
+    <ul><li><a href="index.html" data-t="home">Startseite</a></li><li><a href="impressum.html" data-t="legal">Impressum</a></li><li><a href="datenschutz.html" data-t="priv">Datenschutz</a></li></ul></div></footer>
+
+  <script type="module">
+    import { KA, base, rank, combined, QUIZ } from './js/tips-model.js';
+    const T = {
+      de: {
+        title: 'Energiespartipps: Was spart in Ihrem Haus wie viel? – Smart Retro',
+        ages: { old: 'Vor 1980, nicht saniert', mid: '1980 bis 1999', ren: '2000 bis 2010 oder Altbau thermisch saniert', new: 'Ab 2011' },
+        heats: { gas: 'Gas', oil: 'Öl', pellets: 'Pellets', district: 'Fernwärme', hp: 'Wärmepumpe', direct: 'Strom direkt (z. B. Nachtspeicher)' },
+        effort: ['Sofort, kostet nichts', 'Kleine Anschaffung', 'Mit Fachbetrieb'], filter: ['Alle', 'Sofort und gratis', 'Kleine Anschaffung', 'Mit Fachbetrieb'], filterL: 'Tipps nach Aufwand filtern',
+        perYear: 'pro Jahr', about: 'ca.', add: 'Vormerken', added: '✓ Vorgemerkt', have: 'Mache ich schon', haveOn: 'Doch noch offen', how: 'So gerechnet', at: 'Mehr dazu bei klimaaktiv', less: 'weniger', more: 'mehr',
+        sumH: 'Ihre Merkliste', sum0: 'Noch leer. Tippen Sie bei einem Tipp auf „Vormerken“.', sumP: (a, b) => `Energiekosten von ca. ${a} auf ${b} im Jahr`, sumN: 'Zusammen weniger als die Einzelbeträge, wenn sich Heiz- oder Duschtipps überschneiden.',
+        share: 'Liste teilen', copied: 'Kopiert', shareT: 'Meine Energiespar-Liste', mini: (n) => `${n} vorgemerkt`, empty: 'Hier gibt es für Ihr Haus keinen Tipp.',
+        q: (i) => `Duell ${i} von 5`, score: (s) => `${s} richtig`, right: 'Richtig.', wrong: 'Leider nein.', next: 'Nächstes Duell', end: 'Zum Ergebnis', again: 'Noch einmal',
+        result: (s) => `${s} von 5 richtig`, resultP: 'Das Muster dahinter: Wärme braucht fast immer mehr Energie als Elektronik. Darum stehen Heizen und Duschen in Ihrer Liste meist vor dem Kühlschrank.', toList: 'Zu meinen Tipps',
+        tips: {
+          temp: ['🌡️', 'Ein Grad weniger heizen', 'Zum Beispiel 21 statt 22 °C im Wohnzimmer. Den Unterschied merkt man kaum, die Heizung schon.', '6 % der Heizkosten je Grad (klimaaktiv).'],
+          air: ['🪟', 'Kurz ganz auf statt lange gekippt', 'Fenster weit öffnen, durchlüften, wieder zu. Dazu undichte Fenster und Türen mit Dichtband abdichten.', '5 % der Heizkosten (klimaaktiv nennt gut 5 %). Gilt, wenn Sie bisher oft kippen.'],
+          balance: ['🔧', 'Hydraulischen Abgleich machen lassen', 'Dann bekommt jeder Heizkörper genau so viel Wasser, wie er braucht. Typisches Zeichen dafür: Ein Raum glüht, der andere bleibt kühl.', '10 % der Heizkosten (klimaaktiv nennt 10 bis 15 %). Kosten für den Fachbetrieb sind nicht abgezogen.'],
+          attic: ['🏠', 'Oberste Geschossdecke dämmen', 'Wärme steigt nach oben. Ist der Dachboden unbeheizt, ist das oft die einfachste Dämmung am ganzen Haus.', '15 % der Heizkosten (klimaaktiv nennt 15 bis 20 % beim Einfamilienhaus). Nur, wenn die Decke noch ungedämmt ist. Die Kosten der Dämmung sind nicht abgezogen.'],
+          head: ['🚿', 'Sparduschkopf einschrauben', 'Halbiert die Wassermenge. Zehn Minuten Arbeit, kein Installateur nötig. Bei einem drucklosen Kleinspeicher bitte vorher nachfragen.', '6 statt 12 Liter pro Minute, 5 Minuten, 5 Duschen pro Person und Woche, Wasser von 10 auf 38 °C erwärmt. Wasser- und Kanalgebühr sparen Sie zusätzlich.'],
+          minute: ['⏱️', 'Eine Minute kürzer duschen', 'Ein Lied statt eineinhalb. Mehr braucht es nicht.', '4 statt 5 Minuten bei 12 Litern pro Minute, 5 Duschen pro Person und Woche.'],
+          pump: ['♻️', 'Alte Heizungspumpe tauschen', 'Alte Umwälzpumpen laufen oft den ganzen Winter auf voller Stufe. Steht auf Ihrer ein Schalter mit 1, 2, 3, ist sie ein Kandidat.', '300 statt 50 kWh Strom im Jahr (klimaaktiv: alt 200 bis 400, neu ca. 50 kWh). Kosten für Pumpe und Einbau sind nicht abgezogen.'],
+          dryer: ['👕', 'Jede zweite Ladung an die Leine', 'Lohnt sich vor allem bei Trocknern ohne Wärmepumpe. Mit Wärmepumpe ist es nur rund ein Viertel des Betrags.', '50 Trockengänge pro Person und Jahr (Annahme), die Hälfte entfällt, 3,4 kWh je Gang (Umweltbundesamt, ältere Geräte ohne Wärmepumpe).'],
+          led: ['💡', 'Die letzten fünf Halogenlampen tauschen', 'Fangen Sie dort an, wo das Licht am längsten brennt: Küche, Esstisch, Gang.', '5 Lampen, je 8 statt 46 Watt (klimaaktiv), 1.000 Stunden im Jahr. Anschaffung nicht abgezogen, rund 4 € je Lampe.'],
+          standby: ['🔌', 'Stille Verbraucher abschalten', 'Fernseher, Konsole, Drucker und Verstärker an eine Steckerleiste mit Schalter. Beim Schlafengehen ein Klick.', '20 Watt weniger rund um die Uhr, etwa 10 Geräte mit je 2 Watt (Annahme). Laut klimaaktiv sind im Schnitt 10 bis 20 Geräte im Standby.'],
+          cook: ['🍲', 'Deckel drauf, Umluft an', 'Wenig Wasser, passender Topf, Platte früher ausschalten. Und das Vorheizen können Sie beim Backen meistens weglassen.', 'Kochen und Backen sind rund 10 % des Haushaltsstroms (klimaaktiv). Gerechnet mit einem Viertel weniger, möglich ist laut klimaaktiv bis zur Hälfte.'],
+          wash: ['🧺', 'Mit 40 statt 60 Grad waschen', 'Für normale Wäsche reicht das. Einmal im Monat heiß waschen, damit die Maschine sauber bleibt.', '45 % weniger Strom je Waschgang (klimaaktiv), 1 kWh je 60-Grad-Wäsche und eine pro Person und Woche (Annahmen).'],
+          fridge: ['🧊', 'Kühlschrank zwei Grad wärmer stellen', 'Bringt wenig, kostet aber auch nur einen Handgriff. Nur, wenn er bisher unnötig kalt eingestellt ist.', '12 % von 226 kWh im Jahr (klimaaktiv: 6 bis 12 % bei 1 bis 2 Grad, größere Kühl-Gefrier-Kombination).'],
+          noon: ['☀️', 'Waschmaschine und Geschirrspüler zu Mittag', 'Dann läuft das Gerät mit Strom vom eigenen Dach. Startzeit vorwählen und fertig.', '4 Läufe pro Woche zu je 1 kWh (Annahme). Eigener Strom erspart 30 ct Netzstrom, statt 7 ct Einspeisung zu bringen. Gilt für sonnige Tage, im Winter klappt es seltener.'],
+        },
+        quiz: {
+          bath: ['Ein Vollbad oder ein Monat Handy laden?', ['🛁', 'Ein Vollbad'], ['📱', 'Einen Monat lang jeden Tag das Handy laden'], 'Das Vollbad braucht rund neunmal so viel. 150 Liter Wasser zu erwärmen ist Schwerarbeit, ein Handyakku ist winzig.'],
+          tv: ['Fernsehen oder duschen?', ['📺', '10 Stunden fernsehen'], ['🚿', '5 Minuten warm duschen'], 'Die kurze Dusche braucht rund doppelt so viel wie ein ganzer Serientag mit einem 100-Watt-Fernseher.'],
+          dish: ['Dieselbe Menge Geschirr: Abwasch oder Maschine?', ['🧽', 'Von Hand abwaschen'], ['🍽️', 'Voller Geschirrspüler'], 'Von Hand ist es laut klimaaktiv etwa ein Viertel mehr Energie und fast viermal so viel Wasser. Der Geschirrspüler darf also laufen, wenn er voll ist.'],
+          laundry: ['Einmal heiß oder zweimal kühl waschen?', ['👚', 'Zweimal bei 30 °C'], ['🔥', 'Einmal bei 60 °C'], 'Einmal 60 Grad braucht mehr als zwei Wäschen bei 30. Das Aufheizen kostet, nicht das Drehen der Trommel.'],
+          degree: ['Ein Grad mehr im Haus oder der Kühlschrank?', ['🌡️', 'Ein Jahr lang ein Grad wärmer heizen'], ['🧊', 'Ein Jahr lang die Kühl-Gefrier-Kombi'], 'Das eine Grad braucht rund fünfmal so viel. Gerechnet für 140 m², Baujahr 1980 bis 1999.'],
+        },
+        src: `<ul>
+          <li><b>klimaaktiv</b>, Initiative des Bundes: <a href="${KA}" target="_blank" rel="noopener">Energiesparen für Private</a>. Von dort stammen die meisten Prozentwerte. Bei jedem Tipp ist die passende Seite verlinkt, dort finden Sie viele weitere Tipps.</li>
+          <li><b>Umweltbundesamt (Deutschland)</b>: <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/elektrogeraete/waeschetrockner" target="_blank" rel="noopener">Verbrauch von Wäschetrocknern</a>.</li>
+          <li><b>Eigene Annahmen und Rechnung</b>: Preise (Richtwerte Dezember 2026, wie im Rechner): Strom 30, Gas 14, Öl 16, Pellets 9,5, Fernwärme 13 ct/kWh. Heizwärme je m² und Jahr nach Baujahr: 180, 130, 85 oder 50 kWh. Wärmepumpe mit Jahresarbeitszahl 3,5.</li></ul>
+          <p>Texte und Berechnung sind von Smart Retro. Es besteht keine Kooperation mit klimaaktiv oder den Ministerien. Alle Beträge sind ein Überschlag und keine Zusage: Ihr tatsächlicher Verbrauch kann deutlich abweichen. Mit PV-Anlage ist gesparter Strom an sonnigen Tagen weniger wert als hier gerechnet. Ihre Angaben bleiben auf dieser Seite im Browser und werden nicht gespeichert.</p>`,
+      },
+      en: {
+        title: 'Energy saving tips: what saves how much in your home? – Smart Retro',
+        cta: 'Calculate now', h1: 'What really saves money in your home?', lead: 'Most energy saving tips do not say how much they save. Here every tip comes with an amount, estimated for your home. The biggest is at the top.',
+        persons: 'People in the household', area: 'Living area', pv: 'Do you have solar panels?', no: 'No', yes: 'Yes', age: 'Year built and condition', heating: 'Heating',
+        listH: 'Your tips, ranked by savings', listS: 'Pick what you want to do. Your list shows what it all adds up to.', quizH: 'Which one uses more energy?', quizS: 'Five duels. Most people guess wrong on some of them.',
+        leverH: 'What about solar, storage or a heat pump?', leverP: 'Tips lower your consumption. Whether a new system pays off depends on roof, weather and heating. Our calculator simulates this for your home hour by hour, for a full year.', leverB: 'Calculate for free',
+        srcH: 'Sources and method', copy: '© 2026 Smart Retro · Prototype in testing phase', home: 'Home', legal: 'Legal notice', priv: 'Privacy policy',
+        ages: { old: 'Before 1980, not renovated', mid: '1980 to 1999', ren: '2000 to 2010, or older and insulated', new: '2011 or later' },
+        heats: { gas: 'Gas', oil: 'Oil', pellets: 'Pellets', district: 'District heating', hp: 'Heat pump', direct: 'Direct electric (e.g. storage heater)' },
+        effort: ['Right away, free', 'Small purchase', 'Needs a professional'], filter: ['All', 'Right away, free', 'Small purchase', 'Needs a professional'], filterL: 'Filter tips by effort',
+        perYear: 'per year', about: 'approx.', add: 'Add to list', added: '✓ On my list', have: 'Already doing this', haveOn: 'Not done after all', how: 'How we calculated', at: 'More at klimaaktiv (German)', less: 'less', more: 'more',
+        sumH: 'Your list', sum0: 'Still empty. Press “Add to list” on a tip.', sumP: (a, b) => `Energy costs from approx. ${a} to ${b} per year`, sumN: 'Together less than the single amounts if heating or shower tips overlap.',
+        share: 'Share list', copied: 'Copied', shareT: 'My energy saving list', mini: (n) => `${n} on my list`, empty: 'No tip of this kind for your home.',
+        q: (i) => `Duel ${i} of 5`, score: (s) => `${s} correct`, right: 'Correct.', wrong: 'Not quite.', next: 'Next duel', end: 'See result', again: 'Play again',
+        result: (s) => `${s} out of 5 correct`, resultP: 'The pattern: heat almost always needs more energy than electronics. That is why heating and showering usually rank above the fridge in your list.', toList: 'Go to my tips',
+        tips: {
+          temp: ['🌡️', 'Heat one degree less', 'For example 21 instead of 22 °C in the living room. You will hardly notice, your heating will.', '6 % of heating costs per degree (klimaaktiv).'],
+          air: ['🪟', 'Open windows wide and briefly, not tilted', 'Open fully, air the room, close again. Seal leaky windows and doors with sealing tape.', '5 % of heating costs (klimaaktiv: a good 5 %). Applies if you often leave windows tilted.'],
+          balance: ['🔧', 'Have the heating hydraulically balanced', 'Each radiator then gets just the water it needs. Typical sign: one room is hot while another stays cool.', '10 % of heating costs (klimaaktiv: 10 to 15 %). The cost of the professional is not deducted.'],
+          attic: ['🏠', 'Insulate the top floor ceiling', 'Heat rises. With an unheated attic this is often the easiest insulation job in the whole house.', '15 % of heating costs (klimaaktiv: 15 to 20 % for a detached house). Only if the ceiling is not insulated yet. The cost of insulation is not deducted.'],
+          head: ['🚿', 'Fit a water-saving shower head', 'Halves the water flow. Ten minutes of work, no plumber needed. Check first if you have a small unpressurised water heater.', '6 instead of 12 litres per minute, 5 minutes, 5 showers per person and week, water heated from 10 to 38 °C. You also save water and sewage charges.'],
+          minute: ['⏱️', 'Shower one minute less', 'One song instead of one and a half. That is all.', '4 instead of 5 minutes at 12 litres per minute, 5 showers per person and week.'],
+          pump: ['♻️', 'Replace the old heating pump', 'Old circulation pumps often run at full power all winter. If yours has a switch marked 1, 2, 3, it is a candidate.', '300 down to 50 kWh of electricity per year (klimaaktiv: old 200 to 400, new approx. 50 kWh). Pump and installation costs are not deducted.'],
+          dryer: ['👕', 'Line-dry every second load', 'Mostly worth it for dryers without a heat pump. With a heat pump it is only about a quarter of the amount.', '50 dryer loads per person and year (assumption), half of them avoided, 3.4 kWh per load (German Environment Agency, older dryers without heat pump).'],
+          led: ['💡', 'Replace the last five halogen bulbs', 'Start where the light is on longest: kitchen, dining table, hallway.', '5 bulbs, 8 instead of 46 watts each (klimaaktiv), 1,000 hours per year. Purchase not deducted, around €4 per bulb.'],
+          standby: ['🔌', 'Switch off silent consumers', 'Put TV, console, printer and amplifier on a switched power strip. One click at bedtime.', '20 watts less around the clock, about 10 devices at 2 watts each (assumption). According to klimaaktiv the average home has 10 to 20 devices on standby.'],
+          cook: ['🍲', 'Lid on, fan oven on', 'Little water, the right pot, switch off early. And you can usually skip preheating the oven.', 'Cooking and baking are around 10 % of household electricity (klimaaktiv). Calculated with a quarter less, klimaaktiv says up to half is possible.'],
+          wash: ['🧺', 'Wash at 40 instead of 60 degrees', 'That is enough for normal laundry. Run one hot wash a month to keep the machine clean.', '45 % less electricity per wash (klimaaktiv), 1 kWh per 60-degree wash and one per person and week (assumptions).'],
+          fridge: ['🧊', 'Set the fridge two degrees warmer', 'Saves little, but takes one second. Only if it is set colder than needed.', '12 % of 226 kWh per year (klimaaktiv: 6 to 12 % for 1 to 2 degrees, larger fridge-freezer).'],
+          noon: ['☀️', 'Run washing machine and dishwasher at midday', 'They then run on power from your own roof. Set the start time and you are done.', '4 runs a week at 1 kWh each (assumption). Your own power saves 30 ct of grid power instead of earning 7 ct feed-in. Applies to sunny days, less often in winter.'],
+        },
+        quiz: {
+          bath: ['A full bath or a month of phone charging?', ['🛁', 'One full bath'], ['📱', 'Charging a phone every day for a month'], 'The bath needs around nine times as much. Heating 150 litres of water is hard work, a phone battery is tiny.'],
+          tv: ['Watching TV or taking a shower?', ['📺', '10 hours of TV'], ['🚿', 'A warm 5-minute shower'], 'The short shower needs about twice as much as a whole day of series on a 100-watt TV.'],
+          dish: ['The same dishes: by hand or in the machine?', ['🧽', 'Washing up by hand'], ['🍽️', 'A full dishwasher'], 'By hand takes about a quarter more energy and almost four times as much water, says klimaaktiv. So let the dishwasher run once it is full.'],
+          laundry: ['One hot wash or two cool ones?', ['👚', 'Two washes at 30 °C'], ['🔥', 'One wash at 60 °C'], 'One wash at 60 degrees needs more than two at 30. It is the heating that costs, not turning the drum.'],
+          degree: ['One degree more at home or the fridge?', ['🌡️', 'Heating one degree warmer for a year'], ['🧊', 'Running the fridge-freezer for a year'], 'That one degree needs around five times as much. Calculated for 140 m², built 1980 to 1999.'],
+        },
+        src: `<ul>
+          <li><b>klimaaktiv</b>, an initiative of the Austrian federal government: <a href="${KA}" target="_blank" rel="noopener">Energy saving for households (German)</a>. Most percentages come from there. Each tip links to the matching page, where you will find many more tips.</li>
+          <li><b>German Environment Agency</b>: <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/elektrogeraete/waeschetrockner" target="_blank" rel="noopener">Tumble dryer consumption (German)</a>.</li>
+          <li><b>Our own assumptions and calculation</b>: prices (guide values December 2026, as in the calculator): electricity 30, gas 14, oil 16, pellets 9.5, district heating 13 ct/kWh. Space heating per m² and year by age: 180, 130, 85 or 50 kWh. Heat pump with a seasonal performance factor of 3.5.</li></ul>
+          <p>Texts and calculation are by Smart Retro. There is no cooperation with klimaaktiv or the ministries. All amounts are rough estimates, not promises: your actual consumption may differ considerably. With solar panels, electricity saved on sunny days is worth less than shown here. Your entries stay on this page in your browser and are not stored.</p>`,
+      },
+    };
+    // Deutsche Grundtexte stehen im HTML
+    document.querySelectorAll('[data-t]').forEach((e) => { T.de[e.dataset.t] ??= e.textContent; });
+
+    const $ = (s) => document.querySelector(s);
+    const p = { persons: 3, area: 140, age: 'mid', heating: 'gas', pv: false };
+    const LIM = { persons: [1, 6], area: [40, 400] };
+    const picked = new Set(), done = new Set();
+    let lang = 'de', t = T.de, filter = -1, qi = 0, score = 0, answer = null;
+    const num = (x, d = 0) => x.toLocaleString(lang === 'de' ? 'de-AT' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
+    const eur = (x) => lang === 'de' ? `${num(x)} €` : `€${num(x)}`;
+    const r5 = (x) => x < 20 ? Math.max(1, Math.round(x)) : Math.round(x / 5) * 5; // keine Scheingenauigkeit
+    const r10 = (x) => Math.round(x / 10) * 10;
+    const mine = () => rank(p).filter((x) => picked.has(x.id) && !done.has(x.id));
+
+    function drawProfile() {
+      $('#oP').textContent = p.persons === 6 ? '6+' : p.persons;
+      $('#oA').textContent = `${p.area} m²`;
+      document.querySelectorAll('[data-step]').forEach((b) => {
+        const k = b.dataset.step, d = +b.dataset.d; b.disabled = d < 0 ? p[k] <= LIM[k][0] : p[k] >= LIM[k][1];
+        b.setAttribute('aria-label', `${t[k]}: ${d < 0 ? t.less : t.more}`);
+      });
+      document.querySelectorAll('[data-pv]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.pv === '1') === p.pv)));
+    }
+    function drawTips() {
+      const all = rank(p), max = all[0].save;
+      const list = all.filter((x) => filter < 0 || x.effort === filter).sort((a, b) => done.has(a.id) - done.has(b.id));
+      $('#tips').innerHTML = list.map((x) => {
+        const [ico, h, txt, how] = t.tips[x.id], on = picked.has(x.id), dn = done.has(x.id);
+        return `<li class="tip${on && !dn ? ' on' : ''}${dn ? ' done' : ''}" data-id="${x.id}">
+          <div class="top"><span class="ico" aria-hidden="true">${ico}</span><div><h3>${h}</h3></div><div class="eur">${eur(r5(x.save))}<small>${t.perYear}</small></div>
+          <p style="grid-column:1/-1">${txt}</p></div>
+          <div class="bar" aria-hidden="true"><i style="width:${Math.max(1.5, x.save / max * 100)}%"></i></div>
+          <div class="act">${dn ? '' : `<button type="button" class="add" aria-pressed="${on}">${on ? t.added : t.add}</button>`}<button type="button" class="have" aria-pressed="${dn}">${dn ? t.haveOn : t.have}</button><span class="eff">${t.effort[x.effort]}</span></div>
+          <details><summary>${t.how}</summary><p>${how} <a href="${KA + x.src}" target="_blank" rel="noopener">${t.at}</a></p></details></li>`;
+      }).join('') || `<li class="tip"><p>${t.empty}</p></li>`;
+    }
+    function drawSum() {
+      const m = mine(), b = base(p).total, s = combined(p, m.map((x) => x.id));
+      $('#merkliste').innerHTML = `<h2>${t.sumH}</h2>` + (m.length
+        ? `<div class="big">${t.about} ${eur(r10(s))}</div><p>${t.perYear}</p><div class="bill" aria-hidden="true"><i style="width:${(1 - s / b) * 100}%"></i></div><p>${t.sumP(eur(r10(b)), eur(r10(b) - r10(s)))}</p>
+           <ul>${m.map((x) => `<li><span>${t.tips[x.id][1]}</span><b>${eur(r5(x.save))}</b></li>`).join('')}</ul>${m.length > 1 ? `<p style="font-size:.8rem">${t.sumN}</p>` : ''}<button type="button" class="btn" id="share">${t.share}</button>`
+        : `<p style="margin-top:.5rem">${t.sum0}</p>`);
+      const mini = $('#mini'); mini.hidden = !m.length;
+      mini.innerHTML = `<span>${t.mini(m.length)}</span><span>${t.about} ${eur(r10(s))} ${t.perYear}</span>`;
+    }
+    function drawQuiz() {
+      const box = $('#quiz');
+      if (qi >= QUIZ.length) {
+        box.innerHTML = `<h3 tabindex="-1">${t.result(score)}</h3><p>${t.resultP}</p><p style="margin-top:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn" href="#liste">${t.toList}</a><button type="button" class="btn btn-ghost" id="again">${t.again}</button></p>`;
+        return;
+      }
+      const q = QUIZ[qi], [h, a, b, why] = t.quiz[q.id], mx = Math.max(...q.kwh), open = answer !== null;
+      const side = (o, i) => `<button type="button" data-a="${i}" ${open ? 'disabled' : ''} class="${open && q.win === i ? 'win' : ''}"><span class="em" aria-hidden="true">${o[0]}</span><span>${o[1]}</span>${open
+        ? `<span class="meter" aria-hidden="true"><i style="width:${q.kwh[i] / mx * 100}%"></i></span><span class="q">${q.rel ? `${num(q.kwh[i] * 100)} %` : `${t.about} ${num(q.kwh[i], q.kwh[i] < 10 ? 1 : 0)} kWh`}</span>` : ''}</button>`;
+      box.innerHTML = `<div class="qhead"><span>${t.q(qi + 1)}</span><span>${t.score(score)}</span></div><h3>${h}</h3><div class="duel">${side(a, 0)}${side(b, 1)}</div>
+        <div class="say" aria-live="polite">${open ? `<p><b>${answer === q.win ? t.right : t.wrong}</b> ${why}</p><button type="button" class="btn btn-sm" id="next" style="margin-top:.8rem">${qi < 4 ? t.next : t.end}</button>` : ''}</div>`;
+    }
+    const draw = () => { drawProfile(); drawTips(); drawSum(); };
+
+    function setLang(l) {
+      lang = T[l] ? l : 'de'; t = T[lang];
+      document.documentElement.lang = lang; document.title = t.title;
+      document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; });
+      document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      document.querySelectorAll('.js-start').forEach((a) => { a.href = `eingabe.html?lang=${lang}`; });
+      for (const [id, o] of [['age', t.ages], ['heating', t.heats]]) { $('#' + id).innerHTML = Object.entries(o).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); $('#' + id).value = p[id]; }
+      $('#filter').setAttribute('aria-label', t.filterL);
+      $('#filter').innerHTML = t.filter.map((f, i) => `<button type="button" class="chip" data-f="${i - 1}" aria-pressed="${filter === i - 1}">${f}</button>`).join('');
+      $('#srcBody').innerHTML = t.src;
+      draw(); drawQuiz();
+    }
+
+    $('#profile').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.step) { const k = b.dataset.step, [lo, hi] = LIM[k]; p[k] = Math.min(hi, Math.max(lo, p[k] + +b.dataset.d)); }
+      if (b.dataset.pv) p.pv = b.dataset.pv === '1';
+      draw();
+    });
+    for (const id of ['age', 'heating']) $('#' + id).addEventListener('change', (e) => { p[id] = e.target.value; draw(); });
+    $('#filter').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      filter = +b.dataset.f; document.querySelectorAll('#filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawTips();
+    });
+    $('#tips').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const id = b.closest('.tip').dataset.id, set = b.classList.contains('add') ? picked : done, cls = b.classList.contains('add') ? '.add' : '.have';
+      set.has(id) ? set.delete(id) : set.add(id);
+      drawTips(); drawSum();
+      $(`.tip[data-id=${id}] ${cls}`)?.focus({ preventScroll: true });
+    });
+    $('#merkliste').addEventListener('click', async (e) => {
+      if (e.target.id !== 'share') return;
+      const m = mine(), text = `${t.shareT}\n` + m.map((x) => `- ${t.tips[x.id][1]}: ${t.about} ${eur(r5(x.save))} ${t.perYear}`).join('\n') + `\n= ${t.about} ${eur(r10(combined(p, m.map((x) => x.id))))} ${t.perYear}`;
+      const url = location.origin + location.pathname;
+      try {
+        if (navigator.share) await navigator.share({ title: t.shareT, text, url });
+        else { await navigator.clipboard.writeText(`${text}\n${url}`); e.target.textContent = t.copied; }
+      } catch (err) { /* abgebrochen */ }
+    });
+    $('#quiz').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a) { answer = +b.dataset.a; if (answer === QUIZ[qi].win) score++; drawQuiz(); $('#next').focus({ preventScroll: true }); }
+      else { if (b.id === 'again') { qi = 0; score = 0; } else qi++; answer = null; drawQuiz(); $('#quiz [data-a], #quiz h3')?.focus({ preventScroll: true }); }
+    });
+    document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { try { localStorage.setItem('sr_lang', b.dataset.lang); } catch (e) {} setLang(b.dataset.lang); }));
+
+    let l0 = new URLSearchParams(location.search).get('lang');
+    try { l0 = l0 || localStorage.getItem('sr_lang'); } catch (e) {}
+    setLang(l0 || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en'));
+  </script>
+</body>
+</html>

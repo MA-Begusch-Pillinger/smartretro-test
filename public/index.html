@@ -55,7 +55,7 @@
     }
     .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 1rem; }
     .nav-logo img { height: 40px; width: auto; }
-    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links { display: flex; gap: 1.4rem; white-space: nowrap; list-style: none; }
     .nav-links a { text-decoration: none; font-weight: 500; font-size: .95rem; color: var(--muted); transition: color .2s; }
     .nav-links a:hover { color: var(--navy); }
     .nav-right { display: flex; align-items: center; gap: .75rem; }
@@ -79,7 +79,7 @@
     }
     .btn:hover { background: #E86400; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 111, 0, 0.35); }
     .btn:focus-visible, .lang-switch button:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-    .btn-sm { font-size: .9rem; padding: .6rem 1.2rem; box-shadow: none; }
+    .btn-sm { white-space: nowrap; font-size: .9rem; padding: .6rem 1.2rem; box-shadow: none; }
     .btn-ghost {
       background: transparent; color: var(--navy); box-shadow: none; border: 2px solid var(--line);
     }
@@ -195,6 +195,11 @@
     .person strong { display: block; color: var(--navy); }
     .person span { font-size: .88rem; color: var(--muted); }
 
+    /* Tipps */
+    .tips-band { background: var(--orange-soft); border-radius: 24px; padding: 2rem; display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: center; justify-content: space-between; }
+    .tips-band div { flex: 1 1 26rem; }
+    .tips-band h2 { color: var(--navy); font-size: 1.5rem; line-height: 1.25; margin-bottom: .4rem; }
+
     /* Final CTA */
     .final {
       background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
@@ -212,6 +217,7 @@
     footer a:hover { color: var(--orange); }
 
     /* Responsive */
+    @media (max-width: 1100px) { .nav-links { display: none; } }
     @media (max-width: 980px) {
       .features { grid-template-columns: repeat(2, 1fr); }
       .trust .wrap { grid-template-columns: repeat(2, 1fr); }
@@ -259,6 +265,7 @@
       <ul class="nav-links">
         <li><a href="#how" data-i18n="nav.how">So funktioniert's</a></li>
         <li><a href="#features" data-i18n="nav.features">Was wir berechnen</a></li>
+        <li><a href="tipps.html" data-i18n="nav.tips">Spartipps</a></li>
         <li><a href="#faq" data-i18n="nav.faq">Häufige Fragen</a></li>
         <li><a href="#team" data-i18n="nav.team">Über uns</a></li>
       </ul>
@@ -389,6 +396,19 @@
       </div>
     </section>
 
+    <!-- ================= TIPPS ================= -->
+    <section style="padding-top: 0;">
+      <div class="wrap">
+        <div class="tips-band">
+          <div>
+            <h2 data-i18n="tips.title">Was spart in Ihrem Haus wirklich Geld?</h2>
+            <p data-i18n="tips.sub">Energiespartipps mit Euro-Beträgen für Ihr Haus, der größte zuerst. Dazu ein kurzes Schätzspiel.</p>
+          </div>
+          <a href="tipps.html" class="btn" data-i18n="tips.cta">Zu den Tipps</a>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= FAQ ================= -->
     <section id="faq" class="alt">
       <div class="wrap">
@@ -463,6 +483,7 @@
     <div class="wrap">
       <span data-i18n="footer.copy">© 2026 Smart Retro · Prototyp in der Testphase</span>
       <ul>
+        <li><a href="tipps.html" data-i18n="nav.tips">Spartipps</a></li>
         <li><a href="mailto:sebastian.pillinger@gmx.at" data-i18n="footer.contact">Kontakt</a></li>
         <li><a href="impressum.html" data-i18n="footer.legal">Impressum</a></li>
         <li><a href="datenschutz.html" data-i18n="footer.privacy">Datenschutz</a></li>
@@ -475,7 +496,7 @@
     const I18N = {
       de: {
         "meta.title": "Smart Retro – Lohnt sich PV & Wärmepumpe für Ihr Haus?",
-        "nav.how": "So funktioniert's", "nav.features": "Was wir berechnen", "nav.faq": "Häufige Fragen", "nav.team": "Über uns",
+        "nav.how": "So funktioniert's", "nav.features": "Was wir berechnen", "nav.faq": "Häufige Fragen", "nav.tips": "Spartipps", "nav.team": "Über uns",
         "nav.cta": "Jetzt berechnen",
         "hero.eyebrow": "Kostenlose Gebäude-Simulation",
         "hero.title": 'Lohnen sich <span class="accent">PV, Speicher &amp; Wärmepumpe</span> für Ihr Haus?',
@@ -509,6 +530,7 @@
         "why.w1t": "Stundengenau statt Faustregel", "why.w1d": "Wir rechnen alle 8.760 Stunden eines Jahres – so wird sichtbar, wann Strom erzeugt und wann er gebraucht wird.",
         "why.w2t": "Unabhängig", "why.w2d": "Wir verkaufen keine Anlagen. Das Ergebnis richtet sich nach Ihrem Haus, nicht nach einem Produkt.",
         "why.w3t": "Ohne Anmeldung", "why.w3d": "Kein Konto, keine E-Mail-Adresse nötig. Ihre Eingaben dienen nur der Berechnung.",
+        "tips.title": "Was spart in Ihrem Haus wirklich Geld?", "tips.sub": "Energiespartipps mit Euro-Beträgen für Ihr Haus, der größte zuerst. Dazu ein kurzes Schätzspiel.", "tips.cta": "Zu den Tipps",
         "faq.title": "Häufige Fragen",
         "faq.q1": "Kostet die Simulation etwas?", "faq.a1": "Nein. Die Nutzung ist kostenlos und ohne Anmeldung möglich.",
         "faq.q2": "Ich kenne mich mit Energietechnik nicht aus – kann ich das trotzdem nutzen?", "faq.a2": "Ja, genau dafür ist Smart Retro gemacht. Zu jedem Eingabefeld gibt es eine kurze Erklärung, und für technische Werte sind sinnvolle Standardwerte hinterlegt.",
@@ -528,7 +550,7 @@
       },
       en: {
         "meta.title": "Smart Retro – Is solar & a heat pump worth it for your home?",
-        "nav.how": "How it works", "nav.features": "What we calculate", "nav.faq": "FAQ", "nav.team": "About us",
+        "nav.how": "How it works", "nav.features": "What we calculate", "nav.faq": "FAQ", "nav.tips": "Saving tips", "nav.team": "About us",
         "nav.cta": "Calculate now",
         "hero.eyebrow": "Free building simulation",
         "hero.title": 'Are <span class="accent">solar, storage &amp; a heat pump</span> worth it for your home?',
@@ -562,6 +584,7 @@
         "why.w1t": "Hourly precision, not rules of thumb", "why.w1d": "We calculate all 8,760 hours of a year – showing when power is generated and when it is needed.",
         "why.w2t": "Independent", "why.w2d": "We don't sell any systems. The result is based on your home, not on a product.",
         "why.w3t": "No sign-up", "why.w3d": "No account, no email address required. Your inputs are used for the calculation only.",
+        "tips.title": "What really saves money in your home?", "tips.sub": "Energy saving tips with amounts for your home, biggest first. Plus a short guessing game.", "tips.cta": "See the tips",
         "faq.title": "Frequently asked questions",
         "faq.q1": "Does the simulation cost anything?", "faq.a1": "No. It is free to use and requires no sign-up.",
         "faq.q2": "I'm not an energy expert – can I still use it?", "faq.a2": "Yes, that's exactly what Smart Retro is made for. Every input field has a short explanation, and sensible default values are provided for technical parameters.",
