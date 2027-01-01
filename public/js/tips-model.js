@@ -18,7 +18,7 @@ export const showerKwh = (min = SHOWER.min, l = SHOWER.l_min) => min * l * SHOWE
 
 const showers = (p) => showerKwh() * SHOWER.per_year * p.persons;
 // g: Topf, aus dem gespart wird. heat/shower: Anteil f (mehrere Tipps multiplizieren sich); el: kWh Strom; eur: direkt in €
-// effort: 0 = sofort und gratis, 1 = kleine Anschaffung, 2 = Fachbetrieb
+// effort: 0 = 0 €, sofort; 1 = unter 100 €; 2 = Investition
 export const TIPS = [
   { id: 'temp', g: 'heat', f: 0.06, effort: 0, src: '/richtig-heizen' },
   { id: 'air', g: 'heat', f: 0.05, effort: 0, src: '/richtig-heizen' },
@@ -63,6 +63,23 @@ export function combined(p, ids) {
   const left = (g) => list.filter((t) => t.g === g).reduce((a, t) => a * (1 - t.f), 1);
   return base(p).heat * (1 - left('heat')) + showers(p) * warm(p) * (1 - left('shower'))
     + list.filter((t) => t.g === 'el' || t.g === 'eur').reduce((a, t) => a + t.save, 0);
+}
+
+/** Aufteilung für die Seite: die drei größten offenen Tipps, der Rest je Aufwand (0, 1, 2), dazu was schon gemacht wird. */
+export function split(ranked, done = new Set()) {
+  const open = ranked.filter((t) => !done.has(t.id)), rest = open.slice(3);
+  return { top: open.slice(0, 3), groups: [0, 1, 2].map((e) => rest.filter((t) => t.effort === e)), had: ranked.filter((t) => done.has(t.id)) };
+}
+
+/** Angaben aus dem Rechner (sessionStorage sr_house, siehe eingabe.html) → Teil des Haus-Profils. Ungültiges fällt weg. */
+export function fromCalc(h) {
+  const o = {};
+  if (h?.area >= 30 && h.area <= 5000) o.area = Math.round(h.area);
+  // U-Wert der Hülle → nächster Bauzustand; der Rechner schätzt 1,0 / 0,6 / 0,4 / 0,25
+  if (h?.U > 0) o.age = h.U >= 0.8 ? 'old' : h.U >= 0.5 ? 'mid' : h.U >= 0.325 ? 'ren' : 'new';
+  if (HH_KWH[h?.persons]) o.persons = +h.persons;
+  if (['gas', 'oil', 'pellets', 'district', 'hp', 'direct'].includes(h?.heating)) o.heating = h.heating;
+  return o;
 }
 
 // Schätzspiel: kWh je Seite. win = Index der größeren Zahl, wird berechnet.

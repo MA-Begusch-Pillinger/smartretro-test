@@ -29,7 +29,7 @@ js/model/      (unter public/) 1:1-Port der Python-Module
   wcache.js    Wetter-Cache im Browser (Cache Storage, Schlüssel = Abfrage-URL, max. 64 Einträge)
   wstats.js    Wetteransicht: Beschreibung je Größe, Mittel Stunde/Tag/Woche/Monat/Jahr, Prüfungen des Abrufs
 wetter.html  (unter public/) eigene Wetterseite: Diagramm, Quellen-Tabelle, Prüftabelle, Wertetabelle + CSV
-tipps.html   (unter public/) Energiespartipps mit Überschlag in € je Haus-Profil, Merkliste, Schätzspiel
+tipps.html   (unter public/) Energiespartipps: 3 Fragen (oder Angaben aus dem Rechner, sessionStorage `sr_house`), Top 3 in €, Rest nach Aufwand, Merkliste, Schätzspiel
 js/tips-model.js   (unter public/) Rechnung dazu, Preise aus db.js; Quellen: klimaaktiv, Umweltbundesamt, eigene Annahmen
 js/sim-worker.js   (unter public/) Web Worker, damit die Seite während der Rechnung bedienbar bleibt
 src/worker.js      Worker-Einstieg: /api/* hier, alles andere aus public/

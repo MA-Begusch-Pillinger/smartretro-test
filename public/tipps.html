@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Energiespartipps: Was spart in Ihrem Haus wie viel? – Smart Retro</title>
-  <meta name="description" content="Energiespartipps mit Euro-Beträgen für Ihr Haus: vier Angaben, dann sehen Sie sofort, was viel bringt und was kaum. Mit Quellen von klimaaktiv.">
+  <meta name="description" content="Energiespartipps mit Euro-Beträgen für Ihr Haus: drei Fragen, dann sehen Sie sofort, was viel bringt und was kaum. Mit Quellen von klimaaktiv.">
   <link rel="icon" type="image/png" href="pictures/favicon.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rechner.smartretro.workers.dev/tipps.html">
   <meta property="og:title" content="Energiespartipps mit Euro-Beträgen für Ihr Haus">
-  <meta property="og:description" content="Vier Angaben, dann sehen Sie sofort, was viel bringt und was kaum.">
+  <meta property="og:description" content="Drei Fragen, dann sehen Sie sofort, was viel bringt und was kaum.">
   <meta property="og:image" content="https://rechner.smartretro.workers.dev/pictures/socialsharing.jpg">
   <link href="fonts/fonts.css" rel="stylesheet">
   <link href="css/theme.css" rel="stylesheet">
@@ -54,13 +54,28 @@
     section { padding: 3.5rem 0 0; }
     .sub { color: var(--muted); max-width: 42em; margin-top: .4rem; }
 
-    /* Aufbau: Eingaben links (bleiben stehen), Tipps rechts */
-    .layout { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 2rem; align-items: start; }
-    .profile { position: sticky; top: 84px; max-height: calc(100vh - 96px); overflow-y: auto; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; display: grid; gap: .7rem; }
-    .profile > div:not(:first-child, .now), .profile > details { order: 2; }
-    .profile > .now { order: 1; }
-    .profile h2 { font-size: 1.15rem; }
-    .profile .eg { font-size: .82rem; color: var(--muted); }
+    /* Start: eine Frage nach der anderen */
+    .ask { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 1.75rem 2rem 1.5rem; max-width: 760px; }
+    .ask h2 { margin: .5rem 0 1.1rem; }
+    .dots { display: flex; gap: .4rem; align-items: center; font-weight: 600; font-size: .88rem; color: var(--muted); }
+    .dots i { width: 34px; height: 6px; border-radius: 3px; background: var(--line); } .dots i.on { background: var(--orange); } .dots span { margin-left: .4rem; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .answers button { min-height: 60px; border: 2px solid var(--line); background: var(--bg); border-radius: 14px; padding: .5rem .8rem; font-weight: 600; font-size: 1rem; line-height: 1.3; }
+    .answers button:hover { border-color: var(--navy); }
+    .answers button[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: #fff; }
+    .link { border: 0; background: none; color: var(--blue); font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0; }
+
+    /* Ergebnis: Tipps links, Haus und Merkliste rechts */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; gap: 1.25rem 2rem; align-items: start; }
+    .col { grid-column: 1; grid-row: 1 / 3; }
+    .profile { grid-column: 2; grid-row: 1; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
+    .sum { grid-column: 2; grid-row: 2; position: sticky; top: 84px; }
+    .phead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .phead h2 { font-size: 1.15rem; }
+    .facts { font-weight: 600; font-size: .92rem; }
+    .eg { font-size: .82rem; color: var(--muted); }
+    .from { color: var(--good); font-size: .85rem; font-weight: 600; }
+    .edit { display: grid; gap: .8rem; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
     .lb { display: flex; justify-content: space-between; font-weight: 700; font-size: .88rem; margin-bottom: .35rem; }
     .lb output { color: var(--orange-ink); }
     .opts { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: .35rem; }
@@ -76,29 +91,32 @@
     .profile details { margin: 0; }
     .money { display: flex; align-items: center; gap: .5rem; margin-top: .3rem; font-weight: 600; }
     .money input { width: 8.5rem; min-height: 44px; font: inherit; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 0 .7rem; }
-    .now { background: var(--bg); border-radius: 10px; padding: .5rem .8rem; font-size: .88rem; color: var(--muted); }
+    .now { background: var(--bg); border-radius: 10px; padding: .5rem .8rem; margin-top: .7rem; font-size: .88rem; color: var(--muted); }
     .now b { color: var(--navy); font-size: 1.15rem; white-space: nowrap; } .now .free b { color: var(--good); }
     .now div { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
-    .now .btn { display: none; }
-    .strip { display: none; }
-    .chip { min-height: 40px; border: 1.5px solid var(--line); background: var(--white); border-radius: 999px; padding: 0 1rem; font-weight: 600; font-size: .88rem; }
 
     /* Tippliste + Merkzettel */
-    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0; }
     .tips { list-style: none; display: grid; gap: .6rem; }
-    .morebtn { width: 100%; margin-top: .6rem; }
+    .col > .tips { margin-top: .9rem; }
+    .more { margin-top: 2rem; } .more h2 { font-size: 1.2rem; }
+    .grp { margin-top: .6rem; background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius); }
+    .grp > summary { display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .6rem 1.1rem; color: var(--text); list-style: none; }
+    .grp > summary::-webkit-details-marker { display: none; }
+    .grp > summary::after { content: ''; flex: none; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+    .grp[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+    .grp > summary b { display: block; font-size: 1.05rem; color: var(--navy); line-height: 1.3; }
+    .grp > summary > span:first-child { flex: 1; font-weight: 500; }
+    .grp > summary em { font-style: normal; font-weight: 700; color: var(--navy); white-space: nowrap; text-align: right; } .grp > summary small { display: block; font-weight: 500; color: var(--muted); }
+    .grp .tip, .grp .tip.on { border-width: 1.5px 0 0; border-color: var(--line); border-radius: 0; background: none; } .grp .tips { gap: 0; }
     .tip { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius); padding: .9rem 1.1rem; }
     .tip.on { border-color: var(--good); }
-    .tip.done { opacity: .6; }
     .top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: start; }
     .ico { font-size: 1.6rem; line-height: 1.3; width: 44px; height: 44px; display: grid; place-items: center; background: var(--bg); border-radius: 12px; }
     .tip h3 { font-size: 1.05rem; color: var(--navy); line-height: 1.35; }
     .tip p { color: var(--muted); font-size: .94rem; margin-top: .2rem; }
     .eur { text-align: right; font-weight: 700; font-size: 1.35rem; color: var(--navy); white-space: nowrap; line-height: 1.2; font-variant-numeric: tabular-nums; }
     .eur small { display: block; font-size: .75rem; font-weight: 500; color: var(--muted); }
-    .bar { height: 5px; border-radius: 3px; background: var(--bg); margin: .6rem 0 .5rem; overflow: hidden; }
-    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--orange); transition: width .35s; }
-    .act { position: relative; min-height: 40px; }
+    .act { position: relative; min-height: 40px; margin-top: .5rem; }
     .act details { margin: 0; } .act summary { padding: .55rem 0; margin-right: 11rem; }
     .act > button { position: absolute; top: 0; right: 0; }
     .act button { min-height: 40px; border-radius: 999px; font-weight: 700; font-size: .88rem; padding: 0 1rem; border: 1.5px solid var(--line); background: transparent; }
@@ -110,7 +128,7 @@
     summary { cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--muted); padding: .3rem 0; }
     details p { font-size: .88rem; }
 
-    .sum { margin-top: 1.25rem; background: linear-gradient(135deg, #021B33 0%, #003366 100%); color: #fff; border-radius: 20px; padding: 1.5rem; }
+    .sum { background: linear-gradient(135deg, #021B33 0%, #003366 100%); color: #fff; border-radius: 20px; padding: 1.5rem; }
     [data-theme=dark] .sum { background: linear-gradient(135deg, #0B2540 0%, #1C4A7A 100%); }
     .sum h2 { color: #fff; font-size: 1.05rem; }
     .big { font-size: 2.5rem; font-weight: 700; line-height: 1.15; margin-top: .4rem; font-variant-numeric: tabular-nums; }
@@ -150,16 +168,12 @@
     footer ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
     footer a { color: inherit; text-decoration: none; font-weight: 600; }
 
-    @media (min-width: 901px) { .mini { left: auto; transform: none; right: max(1.5rem, calc(50vw - 570px + 1.5rem)); } }
+    @media (min-width: 901px) { .mini { display: none; } }
     @media (max-width: 900px) {
-      .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-      .profile { position: static; max-height: none; }
-      .profile > .now { order: 3; padding: .8rem; }
-      .now .btn { display: flex; margin-top: .8rem; }
-      .strip { position: fixed; top: 72px; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--white); border-bottom: 1px solid var(--line); padding: .3rem 1rem; font-size: .82rem; font-weight: 600; text-decoration: none; color: var(--text); min-height: 44px; }
-      .strip span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .strip span:last-child { color: var(--blue); text-decoration: underline; }
-      html { scroll-padding-top: 130px; }
+      .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+      .col, .profile, .sum { grid-column: 1; grid-row: auto; position: static; }
+      .ready .intro { padding: 0 0 1rem; } .ready h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* Tipps gleich im Bild */
+      .profile { padding: .6rem 1rem .9rem; }
       footer { padding-bottom: 5rem; }
     }
     @media (max-width: 560px) {
@@ -169,7 +183,8 @@
       .lead { font-size: 1rem; margin-top: .6rem; }
       .top { grid-template-columns: 36px minmax(0, 1fr) auto; gap: .2rem .7rem; }
       .ico { width: 36px; height: 36px; font-size: 1.3rem; }
-      .quiz, .lever { padding: 1.25rem; }
+      .quiz, .lever, .ask { padding: 1.25rem; }
+      .tip { padding: .9rem; }
       .duel button { padding: 1rem .5rem; font-size: .92rem; }
       .lever .btn { width: 100%; }
     }
@@ -191,30 +206,34 @@
   <main class="wrap">
     <div class="intro">
       <h1 data-t="h1">Was spart in Ihrem Haus wirklich Geld?</h1>
-      <p class="lead" data-t="lead">Die meisten Energiespartipps verraten nicht, wie viel sie bringen. Hier steht bei jedem Tipp ein Betrag, überschlagen für Ihr Haus.</p>
+      <p class="lead" id="lead" data-t="lead">Drei Fragen, dann sehen Sie Ihre drei größten Einsparungen in Euro.</p>
     </div>
 
-    <div class="layout">
-      <div class="profile" id="profile">
-        <div><h2 data-t="houseH">Ihr Haus</h2><p class="eg" id="eg" data-t="example">Das ist ein Beispielhaus. Tippen Sie an, was bei Ihnen anders ist.</p></div>
-        <div><span class="lb" id="lbP" data-t="persons">Personen im Haushalt</span><div class="opts" style="--n:6" role="group" aria-labelledby="lbP" data-k="persons"></div></div>
-        <div><label class="lb" for="area"><span data-t="area">Wohnfläche</span><output id="oA" for="area"></output></label><input type="range" id="area" min="40" max="300" step="5"></div>
-        <div><span class="lb" id="lbB" data-t="age">Baujahr</span><div class="opts" style="--n:2" role="group" aria-labelledby="lbB" data-k="age"></div></div>
-        <div><span class="lb" id="lbH" data-t="heating">Heizung</span><div class="opts" style="--n:3" role="group" aria-labelledby="lbH" data-k="heating"></div></div>
-        <div><span class="lb" id="lbV" data-t="pv">PV-Anlage am Dach?</span><div class="opts" style="--n:2" role="group" aria-labelledby="lbV" data-k="pv"></div></div>
-        <details id="billBox"><summary data-t="billS">Heizkosten bekannt? Dann wird es genauer</summary>
-          <div class="money"><input type="number" id="bill" inputmode="numeric" min="100" max="20000" step="50" aria-describedby="billHint"><label for="bill" data-t="billL">€ pro Jahr</label></div>
-          <p class="eg" id="billHint" data-t="billH">Laut letzter Abrechnung, mit Warmwasser. Leer lassen, dann schätzen wir.</p></details>
-        <div class="now" id="now" aria-live="polite"></div>
-      </div>
-      <div>
-        <div id="liste">
-          <h2 data-t="listH">Die größte Ersparnis zuerst</h2>
-          <div class="chips" id="filter" role="group"></div>
-          <ul class="tips" id="tips"></ul>
-          <button type="button" class="btn btn-ghost morebtn" id="more"></button>
+    <div id="liste">
+      <div class="ask" id="ask"></div>
+      <div class="layout" id="result" hidden>
+        <div class="profile" id="profile">
+          <div class="phead"><h2 data-t="houseH">Ihr Haus</h2><button type="button" class="link" id="change" aria-expanded="false" aria-controls="edit"></button></div>
+          <p class="from" id="from" data-t="from" hidden>✓ Aus dem Rechner übernommen</p>
+          <p class="facts" id="facts"></p>
+          <div class="edit" id="edit" hidden>
+            <div><span class="lb" id="lbB" data-t="age">Baujahr</span><div class="opts" style="--n:2" role="group" aria-labelledby="lbB" data-k="age"></div></div>
+            <div><label class="lb" for="area"><span data-t="area">Wohnfläche</span><output id="oA" for="area"></output></label><input type="range" id="area" min="40" max="300" step="5"></div>
+            <div><span class="lb" id="lbH" data-t="heating">Heizung</span><div class="opts" style="--n:3" role="group" aria-labelledby="lbH" data-k="heating"></div></div>
+            <div><span class="lb" id="lbP" data-t="persons">Personen im Haushalt</span><div class="opts" style="--n:6" role="group" aria-labelledby="lbP" data-k="persons"></div></div>
+            <div><span class="lb" id="lbV" data-t="pv">PV-Anlage am Dach?</span><div class="opts" style="--n:2" role="group" aria-labelledby="lbV" data-k="pv"></div></div>
+            <div id="billBox"><label class="lb" for="bill" data-t="billS">Heizkosten, falls bekannt</label>
+              <div class="money"><input type="number" id="bill" inputmode="numeric" min="100" max="20000" step="50" aria-describedby="billHint"><span data-t="billL">€ pro Jahr</span></div>
+              <p class="eg" id="billHint" data-t="billH">Laut letzter Abrechnung, mit Warmwasser. Leer lassen, dann schätzen wir.</p></div>
+          </div>
+          <div class="now" id="now" aria-live="polite"></div>
         </div>
-        <aside class="sum" id="merkliste"></aside>
+        <div class="col" id="tips">
+          <h2 id="topH" tabindex="-1" data-t="topH">Ihre drei größten Einsparungen</h2>
+          <ul class="tips" id="top"></ul>
+          <div class="more"><h2 data-t="moreH">Weitere Tipps nach Aufwand</h2><div id="groups"></div></div>
+        </div>
+        <aside class="sum" id="merkliste" hidden></aside>
       </div>
     </div>
 
@@ -234,28 +253,29 @@
 
     <section class="src" id="quellen"><h2 data-t="srcH">Quellen und Rechenweg</h2><div id="srcBody"></div></section>
   </main>
-  <a class="strip" href="#profile" id="strip" hidden></a>
   <a class="mini" href="#merkliste" id="mini" hidden></a>
 
   <footer><div class="wrap"><span data-t="copy">© 2026 Smart Retro · Prototyp in der Testphase</span>
     <ul><li><a href="index.html" data-t="home">Startseite</a></li><li><a href="impressum.html" data-t="legal">Impressum</a></li><li><a href="datenschutz.html" data-t="priv">Datenschutz</a></li></ul></div></footer>
 
   <script type="module">
-    import { KA, base, rank, combined, QUIZ } from './js/tips-model.js';
+    import { KA, base, rank, combined, split, fromCalc, QUIZ } from './js/tips-model.js';
     const T = {
       de: {
         title: 'Energiespartipps: Was spart in Ihrem Haus wie viel? – Smart Retro',
         ages: { old: 'Vor 1980, unsaniert', mid: '1980 bis 1999', ren: '2000 bis 2010 oder saniert', new: 'Ab 2011' },
         heats: { gas: 'Gas', oil: 'Öl', pellets: 'Pellets', district: 'Fern&shy;wärme', hp: 'Wärme&shy;pumpe', direct: 'Strom direkt' }, pvs: { false: 'Nein', true: 'Ja' },
-        effort: ['Sofort, kostet nichts', 'Kleine Anschaffung', 'Mit Fachbetrieb'], filter: ['Alle', 'Sofort und gratis', 'Kleine Anschaffung', 'Mit Fachbetrieb'], filterL: 'Tipps nach Aufwand filtern',
-        perYear: 'pro Jahr', about: 'ca.', add: 'Vormerken', added: '✓ Vorgemerkt', have: 'Mache ich schon', haveOn: 'Doch noch offen', tell: 'So geht’s', how: 'So gerechnet:', nowA: 'Energiekosten heute', nowB: 'Mit allen Gratis-Tipps', toTips: 'Meine Tipps ansehen', moreN: (n) => `${n} weitere Tipps zeigen`, fewer: 'Weniger zeigen', change: 'Ändern', pers: (n) => n === '1' ? '1 Person' : `${n} Personen`, at: 'Mehr dazu bei klimaaktiv', less: 'weniger', more: 'mehr',
-        sumH: 'Ihre Merkliste', sum0: 'Noch leer. Tippen Sie bei einem Tipp auf „Vormerken“.', sumP: (a, b) => `Energiekosten von ca. ${a} auf ${b} im Jahr`, sumN: 'Zusammen weniger als die Einzelbeträge, wenn sich Heiz- oder Duschtipps überschneiden.',
-        share: 'Liste teilen', copied: 'Kopiert', shareT: 'Meine Energiespar-Liste', mini: (n) => `${n} vorgemerkt`, empty: 'Hier gibt es für Ihr Haus keinen Tipp.',
+        effort: ['0 €, sofort', 'Unter 100 €', 'Investition'], costs: 'Kosten nicht abgezogen',
+        ask: { age: 'Wann wurde Ihr Haus gebaut?', area: 'Wie groß ist die Wohnfläche?', heating: 'Womit heizen Sie?' }, areas: { 70: 'Bis 80 m²', 100: '80 bis 120 m²', 140: '120 bis 160 m²', 190: '160 bis 220 m²', 250: 'Über 220 m²' },
+        step: (i, n) => `Frage ${i} von ${n}`, back: 'Zurück', assumed: 'angenommen', noPv: 'ohne PV', withPv: 'mit PV', nTips: (n) => n === 1 ? '1 Tipp' : `${n} Tipps`, doneG: 'Mache ich schon',
+        perYear: 'pro Jahr', about: 'ca.', add: 'Vormerken', added: '✓ Vorgemerkt', have: 'Mache ich schon', haveOn: 'Doch noch offen', tell: 'So geht’s', how: 'So gerechnet:', nowA: 'Energiekosten heute', nowB: 'Mit allen 0-€-Tipps', change: 'Ändern', close: 'Fertig', pers: (n) => n === '1' ? '1 Person' : `${n} Personen`, at: 'Mehr dazu bei klimaaktiv', less: 'weniger', more: 'mehr',
+        sumH: 'Ihre Merkliste', sumP: (a, b) => `Energiekosten von ca. ${a} auf ${b} im Jahr`, sumN: 'Zusammen weniger als die Einzelbeträge, wenn sich Heiz- oder Duschtipps überschneiden.',
+        share: 'Liste teilen', copied: 'Kopiert', shareT: 'Meine Energiespar-Liste', mini: (n) => `${n} vorgemerkt`,
         q: (i) => `Duell ${i} von 5`, score: (s) => `${s} richtig`, right: 'Richtig.', wrong: 'Leider nein.', next: 'Nächstes Duell', end: 'Zum Ergebnis', again: 'Noch einmal',
-        result: (s) => `${s} von 5 richtig`, resultP: 'Das Muster dahinter: Wärme braucht fast immer mehr Energie als Elektronik. Darum stehen Heizen und Duschen in Ihrer Liste meist vor dem Kühlschrank.', toList: 'Zu meinen Tipps',
+        result: (s) => `${s} von 5 richtig`, resultP: 'Das Muster dahinter: Wärme braucht fast immer mehr Energie als Elektronik. Darum bringen Tipps zu Heizen und Duschen meist mehr als der Kühlschrank.', toList: 'Zu den Tipps',
         tips: {
           temp: ['🌡️', 'Ein Grad weniger heizen', 'Zum Beispiel 21 statt 22 °C im Wohnzimmer. Den Unterschied merkt man kaum, die Heizung schon.', '6 % der Heizkosten je Grad (klimaaktiv).'],
-          air: ['🪟', 'Kurz ganz auf statt lange gekippt', 'Fenster weit öffnen, durchlüften, wieder zu. Dazu undichte Fenster und Türen mit Dichtband abdichten.', '5 % der Heizkosten (klimaaktiv nennt gut 5 %). Gilt, wenn Sie bisher oft kippen.'],
+          air: ['🪟', 'Kurz ganz auf statt lange gekippt', 'Fenster weit öffnen, durchlüften, wieder zu. Undichte Fenster und Türen zusätzlich abdichten, Dichtband kostet wenige Euro.', '5 % der Heizkosten (klimaaktiv nennt gut 5 %). Gilt, wenn Sie bisher oft kippen.'],
           balance: ['🔧', 'Hydraulischen Abgleich machen lassen', 'Dann bekommt jeder Heizkörper genau so viel Wasser, wie er braucht. Typisches Zeichen dafür: Ein Raum glüht, der andere bleibt kühl.', '10 % der Heizkosten (klimaaktiv nennt 10 bis 15 %). Kosten für den Fachbetrieb sind nicht abgezogen.'],
           attic: ['🏠', 'Oberste Geschossdecke dämmen', 'Wärme steigt nach oben. Ist der Dachboden unbeheizt, ist das oft die einfachste Dämmung am ganzen Haus.', '15 % der Heizkosten (klimaaktiv nennt 15 bis 20 % beim Einfamilienhaus). Nur, wenn die Decke noch ungedämmt ist. Die Kosten der Dämmung sind nicht abgezogen.'],
           head: ['🚿', 'Sparduschkopf einschrauben', 'Halbiert die Wassermenge. Zehn Minuten Arbeit, kein Installateur nötig. Bei einem drucklosen Kleinspeicher bitte vorher nachfragen.', '6 statt 12 Liter pro Minute, 5 Minuten, 5 Duschen pro Person und Woche, Wasser von 10 auf 38 °C erwärmt. Wasser- und Kanalgebühr sparen Sie zusätzlich.'],
@@ -280,27 +300,29 @@
           <li><b>klimaaktiv</b>, Initiative des Bundes: <a href="${KA}" target="_blank" rel="noopener">Energiesparen für Private</a>. Von dort stammen die meisten Prozentwerte. Bei jedem Tipp ist die passende Seite verlinkt, dort finden Sie viele weitere Tipps.</li>
           <li><b>Umweltbundesamt (Deutschland)</b>: <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/elektrogeraete/waeschetrockner" target="_blank" rel="noopener">Verbrauch von Wäschetrocknern</a>.</li>
           <li><b>Eigene Annahmen und Rechnung</b>: Preise (Richtwerte Dezember 2026, wie im Rechner): Strom 30, Gas 14, Öl 16, Pellets 9,5, Fernwärme 13 ct/kWh. Heizwärme je m² und Jahr nach Baujahr: 180, 130, 85 oder 50 kWh. Wärmepumpe mit Jahresarbeitszahl 3,5. Tragen Sie Ihre Heizkosten ein, ersetzt das die Schätzung für Heizung und Warmwasser.</li></ul>
-          <p>Texte und Berechnung sind von Smart Retro. Es besteht keine Kooperation mit klimaaktiv oder den Ministerien. Alle Beträge sind ein Überschlag und keine Zusage: Ihr tatsächlicher Verbrauch kann deutlich abweichen. Mit PV-Anlage ist gesparter Strom an sonnigen Tagen weniger wert als hier gerechnet. Ihre Angaben bleiben auf dieser Seite im Browser und werden nicht gespeichert.</p>`,
+          <p>Texte und Berechnung sind von Smart Retro. Es besteht keine Kooperation mit klimaaktiv oder den Ministerien. Alle Beträge sind ein Überschlag und keine Zusage: Ihr tatsächlicher Verbrauch kann deutlich abweichen. Mit PV-Anlage ist gesparter Strom an sonnigen Tagen weniger wert als hier gerechnet. Ihre Angaben bleiben im Browser. Was Sie im Rechner eingegeben haben, merkt sich der Browser dafür, bis Sie den Tab schließen.</p>`,
       },
       en: {
         title: 'Energy saving tips: what saves how much in your home? – Smart Retro',
-        cta: 'Calculate now', h1: 'What really saves money in your home?', lead: 'Most energy saving tips do not say how much they save. Here every tip comes with an amount, estimated for your home.',
-        persons: 'People in the household', area: 'Living area', pv: 'Solar panels on the roof?', age: 'Year built', heating: 'Heating', houseH: 'Your home', example: 'This is an example home. Tap whatever is different for you.',
-        billS: 'Know your heating costs? Get a better estimate', billL: '€ per year', billH: 'From your last bill, including hot water. Leave empty and we will estimate.',
-        listH: 'Biggest savings first', quizH: 'Which one uses more energy?', quizS: 'Five duels. Most people guess wrong on some of them.',
+        cta: 'Calculate now', h1: 'What really saves money in your home?', lead: 'Three questions, then you see your three biggest savings in euros.',
+        persons: 'People in the household', area: 'Living area', pv: 'Solar panels on the roof?', age: 'Year built', heating: 'Heating', houseH: 'Your home', from: '✓ Taken from the calculator',
+        billS: 'Heating costs, if known', billL: '€ per year', billH: 'From your last bill, including hot water. Leave empty and we will estimate.',
+        topH: 'Your three biggest savings', moreH: 'More tips by effort', quizH: 'Which one uses more energy?', quizS: 'Five duels. Most people guess wrong on some of them.',
         leverH: 'What about solar, storage or a heat pump?', leverP: 'Tips lower your consumption. Whether a new system pays off depends on roof, weather and heating. Our calculator simulates this for your home hour by hour, for a full year.', leverB: 'Calculate for free',
         srcH: 'Sources and method', copy: '© 2026 Smart Retro · Prototype in testing phase', home: 'Home', legal: 'Legal notice', priv: 'Privacy policy',
         ages: { old: 'Before 1980, not insulated', mid: '1980 to 1999', ren: '2000 to 2010 or insulated', new: '2011 or later' },
         heats: { gas: 'Gas', oil: 'Oil', pellets: 'Pellets', district: 'District heat', hp: 'Heat pump', direct: 'Direct electric' }, pvs: { false: 'No', true: 'Yes' },
-        effort: ['Right away, free', 'Small purchase', 'Needs a professional'], filter: ['All', 'Right away, free', 'Small purchase', 'Needs a professional'], filterL: 'Filter tips by effort',
-        perYear: 'per year', about: 'approx.', add: 'Add to list', added: '✓ On my list', have: 'Already doing this', haveOn: 'Not done after all', tell: 'How it works', how: 'How we calculated:', nowA: 'Energy costs today', nowB: 'With all free tips', toTips: 'See my tips', moreN: (n) => `Show ${n} more tips`, fewer: 'Show fewer', change: 'Change', pers: (n) => n === '1' ? '1 person' : `${n} people`, at: 'More at klimaaktiv (German)', less: 'less', more: 'more',
-        sumH: 'Your list', sum0: 'Still empty. Press “Add to list” on a tip.', sumP: (a, b) => `Energy costs from approx. ${a} to ${b} per year`, sumN: 'Together less than the single amounts if heating or shower tips overlap.',
-        share: 'Share list', copied: 'Copied', shareT: 'My energy saving list', mini: (n) => `${n} on my list`, empty: 'No tip of this kind for your home.',
+        effort: ['€0, right away', 'Under €100', 'Investment'], costs: 'costs not deducted',
+        ask: { age: 'When was your house built?', area: 'How big is the living area?', heating: 'How do you heat?' }, areas: { 70: 'Up to 80 m²', 100: '80 to 120 m²', 140: '120 to 160 m²', 190: '160 to 220 m²', 250: 'Over 220 m²' },
+        step: (i, n) => `Question ${i} of ${n}`, back: 'Back', assumed: 'assumed', noPv: 'no solar', withPv: 'with solar', nTips: (n) => n === 1 ? '1 tip' : `${n} tips`, doneG: 'Already doing this',
+        perYear: 'per year', about: 'approx.', add: 'Add to list', added: '✓ On my list', have: 'Already doing this', haveOn: 'Not done after all', tell: 'How it works', how: 'How we calculated:', nowA: 'Energy costs today', nowB: 'With all €0 tips', change: 'Change', close: 'Done', pers: (n) => n === '1' ? '1 person' : `${n} people`, at: 'More at klimaaktiv (German)', less: 'less', more: 'more',
+        sumH: 'Your list', sumP: (a, b) => `Energy costs from approx. ${a} to ${b} per year`, sumN: 'Together less than the single amounts if heating or shower tips overlap.',
+        share: 'Share list', copied: 'Copied', shareT: 'My energy saving list', mini: (n) => `${n} on my list`,
         q: (i) => `Duel ${i} of 5`, score: (s) => `${s} correct`, right: 'Correct.', wrong: 'Not quite.', next: 'Next duel', end: 'See result', again: 'Play again',
-        result: (s) => `${s} out of 5 correct`, resultP: 'The pattern: heat almost always needs more energy than electronics. That is why heating and showering usually rank above the fridge in your list.', toList: 'Go to my tips',
+        result: (s) => `${s} out of 5 correct`, resultP: 'The pattern: heat almost always needs more energy than electronics. That is why heating and shower tips usually save more than the fridge.', toList: 'Go to the tips',
         tips: {
           temp: ['🌡️', 'Heat one degree less', 'For example 21 instead of 22 °C in the living room. You will hardly notice, your heating will.', '6 % of heating costs per degree (klimaaktiv).'],
-          air: ['🪟', 'Open windows wide and briefly, not tilted', 'Open fully, air the room, close again. Seal leaky windows and doors with sealing tape.', '5 % of heating costs (klimaaktiv: a good 5 %). Applies if you often leave windows tilted.'],
+          air: ['🪟', 'Open windows wide and briefly, not tilted', 'Open fully, air the room, close again. Also seal leaky windows and doors, sealing tape costs a few euros.', '5 % of heating costs (klimaaktiv: a good 5 %). Applies if you often leave windows tilted.'],
           balance: ['🔧', 'Have the heating hydraulically balanced', 'Each radiator then gets just the water it needs. Typical sign: one room is hot while another stays cool.', '10 % of heating costs (klimaaktiv: 10 to 15 %). The cost of the professional is not deducted.'],
           attic: ['🏠', 'Insulate the top floor ceiling', 'Heat rises. With an unheated attic this is often the easiest insulation job in the whole house.', '15 % of heating costs (klimaaktiv: 15 to 20 % for a detached house). Only if the ceiling is not insulated yet. The cost of insulation is not deducted.'],
           head: ['🚿', 'Fit a water-saving shower head', 'Halves the water flow. Ten minutes of work, no plumber needed. Check first if you have a small unpressurised water heater.', '6 instead of 12 litres per minute, 5 minutes, 5 showers per person and week, water heated from 10 to 38 °C. You also save water and sewage charges.'],
@@ -325,7 +347,7 @@
           <li><b>klimaaktiv</b>, an initiative of the Austrian federal government: <a href="${KA}" target="_blank" rel="noopener">Energy saving for households (German)</a>. Most percentages come from there. Each tip links to the matching page, where you will find many more tips.</li>
           <li><b>German Environment Agency</b>: <a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/elektrogeraete/waeschetrockner" target="_blank" rel="noopener">Tumble dryer consumption (German)</a>.</li>
           <li><b>Our own assumptions and calculation</b>: prices (guide values December 2026, as in the calculator): electricity 30, gas 14, oil 16, pellets 9.5, district heating 13 ct/kWh. Space heating per m² and year by age: 180, 130, 85 or 50 kWh. Heat pump with a seasonal performance factor of 3.5. If you enter your heating costs, they replace the estimate for heating and hot water.</li></ul>
-          <p>Texts and calculation are by Smart Retro. There is no cooperation with klimaaktiv or the ministries. All amounts are rough estimates, not promises: your actual consumption may differ considerably. With solar panels, electricity saved on sunny days is worth less than shown here. Your entries stay on this page in your browser and are not stored.</p>`,
+          <p>Texts and calculation are by Smart Retro. There is no cooperation with klimaaktiv or the ministries. All amounts are rough estimates, not promises: your actual consumption may differ considerably. With solar panels, electricity saved on sunny days is worth less than shown here. Your entries stay in your browser. It remembers what you entered in the calculator until you close the tab.</p>`,
       },
     };
     // Deutsche Grundtexte stehen im HTML
@@ -333,48 +355,66 @@
 
     const $ = (s) => document.querySelector(s);
     const p = { persons: 3, area: 140, age: 'mid', heating: 'gas', pv: false };
-    const SHOW = 5; // so viele Tipps ohne Aufklappen
+    const AREAS = [70, 100, 140, 190, 250]; // Mitte der Flächenstufen in den Startfragen
+    let calc = {};
+    try { calc = fromCalc(JSON.parse(sessionStorage.getItem('sr_house'))); } catch (e) { /* nichts übernommen */ }
+    Object.assign(p, calc);
+    const asks = ['age', 'area', 'heating'].filter((k) => !(k in calc)); // nur fragen, was der Rechner nicht schon weiß
+    const known = new Set(Object.keys(calc));
+    let step = 0;
     const ownBill = () => p.heating !== 'hp' && p.heating !== 'direct'; // Strom-Heizungen haben meist keine eigene Abrechnung
-    let bill = 0, all = false;
-    const openTips = new Set(), seen = { profile: true, liste: true }; // seen: gerade im Bild
+    let bill = 0;
+    const openTips = new Set(), openGroups = new Set(), seen = {}; // seen: gerade im Bild
     const picked = new Set(), done = new Set();
-    let lang = 'de', t = T.de, filter = -1, qi = 0, score = 0, answer = null;
+    let lang = 'de', t = T.de, qi = 0, score = 0, answer = null;
     const num = (x, d = 0) => x.toLocaleString(lang === 'de' ? 'de-AT' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
     const eur = (x) => lang === 'de' ? `${num(x)} €` : `€${num(x)}`;
     const r5 = (x) => x < 20 ? Math.max(1, Math.round(x)) : Math.round(x / 5) * 5; // keine Scheingenauigkeit
     const r10 = (x) => Math.round(x / 10) * 10;
     const mine = () => rank(p).filter((x) => picked.has(x.id) && !done.has(x.id));
 
+    const opt = (k) => ({ persons: { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6+' }, age: t.ages, heating: t.heats, pv: t.pvs, area: Object.fromEntries(AREAS.map((a) => [a, t.areas[a]])) })[k];
+    const set = (k, v) => { p[k] = k === 'persons' || k === 'area' ? +v : k === 'pv' ? v === 'true' : v; known.add(k); };
+
+    function drawAsk() {
+      const ready = step >= asks.length, k = asks[step];
+      $('#ask').hidden = ready; $('#result').hidden = !ready; $('#lead').hidden = ready; document.body.classList.toggle('ready', ready);
+      if (ready) return;
+      $('#ask').innerHTML = `<div class="dots">${asks.length > 1 ? asks.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('') + `<span>${t.step(step + 1, asks.length)}</span>` : ''}</div>
+        <h2 tabindex="-1">${t.ask[k]}</h2><div class="answers">${Object.entries(opt(k)).map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${known.has(k) && String(p[k]) === v}">${l}</button>`).join('')}</div>${step ? `<button type="button" class="link" id="askBack">← ${t.back}</button>` : ''}`;
+    }
     function drawProfile() {
       p.bill = ownBill() ? bill : 0;
-      $('#oA').textContent = `${p.area} m²`; $('#area').value = p.area; $('#area').style.setProperty('--pos', `${(p.area - 40) / 2.6}%`); $('#area').setAttribute('aria-valuetext', `${p.area} m²`);
+      const A = $('#area'); A.min = Math.min(40, p.area); A.max = Math.max(300, p.area); A.value = p.area;
+      $('#oA').textContent = `${p.area} m²`; A.style.setProperty('--pos', `${(p.area - A.min) / (A.max - A.min) * 100}%`); A.setAttribute('aria-valuetext', `${p.area} m²`);
       document.querySelectorAll('.opts button').forEach((b) => b.setAttribute('aria-pressed', String(String(p[b.parentNode.dataset.k]) === b.dataset.v)));
       $('#billBox').hidden = !ownBill();
+      $('#from').hidden = !Object.keys(calc).some((k) => calc[k] === p[k]);
+      const pers = t.pers(p.persons === 6 ? '6+' : String(p.persons)) + (known.has('persons') ? '' : ` (${t.assumed})`);
+      $('#facts').innerHTML = [t.ages[p.age], `${p.area} m²`, t.heats[p.heating], pers, p.pv ? t.withPv : t.noPv].map((x) => x.replace(/^(\d\+?) /, '$1&nbsp;')).join(' · ');
+      $('#change').textContent = $('#edit').hidden ? t.change : t.close;
       const free = rank(p).filter((x) => x.effort === 0 && !done.has(x.id)).map((x) => x.id);
-      $('#now').innerHTML = `<div><span>${t.nowA}</span><b>${t.about} ${eur(r10(base(p).total))}</b></div><div class="free"><span>${t.nowB}</span><b>− ${eur(r10(combined(p, free)))}</b></div><a class="btn btn-sm" href="#liste">${t.toTips}</a>`;
-      $('#strip').innerHTML = `<span>${[t.pers(p.persons === 6 ? '6+' : String(p.persons)), `${p.area} m²`, t.heats[p.heating], t.ages[p.age]].join(' · ')}</span><span>${t.change}</span>`;
+      $('#now').innerHTML = `<div><span>${t.nowA}</span><b>${t.about} ${eur(r10(base(p).total))}</b></div><div class="free"><span>${t.nowB}</span><b>− ${eur(r10(combined(p, free)))}</b></div>`;
+    }
+    function tipHtml(x, inGroup) {
+      const [ico, h, txt, how] = t.tips[x.id], on = picked.has(x.id), dn = done.has(x.id);
+      return `<li class="tip${on && !dn ? ' on' : ''}" data-id="${x.id}">
+          <div class="top"><span class="ico" aria-hidden="true">${ico}</span><div><h3>${h}</h3>${inGroup ? '' : `<span class="eff">${t.effort[x.effort]}${x.effort ? `, ${t.costs}` : ''}</span>`}</div><div class="eur">${eur(r5(x.save))}<small>${t.perYear}</small></div></div>
+          <div class="act"><details${openTips.has(x.id) ? ' open' : ''}><summary>${t.tell}</summary><p>${txt}</p><p><b>${t.how}</b> ${how} <a href="${KA + x.src}" target="_blank" rel="noopener">${t.at}</a></p>${dn ? '' : `<button type="button" class="have">${t.have}</button>`}</details>
+          <button type="button" class="${dn ? 'have' : 'add'}"${dn ? '' : ` aria-pressed="${on}"`}>${dn ? t.haveOn : on ? t.added : t.add}</button></div></li>`;
     }
     function drawTips() {
-      const ranked = rank(p), max = ranked[0].save;
-      const list = ranked.filter((x) => filter < 0 || x.effort === filter).sort((a, b) => done.has(a.id) - done.has(b.id));
-      $('#tips').innerHTML = list.slice(0, all ? undefined : SHOW).map((x) => {
-        const [ico, h, txt, how] = t.tips[x.id], on = picked.has(x.id), dn = done.has(x.id);
-        return `<li class="tip${on && !dn ? ' on' : ''}${dn ? ' done' : ''}" data-id="${x.id}">
-          <div class="top"><span class="ico" aria-hidden="true">${ico}</span><div><h3>${h}</h3><span class="eff">${t.effort[x.effort]}</span></div><div class="eur">${eur(r5(x.save))}<small>${t.perYear}</small></div></div>
-          <div class="bar" aria-hidden="true"><i style="width:${Math.max(1.5, x.save / max * 100)}%"></i></div>
-          <div class="act"><details${openTips.has(x.id) ? ' open' : ''}><summary>${t.tell}</summary><p>${txt}</p><p><b>${t.how}</b> ${how} <a href="${KA + x.src}" target="_blank" rel="noopener">${t.at}</a></p>${dn ? '' : `<button type="button" class="have" aria-pressed="false">${t.have}</button>`}</details>
-          <button type="button" class="${dn ? 'have' : 'add'}" aria-pressed="${dn || on}">${dn ? t.haveOn : on ? t.added : t.add}</button></div></li>`;
-      }).join('') || `<li class="tip"><p>${t.empty}</p></li>`;
-      const rest = list.length - SHOW;
-      $('#more').hidden = rest <= 0; $('#more').textContent = all ? t.fewer : t.moreN(rest);
+      const { top, groups, had } = split(rank(p), done);
+      $('#top').innerHTML = top.map((x) => tipHtml(x)).join('');
+      const grp = (id, name, list) => !list.length ? '' : `<details class="grp" data-g="${id}"${openGroups.has(id) ? ' open' : ''}><summary><span><b>${name}</b>${t.nTips(list.length)}${id > 0 ? `, ${t.costs}` : ''}</span>${id === 'had' ? '' : `<em>${t.about} ${eur(r5(combined(p, list.map((x) => x.id))))}<small>${t.perYear}</small></em>`}</summary><ul class="tips">${list.map((x) => tipHtml(x, id !== 'had')).join('')}</ul></details>`;
+      $('#groups').innerHTML = groups.map((g, i) => grp(String(i), t.effort[i], g)).join('') + grp('had', t.doneG, had);
     }
-    const drawMini = () => { $('#mini').hidden = !mine().length || !seen.liste; };
+    const drawMini = () => { $('#mini').hidden = !mine().length || !seen.tips || !!seen.merkliste; };
     function drawSum() {
       const m = mine(), b = base(p).total, s = combined(p, m.map((x) => x.id));
-      $('#merkliste').innerHTML = `<h2>${t.sumH}</h2>` + (m.length
-        ? `<div class="big">${t.about} ${eur(r10(s))}</div><p>${t.perYear}</p><div class="bill" aria-hidden="true"><i style="width:${(1 - s / b) * 100}%"></i></div><p>${t.sumP(eur(r10(b)), eur(r10(b) - r10(s)))}</p>
-           <ul>${m.map((x) => `<li><span>${t.tips[x.id][1]}</span><b>${eur(r5(x.save))}</b></li>`).join('')}</ul>${m.length > 1 ? `<p style="font-size:.8rem">${t.sumN}</p>` : ''}<button type="button" class="btn" id="share">${t.share}</button>`
-        : `<p style="margin-top:.5rem">${t.sum0}</p>`);
+      $('#merkliste').hidden = !m.length;
+      $('#merkliste').innerHTML = `<h2>${t.sumH}</h2><div class="big">${t.about} ${eur(r10(s))}</div><p>${t.perYear}</p><div class="bill" aria-hidden="true"><i style="width:${(1 - s / b) * 100}%"></i></div><p>${t.sumP(eur(r10(b)), eur(r10(b) - r10(s)))}</p>
+           <ul>${m.map((x) => `<li><span>${t.tips[x.id][1]}</span><b>${eur(r5(x.save))}</b></li>`).join('')}</ul>${m.length > 1 ? `<p style="font-size:.8rem">${t.sumN}</p>` : ''}<button type="button" class="btn" id="share">${t.share}</button>`;
       const mini = $('#mini'); drawMini();
       mini.innerHTML = `<span>${t.mini(m.length)}</span><span>${t.about} ${eur(r10(s))} ${t.perYear}</span>`;
     }
@@ -390,7 +430,7 @@
       box.innerHTML = `<div class="qhead"><span>${t.q(qi + 1)}</span><span>${t.score(score)}</span></div><h3>${h}</h3><div class="duel">${side(a, 0)}${side(b, 1)}</div>
         <div class="say" aria-live="polite">${open ? `<p><b>${answer === q.win ? t.right : t.wrong}</b> ${why}</p><button type="button" class="btn btn-sm" id="next" style="margin-top:.8rem">${qi < 4 ? t.next : t.end}</button>` : ''}</div>`;
     }
-    const draw = () => { drawProfile(); drawTips(); drawSum(); };
+    const draw = () => { drawAsk(); drawProfile(); drawTips(); drawSum(); };
 
     function setLang(l) {
       lang = T[l] ? l : 'de'; t = T[lang];
@@ -398,40 +438,40 @@
       document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; });
       document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
       document.querySelectorAll('.js-start').forEach((a) => { a.href = `eingabe.html?lang=${lang}`; });
-      const O = { persons: { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6+' }, age: t.ages, heating: t.heats, pv: t.pvs };
-      document.querySelectorAll('.opts').forEach((g) => { g.innerHTML = Object.entries(O[g.dataset.k]).map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join(''); });
-      $('#filter').setAttribute('aria-label', t.filterL);
-      $('#filter').innerHTML = t.filter.map((f, i) => `<button type="button" class="chip" data-f="${i - 1}" aria-pressed="${filter === i - 1}">${f}</button>`).join('');
+      document.querySelectorAll('.opts').forEach((g) => { g.innerHTML = Object.entries(opt(g.dataset.k)).map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join(''); });
       $('#srcBody').innerHTML = t.src;
       draw(); drawQuiz();
     }
 
-    const touched = () => { $('#eg').hidden = true; draw(); };
-    $('#profile').addEventListener('click', (e) => {
-      const b = e.target.closest('.opts button'); if (!b) return;
-      const k = b.parentNode.dataset.k, v = b.dataset.v;
-      p[k] = k === 'persons' ? +v : k === 'pv' ? v === 'true' : v;
-      touched();
-    });
-    $('#area').addEventListener('input', (e) => { p.area = +e.target.value; touched(); });
-    $('#bill').addEventListener('input', (e) => { bill = e.target.value && e.target.checkValidity() ? +e.target.value : 0; touched(); });
-    $('#bill').addEventListener('change', (e) => e.target.reportValidity());
-    $('#more').addEventListener('click', () => { all = !all; drawTips(); if (!all) $('#more').scrollIntoView({ block: 'center' }); else $('#tips').children[SHOW]?.querySelector('summary').focus({ preventScroll: true }); });
-    $('#tips').addEventListener('toggle', (e) => { const id = e.target.closest('.tip').dataset.id; e.target.open ? openTips.add(id) : openTips.delete(id); }, true);
-    // Handy: kurze Zusammenfassung der Eingaben oben, sobald das Formular aus dem Bild ist und solange die Tipps sichtbar sind
-    const io = new IntersectionObserver((es) => { es.forEach((x) => { seen[x.target.id] = x.isIntersecting; }); $('#strip').hidden = seen.profile || !seen.liste; drawMini(); }, { rootMargin: '-120px 0px 0px 0px' });
-    io.observe($('#profile')); io.observe($('#liste'));
-    $('#filter').addEventListener('click', (e) => {
+    const focus = (s) => $(s)?.focus({ preventScroll: true });
+    $('#ask').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      filter = +b.dataset.f; all = false; document.querySelectorAll('#filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawTips();
+      if (b.id === 'askBack') step--; else { set(asks[step], b.dataset.v); step++; }
+      draw();
+      if (step < asks.length) focus('#ask h2'); else { scrollTo({ top: 0, behavior: 'instant' }); focus('#topH'); }
     });
+    $('#change').addEventListener('click', (e) => { const x = $('#edit'); x.hidden = !x.hidden; e.target.setAttribute('aria-expanded', String(!x.hidden)); drawProfile(); });
+    $('#edit').addEventListener('click', (e) => {
+      const b = e.target.closest('.opts button'); if (!b) return;
+      set(b.parentNode.dataset.k, b.dataset.v); draw();
+    });
+    $('#area').addEventListener('input', (e) => { set('area', e.target.value); draw(); });
+    $('#bill').addEventListener('input', (e) => { bill = e.target.value && e.target.checkValidity() ? +e.target.value : 0; draw(); });
+    $('#bill').addEventListener('change', (e) => e.target.reportValidity());
+    $('#tips').addEventListener('toggle', (e) => {
+      const d = e.target, [open, id] = d.dataset.g ? [openGroups, d.dataset.g] : [openTips, d.closest('.tip')?.dataset.id];
+      d.open ? open.add(id) : open.delete(id);
+    }, true);
+    // Handy: Summe der Merkliste unten, solange die Tipps im Bild sind und die Merkliste selbst nicht
+    const io = new IntersectionObserver((es) => { es.forEach((x) => { seen[x.target.id] = x.isIntersecting; }); drawMini(); });
+    io.observe($('#tips')); io.observe($('#merkliste'));
     $('#tips').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      const id = b.closest('.tip').dataset.id, set = b.classList.contains('add') ? picked : done, cls = b.classList.contains('add') ? '.add' : '.have';
-      set.has(id) ? set.delete(id) : set.add(id);
-      if (cls === '.have') openTips.delete(id);
+      const id = b.closest('.tip').dataset.id, add = b.classList.contains('add'), list = add ? picked : done;
+      list.has(id) ? list.delete(id) : list.add(id);
+      if (!add) openTips.delete(id);
       draw();
-      $(`.tip[data-id=${id}] ${cls}`)?.focus({ preventScroll: true });
+      focus(add ? `.tip[data-id=${id}] .add` : done.has(id) ? '[data-g=had] > summary' : '#topH');
     });
     $('#merkliste').addEventListener('click', async (e) => {
       if (e.target.id !== 'share') return;
